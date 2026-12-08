@@ -55,7 +55,8 @@ const getMyanName = (s) => s['အမည်'] || s['Name_MM'] || s['Name (MM)'] |
 const getEngName = (s) => s['Name (ALL CAPITAL)'] || s['Name'] || s['name'] || s['Staff_Name'] || '';
 
 export default function SubmitPage() {
-  const { allStaff, allStudents, configs, allLeaves, fetchLeaves } = useLeaveData();
+  // C1: configs defaults to {} - useLeaveData() never returns configs (no config source exists); without this, selecting a staff member throws reading configs['Staff_Leave_Allowance']. The existing || 12 fallback then applies.
+  const { allStaff, allStudents, configs = {}, allLeaves, fetchLeaves } = useLeaveData();
   const [user, setUser] = useState(() => {
     if (typeof window !== 'undefined') {
       return JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || 'null');
@@ -257,7 +258,7 @@ export default function SubmitPage() {
                 <p className="text-[10px] text-amber-600">ID: {otherSel['Enrollment No.'] || otherSel.Staff_ID}</p>
               </div>
             </div>
-            <button onClick={() => { setOtherSel(null); setOtherSearchRaw(''); }} className="w-6 h-6 rounded-full bg-amber-200 text-amber-800 text-xs shrink-0 ml-2">✕</button>
+            <button onClick={() => { setOtherSel(null); setOtherSearchRaw(''); }} className="w-11 h-11 rounded-full bg-amber-200 text-amber-800 text-xs shrink-0 ml-2 flex items-center justify-center">✕</button>
           </div>
         ) : (
           <div className="relative">
@@ -318,7 +319,7 @@ export default function SubmitPage() {
             <select
               value={otherForm.Category}
               onChange={e => setOtherForm(f => ({ ...f, Category: e.target.value }))}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-3.5 text-xs font-bold"
             >
               <option>School</option>
               <option>Guide</option>
@@ -329,7 +330,7 @@ export default function SubmitPage() {
             <select
               value={otherForm.Leave_Type}
               onChange={e => setOtherForm(f => ({ ...f, Leave_Type: e.target.value }))}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-3.5 text-xs font-bold"
             >
               {LEAVE_DEFAULTS.map(lt => <option key={lt}>{lt}</option>)}
             </select>
@@ -343,7 +344,7 @@ export default function SubmitPage() {
               <button
                 key={m}
                 onClick={() => setOtherForm(f => ({ ...f, Leave_Mode: m }))}
-                className={`flex-1 py-2 rounded-lg text-[11px] font-black uppercase transition-all ${
+                className={`flex-1 py-3.5 rounded-lg text-[11px] font-black uppercase transition-all ${
                   otherForm.Leave_Mode === m ? 'bg-slate-900 text-white shadow' : 'bg-slate-100 text-slate-500'
                 }`}
               >
@@ -377,7 +378,7 @@ export default function SubmitPage() {
               value={otherForm.Start_Date}
               max={isBackDate ? getTodayMM() : undefined}
               onChange={e => setOtherForm(f => ({ ...f, Start_Date: e.target.value, End_Date: e.target.value }))}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-3.5 text-xs font-bold"
             />
           </div>
           <div>
@@ -390,23 +391,23 @@ export default function SubmitPage() {
                 value={otherForm.End_Date}
                 min={otherForm.Start_Date}
                 onChange={e => setOtherForm(f => ({ ...f, End_Date: e.target.value }))}
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-3.5 text-xs font-bold"
               />
             ) : otherForm.Leave_Mode === 'Half Day' ? (
               <input
                 value={otherForm.Time_Detail}
                 onChange={e => setOtherForm(f => ({ ...f, Time_Detail: e.target.value }))}
                 placeholder="AM / PM"
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-3.5 text-xs font-bold"
               />
             ) : (
-              <div className="flex gap-2 items-center">
+              <div className="flex flex-col gap-2">
                 <input
                   type="time"
                   value={otherForm.periodStartTime}
                   onChange={e => setOtherForm(f => ({ ...f, periodStartTime: e.target.value }))}
                   placeholder="Start time"
-                  className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold"
+                  className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-3.5 text-xs font-bold"
                 />
                 <span className="text-slate-400">–</span>
                 <input
@@ -414,7 +415,7 @@ export default function SubmitPage() {
                   value={otherForm.periodEndTime}
                   onChange={e => setOtherForm(f => ({ ...f, periodEndTime: e.target.value }))}
                   placeholder="End time"
-                  className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold"
+                  className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-3.5 text-xs font-bold"
                 />
               </div>
             )}
@@ -429,7 +430,7 @@ export default function SubmitPage() {
             value={otherForm.Reason}
             onChange={e => setOtherForm(f => ({ ...f, Reason: e.target.value }))}
             rows={2}
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs font-bold resize-none"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3.5 text-xs font-bold resize-none"
           />
         </div>
 
@@ -438,13 +439,13 @@ export default function SubmitPage() {
           <div className="flex gap-2">
             <button
               onClick={() => cameraInputRef.current?.click()}
-              className="flex-1 bg-gradient-to-r from-purple-500 to-indigo-500 text-white py-2 rounded-lg text-xs font-black flex items-center justify-center gap-1"
+              className="flex-1 bg-gradient-to-r from-purple-500 to-indigo-500 text-white py-3.5 rounded-lg text-xs font-black flex items-center justify-center gap-1"
             >
               📸 Camera
             </button>
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-500 text-white py-2 rounded-lg text-xs font-black flex items-center justify-center gap-1"
+              className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-500 text-white py-3.5 rounded-lg text-xs font-black flex items-center justify-center gap-1"
             >
               🖼️ Gallery
             </button>
@@ -468,9 +469,9 @@ export default function SubmitPage() {
           <div className="bg-indigo-50 p-3 rounded-xl space-y-2">
             <p className="text-[10px] font-black text-indigo-400 uppercase">Reporter</p>
             <div className="grid grid-cols-3 gap-1">
-              <input value={otherForm.Reporter_Name} onChange={e => setOtherForm(f => ({ ...f, Reporter_Name: e.target.value }))} placeholder="Name" className="bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] font-bold" />
-              <input value={otherForm.Relationship} onChange={e => setOtherForm(f => ({ ...f, Relationship: e.target.value }))} placeholder="Relation" className="bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] font-bold" />
-              <input value={otherForm.Phone} onChange={e => setOtherForm(f => ({ ...f, Phone: e.target.value }))} placeholder="Phone" className="bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] font-bold" />
+              <input value={otherForm.Reporter_Name} onChange={e => setOtherForm(f => ({ ...f, Reporter_Name: e.target.value }))} placeholder="Name" className="bg-white border border-slate-200 rounded-lg px-2 py-3.5 text-[11px] font-bold" />
+              <input value={otherForm.Relationship} onChange={e => setOtherForm(f => ({ ...f, Relationship: e.target.value }))} placeholder="Relation" className="bg-white border border-slate-200 rounded-lg px-2 py-3.5 text-[11px] font-bold" />
+              <input value={otherForm.Phone} onChange={e => setOtherForm(f => ({ ...f, Phone: e.target.value }))} placeholder="Phone" className="bg-white border border-slate-200 rounded-lg px-2 py-3.5 text-[11px] font-bold" />
             </div>
           </div>
         )}
@@ -478,14 +479,14 @@ export default function SubmitPage() {
         <div className="flex items-center gap-2 pt-2">
           <div className="flex-1">
             <div className="flex gap-1">
-              <button onClick={() => setOtherForm(f => ({ ...f, Status: 'Approved' }))} className={`flex-1 py-2 rounded-lg text-[11px] font-black uppercase ${otherForm.Status === 'Approved' ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'}`}>Approve</button>
-              <button onClick={() => setOtherForm(f => ({ ...f, Status: 'Pending' }))} className={`flex-1 py-2 rounded-lg text-[11px] font-black uppercase ${otherForm.Status === 'Pending' ? 'bg-amber-400 text-slate-900' : 'bg-slate-100 text-slate-400'}`}>Pending</button>
+              <button onClick={() => setOtherForm(f => ({ ...f, Status: 'Approved' }))} className={`flex-1 py-3.5 rounded-lg text-[11px] font-black uppercase ${otherForm.Status === 'Approved' ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'}`}>Approve</button>
+              <button onClick={() => setOtherForm(f => ({ ...f, Status: 'Pending' }))} className={`flex-1 py-3.5 rounded-lg text-[11px] font-black uppercase ${otherForm.Status === 'Pending' ? 'bg-amber-400 text-slate-900' : 'bg-slate-100 text-slate-400'}`}>Pending</button>
             </div>
           </div>
           <button
             onClick={handleOtherSubmit}
             disabled={saving}
-            className="px-6 py-2 bg-slate-900 text-[#fbbf24] rounded-xl text-xs font-black uppercase shadow-md disabled:bg-slate-300"
+            className="px-6 py-3.5 bg-slate-900 text-[#fbbf24] rounded-xl text-xs font-black uppercase shadow-md disabled:bg-slate-300"
           >
             {saving ? '...' : 'Submit'}
           </button>

@@ -59,7 +59,7 @@ export default function StaffAnalysisTab({ statsList, loading }) {
           value={searchRaw}
           onChange={e => setSearchRaw(e.target.value)}
           placeholder="နာမည် သို့မဟုတ် ID ရိုက်ထည့်ပါ..."
-          className="w-full bg-slate-50 border border-slate-200 rounded-full px-4 py-2.5 text-sm font-bold outline-none focus:ring-2 focus:ring-sky-200"
+          className="w-full bg-slate-50 border border-slate-200 rounded-full px-4 py-3 text-sm font-bold outline-none focus:ring-2 focus:ring-sky-200"
         />
         
         {searchQuery.trim().length >= 2 && (
@@ -114,13 +114,13 @@ export default function StaffAnalysisTab({ statsList, loading }) {
             <button
               key={key}
               onClick={() => setWatchFilter(key)}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-black uppercase transition-all ${
+              className={`shrink-0 whitespace-nowrap px-3 py-3.5 rounded-full text-[11px] font-black uppercase transition-all ${
                 watchFilter === key
                   ? 'bg-slate-900 text-white shadow-md'
                   : 'bg-slate-100 text-slate-500'
               }`}
             >
-              {watchGroups[key].title.split(' ')[0]}
+              {watchGroups[key].title}
               <span className="ml-1 text-[10px]">
                 ({watchGroups[key].users.length})
               </span>

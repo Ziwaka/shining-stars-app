@@ -83,12 +83,12 @@ export default function HistoryPage() {
           placeholder="Search by name..."
           value={histSearchRaw}
           onChange={e => setHistSearchRaw(e.target.value)}
-          className="flex-1 min-w-[200px] bg-white border border-slate-200 rounded-full px-4 py-2 text-sm font-bold outline-none focus:ring-2 focus:ring-amber-200"
+          className="flex-1 min-w-[200px] bg-white border border-slate-200 rounded-full px-4 py-3 text-sm font-bold outline-none focus:ring-2 focus:ring-amber-200"
         />
         <select
           value={histFilter}
           onChange={e => setHistFilter(e.target.value)}
-          className="bg-white border border-slate-200 rounded-full px-4 py-2 text-sm font-black uppercase outline-none focus:ring-2 focus:ring-amber-200"
+          className="bg-white border border-slate-200 rounded-full px-4 py-3 text-sm font-black uppercase outline-none focus:ring-2 focus:ring-amber-200"
         >
           <option value="ALL">All</option>
           <option value="STUDENT">Students</option>

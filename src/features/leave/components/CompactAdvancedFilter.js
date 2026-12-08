@@ -19,7 +19,7 @@ export default function CompactAdvancedFilter({ filters, onFilterChange }) {
       {/* Filter Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-black flex items-center gap-2 shadow-sm hover:shadow-md transition-all"
+        className="bg-white border border-slate-200 rounded-xl px-4 py-3.5 text-sm font-black flex items-center gap-2 shadow-sm hover:shadow-md transition-all"
       >
         <span>🔍</span>
         <span>Filters</span>
@@ -33,7 +33,7 @@ export default function CompactAdvancedFilter({ filters, onFilterChange }) {
 
       {/* Dropdown Panel */}
       {isOpen && (
-        <div className="absolute top-full left-0 mt-2 w-[700px] bg-white rounded-2xl shadow-2xl border border-slate-200 p-5 z-50">
+        <div className="absolute top-full left-0 mt-2 w-[min(700px,calc(100vw-3rem))] bg-white rounded-2xl shadow-2xl border border-slate-200 p-5 z-50">
           <div className="flex justify-between items-center mb-3">
             <h4 className="text-sm font-black text-slate-900">Advanced Filters</h4>
             <button onClick={() => setIsOpen(false)} className="text-slate-400 hover:text-slate-600">✕</button>

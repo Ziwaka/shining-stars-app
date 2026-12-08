@@ -62,7 +62,7 @@ export default function UserDetailModal({ user, onClose }) {
               <h2 style={{ fontSize:20, fontWeight:900, color:'#0f172a', margin:0, letterSpacing:'-0.02em' }}>{user.name}</h2>
               <p style={{ fontSize:10, color:'#94a3b8', marginTop:2 }}>ID: {user.id}</p>
             </div>
-            <button onClick={onClose} style={{ background:'#f1f5f9', border:'none', borderRadius:10, width:34, height:34, cursor:'pointer', fontSize:14, color:'#64748b' }}>✕</button>
+            <button onClick={onClose} style={{ background:'#f1f5f9', border:'none', borderRadius:10, width:44, height:44, cursor:'pointer', fontSize:14, color:'#64748b' }}>✕</button>
           </div>
 
           {/* Quick stats row */}
@@ -84,7 +84,7 @@ export default function UserDetailModal({ user, onClose }) {
           <div style={{ display:'flex', gap:4, borderBottom:'1px solid #f1f5f9', paddingBottom:0 }}>
             {TABS.map(t=>(
               <button key={t.id} onClick={()=>setTab(t.id)} style={{
-                border:'none', cursor:'pointer', padding:'8px 14px', borderRadius:'10px 10px 0 0',
+                border:'none', cursor:'pointer', padding:'14px 14px', borderRadius:'10px 10px 0 0',
                 fontSize:12, fontWeight:900, background:'transparent',
                 color: tab===t.id?'#0f172a':'#94a3b8',
                 borderBottom: tab===t.id?'2px solid #0f172a':'2px solid transparent',

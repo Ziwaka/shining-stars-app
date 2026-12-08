@@ -157,7 +157,7 @@ export default function ApprovalPage() {
                 </div>
                 <button onClick={() => setSelectedLeave(null)} style={{
                   background:'#f1f5f9', border:'none', borderRadius:10,
-                  width:34, height:34, cursor:'pointer', fontSize:14, color:'#64748b',
+                  width:44, height:44, cursor:'pointer', fontSize:14, color:'#64748b',
                 }}>✕</button>
               </div>
 
@@ -281,6 +281,32 @@ export default function ApprovalPage() {
                       </div>
                     </div>
                   )}
+                  <div style={{ background:'#fff', border:'1px solid #e2e8f0', borderRadius:12, padding:'10px 12px' }}>
+                    <p style={{ fontSize:11, fontWeight:900, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', margin:'0 0 8px' }}>
+                      📅 တင်ထားသူ၏ ခွင့် History ({history.length})
+                    </p>
+                    {history.length === 0 ? (
+                      <p style={{ fontSize:12, color:'#94a3b8', margin:0 }}>ယခင် leave record မရှိပါ</p>
+                    ) : (
+                      <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
+                        {history.map((h, i) => {
+                          const st = STATUS_STYLE[h.Status] || STATUS_STYLE.Pending;
+                          return (
+                            <div key={i} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:8, background:'#f8fafc', borderRadius:10, padding:'8px 10px', borderLeft:`4px solid ${st.color}` }}>
+                              <div style={{ minWidth:0 }}>
+                                <p style={{ fontSize:11, fontWeight:900, color:'#1a1a2e', margin:0, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{h.Leave_Type || 'Leave'}</p>
+                                <p style={{ fontSize:11, color:'#64748b', margin:'2px 0 0' }}>📅 {formatDateDisplay(h.Start_Date)}{h.End_Date && formatMMDate(h.End_Date) !== formatMMDate(h.Start_Date) ? ` → ${formatDateDisplay(h.End_Date)}` : ''}</p>
+                              </div>
+                              <div style={{ textAlign:'right', flexShrink:0 }}>
+                                <span style={{ fontSize:11, fontWeight:900, color:'#1a1a2e' }}>{displayLeaveDays(h)}d</span>
+                                <span style={{ fontSize:10, fontWeight:900, background:st.bg, color:st.color, padding:'2px 8px', borderRadius:20, marginLeft:6, whiteSpace:'nowrap' }}>{st.label}</span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -384,17 +410,17 @@ export default function ApprovalPage() {
                 <div style={{ display:'flex', gap:8 }}>
                   <button
                     onClick={() => handleAction(selectedLeave, 'Approved')}
-                    style={{ flex:1, padding:'12px 8px', background:'#22c55e', color:'#fff', border:'none', borderRadius:12, fontSize:12, fontWeight:900, cursor:'pointer', textTransform:'uppercase', letterSpacing:'0.03em' }}>
+                    style={{ flex:1, padding:'14px 8px', background:'#22c55e', color:'#fff', border:'none', borderRadius:12, fontSize:12, fontWeight:900, cursor:'pointer', textTransform:'uppercase', letterSpacing:'0.03em' }}>
                     ✓ Approve
                   </button>
                   <button
                     onClick={() => handleAction(selectedLeave, 'Rejected')}
-                    style={{ flex:1, padding:'12px 8px', background:'#ef4444', color:'#fff', border:'none', borderRadius:12, fontSize:12, fontWeight:900, cursor:'pointer', textTransform:'uppercase', letterSpacing:'0.03em' }}>
+                    style={{ flex:1, padding:'14px 8px', background:'#ef4444', color:'#fff', border:'none', borderRadius:12, fontSize:12, fontWeight:900, cursor:'pointer', textTransform:'uppercase', letterSpacing:'0.03em' }}>
                     ✗ Decline
                   </button>
                   <button
                     onClick={() => handleAction(selectedLeave, 'AWOL')}
-                    style={{ flex:1, padding:'12px 8px', background:'#ea580c', color:'#fff', border:'none', borderRadius:12, fontSize:12, fontWeight:900, cursor:'pointer', textTransform:'uppercase', letterSpacing:'0.03em' }}>
+                    style={{ flex:1, padding:'14px 8px', background:'#ea580c', color:'#fff', border:'none', borderRadius:12, fontSize:12, fontWeight:900, cursor:'pointer', textTransform:'uppercase', letterSpacing:'0.03em' }}>
                     🚫 AWOL
                   </button>
                 </div>
@@ -460,17 +486,17 @@ export default function ApprovalPage() {
               <div style={{ display:'flex', gap:6, justifyContent:'flex-end', flexWrap:'wrap' }}>
                 <button
                   onClick={e => { e.stopPropagation(); handleAction(l, 'Approved'); }}
-                  style={{ padding:'6px 14px', background:'#22c55e', color:'#fff', border:'none', borderRadius:20, fontSize:12, fontWeight:900, cursor:'pointer', textTransform:'uppercase' }}>
+                  style={{ padding:'14px 14px', background:'#22c55e', color:'#fff', border:'none', borderRadius:20, fontSize:12, fontWeight:900, cursor:'pointer', textTransform:'uppercase' }}>
                   ✓ Approve
                 </button>
                 <button
                   onClick={e => { e.stopPropagation(); handleAction(l, 'Rejected'); }}
-                  style={{ padding:'6px 14px', background:'#ef4444', color:'#fff', border:'none', borderRadius:20, fontSize:12, fontWeight:900, cursor:'pointer', textTransform:'uppercase' }}>
+                  style={{ padding:'14px 14px', background:'#ef4444', color:'#fff', border:'none', borderRadius:20, fontSize:12, fontWeight:900, cursor:'pointer', textTransform:'uppercase' }}>
                   ✗ Decline
                 </button>
                 <button
                   onClick={e => { e.stopPropagation(); handleAction(l, 'AWOL'); }}
-                  style={{ padding:'6px 14px', background:'#ea580c', color:'#fff', border:'none', borderRadius:20, fontSize:12, fontWeight:900, cursor:'pointer', textTransform:'uppercase' }}>
+                  style={{ padding:'14px 14px', background:'#ea580c', color:'#fff', border:'none', borderRadius:20, fontSize:12, fontWeight:900, cursor:'pointer', textTransform:'uppercase' }}>
                   🚫 AWOL
                 </button>
               </div>

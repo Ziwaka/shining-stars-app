@@ -622,7 +622,7 @@ export default function AnalysisPage() {
             <button
               key={f.id}
               onClick={() => setWatchFilter(f.id)}
-              className={`flex-shrink-0 px-4 py-2 rounded-xl font-black text-[11px] uppercase tracking-widest transition-all flex items-center gap-2 border-b-4 ${
+              className={`flex-shrink-0 px-4 py-3.5 rounded-xl font-black text-[11px] uppercase tracking-widest transition-all flex items-center gap-2 border-b-4 ${
                 watchFilter === f.id
                   ? 'bg-slate-950 text-white border-slate-800 shadow-lg'
                   : 'bg-slate-50 text-slate-400 border-slate-200 hover:bg-slate-100'
@@ -650,17 +650,17 @@ export default function AnalysisPage() {
       {/* Calendar View */}
       <div className="bg-white border border-slate-200 rounded-[2rem] p-6 shadow-xl">
         <div className="flex justify-between items-center mb-6">
-          <button onClick={() => setCalDate(new Date(calDate.getFullYear(), calDate.getMonth() - 1, 1))} className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-slate-500 hover:bg-sky-100 hover:text-sky-600 transition-all">‹</button>
+          <button onClick={() => setCalDate(new Date(calDate.getFullYear(), calDate.getMonth() - 1, 1))} className="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-slate-500 hover:bg-sky-100 hover:text-sky-600 transition-all">‹</button>
           <div className="text-center">
             <h3 className="text-xl font-black uppercase tracking-[0.2em] text-slate-900">{new Date(calDate.getFullYear(), calDate.getMonth()).toLocaleString('default', { month: 'long' })}</h3>
             <p className="text-[11px] font-black text-sky-500 mt-1 uppercase tracking-widest">{calDate.getFullYear()}</p>
           </div>
-          <button onClick={() => setCalDate(new Date(calDate.getFullYear(), calDate.getMonth() + 1, 1))} className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-slate-500 hover:bg-sky-100 hover:text-sky-600 transition-all">›</button>
+          <button onClick={() => setCalDate(new Date(calDate.getFullYear(), calDate.getMonth() + 1, 1))} className="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-slate-500 hover:bg-sky-100 hover:text-sky-600 transition-all">›</button>
         </div>
-        <div className="grid grid-cols-7 gap-1 mb-3 text-center">
+        <div className="grid grid-cols-[repeat(7,minmax(0,1fr))] gap-1 mb-3 text-center">
           {['Su','Mo','Tu','We','Th','Fr','Sa'].map(d => <div key={d} className="text-[11px] font-black text-slate-400">{d}</div>)}
         </div>
-        <div className="grid grid-cols-7 gap-1">
+        <div className="grid grid-cols-[repeat(7,minmax(0,1fr))] gap-1">
           {calCells.map((cell, idx) => {
             if (!cell) return <div key={idx} className="aspect-square bg-slate-50/50 rounded-xl opacity-30"/>;
             const isToday = cell.dateStr === getTodayMM();

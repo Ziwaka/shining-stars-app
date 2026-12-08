@@ -44,8 +44,8 @@ const S = {
   select:  { width:'100%', background:'#fdfcf0', border:'2px solid #e2e8f0', borderRadius:'14px', padding:'12px 14px', color:'#020617', fontSize:'13px', fontWeight:700, outline:'none', boxSizing:'border-box' },
   label:   { display:'block', fontSize:'11px', color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.12em', fontWeight:900, marginBottom:'6px' },
   btnDark: { background:'#020617', color:'#fbbf24', border:'none', borderRadius:'14px', padding:'14px', fontSize:'13px', fontWeight:900, width:'100%', cursor:'pointer', textTransform:'uppercase', letterSpacing:'0.06em' },
-  tabOn:   { background:'#020617', color:'#fff', border:'none', borderRadius:'10px', padding:'10px 16px', fontSize:'11px', fontWeight:900, textTransform:'uppercase', cursor:'pointer', whiteSpace:'nowrap', boxShadow:'0 4px 10px rgba(0,0,0,0.1)' },
-  tabOff:  { background:'rgba(0,0,0,0.04)', color:'#94a3b8', border:'none', borderRadius:'10px', padding:'10px 16px', fontSize:'11px', fontWeight:900, textTransform:'uppercase', cursor:'pointer', whiteSpace:'nowrap' },
+  tabOn:   { background:'#020617', color:'#fff', border:'none', borderRadius:'10px', padding:'14px 16px', fontSize:'11px', fontWeight:900, textTransform:'uppercase', cursor:'pointer', whiteSpace:'nowrap', boxShadow:'0 4px 10px rgba(0,0,0,0.1)' },
+  tabOff:  { background:'rgba(0,0,0,0.04)', color:'#94a3b8', border:'none', borderRadius:'10px', padding:'14px 16px', fontSize:'11px', fontWeight:900, textTransform:'uppercase', cursor:'pointer', whiteSpace:'nowrap' },
 };
 
 const LEAVE_TYPES = ['Sick Leave','Medical Leave','Personal Leave','Urgent Affair', 'Casual Leave', 'Emergency Leave'];
@@ -61,7 +61,7 @@ const DurationBadge = React.memo(function DurationBadge({ leave }) {
   }
   if (dt === 'PERIOD') {
     const range = leave.Period_Range || leave.Leave_Detail || 'Period';
-    return <span style={{background:'#ede9fe',color:'#6d28d9',fontSize:'11px',fontWeight:900,padding:'3px 8px',borderRadius:'99px',textTransform:'uppercase',whiteSpace:'nowrap'}}>⏱️ {range}</span>;
+    return <span style={{background:'#ede9fe',color:'#6d28d9',fontSize:'11px',fontWeight:900,padding:'3px 8px',borderRadius:'99px',textTransform:'uppercase',whiteSpace:'normal',wordBreak:'break-word',maxWidth:'100%'}}>⏱️ {range}</span>;
   }
   return <span style={{background:'#f0fdf4',color:'#16a34a',fontSize:'11px',fontWeight:900,padding:'3px 8px',borderRadius:'99px',textTransform:'uppercase',whiteSpace:'nowrap'}}>📅 {days} Day{days!==1?'s':''}</span>;
 });
@@ -338,6 +338,16 @@ export default function StaffLeave() {
     return st ? { grade: st.Grade || '', section: st.Class || st.Section || '' } : { grade:'', section:'' };
   }, [registry.students]);
 
+  // Compact submitter history for the Leave Details modal: the same
+  // person's other leaves from the already-loaded registry rows.
+  // The viewed leave itself is excluded by object identity.
+  const getDetailHistory = (leave) => {
+    if (!leave || !registry.allLeaves?.length) return [];
+    return registry.allLeaves
+      .filter(l => l !== leave && ((leave.User_ID && l.User_ID === leave.User_ID) || (leave.Name && l.Name === leave.Name)))
+      .sort((a, b) => (formatMMDate(b.Start_Date) > formatMMDate(a.Start_Date) ? 1 : -1));
+  };
+
   const historyData = useMemo(() => {
     if (view !== 'HISTORY') return { filteredHistory: [], groupedHistory: {}, sortedDates: [] };
     const trimmedSearch = histSearch.trim();
@@ -422,7 +432,7 @@ export default function StaffLeave() {
                 <h3 className="text-xl font-black text-slate-900 leading-none mb-1">Leave Details</h3>
                 <p className="text-[10px] uppercase tracking-widest text-sky-500 font-bold">{selectedLeaveDetail.Name}</p>
               </div>
-              <button onClick={() => setSelectedLeaveDetail(null)} className="w-10 h-10 rounded-full bg-slate-100 text-slate-500 font-black text-lg flex items-center justify-center hover:bg-slate-200">✕</button>
+              <button onClick={() => setSelectedLeaveDetail(null)} className="w-11 h-11 rounded-full bg-slate-100 text-slate-500 font-black text-lg flex items-center justify-center hover:bg-slate-200">✕</button>
             </div>
             <div className="overflow-y-auto pr-2 space-y-3 flex-1">
               <div className="bg-slate-50 p-4 rounded-2xl">
@@ -454,18 +464,44 @@ export default function StaffLeave() {
                   </span>
                 </div>
               )}
+              {(() => {
+                const detailHistory = getDetailHistory(selectedLeaveDetail);
+                return (
+                  <div className="bg-slate-50 p-4 rounded-2xl">
+                    <p className="text-[10px] font-black text-slate-400 uppercase mb-2">📅 တင်ထားသူ၏ ခွင့် History ({detailHistory.length})</p>
+                    {detailHistory.length === 0 ? (
+                      <p className="text-[11px] text-slate-400">ယခင် leave record မရှိပါ</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {detailHistory.map((h, i) => (
+                          <div key={i} className="flex justify-between items-center gap-2 bg-white rounded-xl px-3 py-2 border-l-4" style={{ borderLeftColor: h.Status === 'Approved' ? '#16a34a' : h.Status === 'Rejected' ? '#dc2626' : h.Status === 'AWOL' ? '#ea580c' : '#d97706' }}>
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-black text-slate-900 truncate">{h.Leave_Type || 'Leave'}</p>
+                              <p className="text-[11px] text-slate-500">📅 {formatDateDisplay(h.Start_Date)}{h.End_Date && h.End_Date !== h.Start_Date ? ` → ${formatDateDisplay(h.End_Date)}` : ''}</p>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <span className="text-[11px] font-black text-slate-900">{displayLeaveDays(h)}d</span>
+                              <span className={`ml-1.5 text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${h.Status === 'Approved' ? 'bg-emerald-100 text-emerald-700' : h.Status === 'Rejected' ? 'bg-rose-100 text-rose-700' : h.Status === 'AWOL' ? 'bg-orange-100 text-orange-700' : 'bg-amber-100 text-amber-700'}`}>{h.Status}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>
       )}
 
       <div style={S.header}>
-        <button onClick={()=>router.push('/staff')} style={{background:'#fbbf24',color:'#020617',border:'none',borderRadius:'10px',width:'36px',height:'36px',cursor:'pointer',fontSize:'16px',fontWeight:900}}>←</button>
+        <button onClick={()=>router.push('/staff')} style={{background:'#fbbf24',color:'#020617',border:'none',borderRadius:'10px',width:'44px',height:'44px',cursor:'pointer',fontSize:'16px',fontWeight:900}}>←</button>
         <div style={{flex:1,marginLeft:'10px'}}>
           <p style={{fontWeight:900,fontSize:'14px',color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.05em'}}>Leave Request</p>
           <p style={{fontSize:'11px',color:'#fbbf24',margin:0,letterSpacing:'0.2em',textTransform:'uppercase'}}>Staff / Teacher Portal</p>
         </div>
-        <button onClick={fetchData} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'18px'}}>↻</button>
+        <button onClick={fetchData} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'18px',padding:'4px 14px',minWidth:44,minHeight:44,display:'flex',alignItems:'center',justifyContent:'center'}}>↻</button>
       </div>
 
       {msg&&<div style={{position:'fixed',top:'70px',left:'50%',transform:'translateX(-50%)',zIndex:50,padding:'8px 20px',borderRadius:'999px',fontSize:'12px',fontWeight:900,color:'#fff',background:msg.type==='error'?'#ef4444':'#10b981',boxShadow:'0 4px 20px rgba(0,0,0,0.2)',whiteSpace:'nowrap'}}>{msg.text}</div>}
@@ -578,7 +614,7 @@ export default function StaffLeave() {
                     <div><label style={S.label}>Date *</label><input type="date" value={form.start} onChange={e=>setF('start',e.target.value)} style={S.input}/></div>
                     <div>
                       <label style={S.label}>Time Range (Start – End) *</label>
-                      <div className="flex gap-2 items-center">
+                      <div className="flex flex-col gap-2">
                         <input
                           type="time"
                           value={form.periodStartTime}
@@ -663,7 +699,7 @@ export default function StaffLeave() {
                 return (
                   <div key={i} style={S.card} onClick={() => setSelectedLeaveDetail(l)}>
                     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:'10px'}}>
-                      <div style={{display:'flex',alignItems:'center',gap:'6px',flexWrap:'wrap'}}>
+                      <div style={{display:'flex',alignItems:'center',gap:'6px',flexWrap:'wrap',minWidth:0,flex:1}}>
                         {l.Category && <span style={{background:'#e0e7ff',border:'1px solid #c7d2fe',color:'#4338ca',fontSize:'10px',fontWeight:900,padding:'2px 10px',borderRadius:'99px',textTransform:'uppercase'}}>{l.Category}</span>}
                         <span style={{background:'#fef9c3',border:'1px solid #fbbf24',color:'#92400e',fontSize:'10px',fontWeight:900,padding:'2px 10px',borderRadius:'99px',textTransform:'uppercase'}}>{l.User_Type}</span>
                         <DurationBadge leave={l}/>
@@ -733,9 +769,9 @@ export default function StaffLeave() {
                           </div>
                           <p className="font-black uppercase italic text-sm text-slate-950">{l.Name}</p>
                           <div className="flex gap-2 mb-2 flex-wrap">
-                            <span className="text-[10px] color-[#64748b] bg-[#f1f5f9] px-2 py-0.5 rounded-md font-black">ID: {l.User_ID}</span>
+                            <span className="text-[10px] text-[#64748b] bg-[#f1f5f9] px-2 py-0.5 rounded-md font-black">ID: {l.User_ID}</span>
                             {l.User_Type === 'STUDENT' && (stInfo.grade || stInfo.section) && (
-                               <span className="text-[10px] bg-[#e0f2fe] color-[#0284c7] px-2 py-0.5 rounded-md font-black">
+                               <span className="text-[10px] bg-[#e0f2fe] text-[#0284c7] px-2 py-0.5 rounded-md font-black">
                                  {stInfo.grade ? `G-${stInfo.grade}` : ''}{stInfo.grade && stInfo.section ? ` - ${stInfo.section}` : ''}
                                </span>
                             )}

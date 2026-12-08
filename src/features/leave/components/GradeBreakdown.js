@@ -92,7 +92,7 @@ export default function GradeBreakdown({ data, title, onPrint, onViewDetails }) 
                 {modalGrade === 'Unknown' ? 'အတန်းမသတ်မှတ်ရသေး' : `Grade ${modalGrade}`}
                 <span className="ml-2 text-sm font-normal text-slate-500">({modalUsers.length} ဦး)</span>
               </h4>
-              <button onClick={closeModal} className="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+              <button onClick={closeModal} className="text-slate-400 hover:text-slate-600 text-xl w-11 h-11 flex items-center justify-center shrink-0">✕</button>
             </div>
             <div className="flex-1 overflow-y-auto p-5 space-y-2">
               {modalUsers.map((u, idx) => (

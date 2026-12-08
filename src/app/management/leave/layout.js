@@ -47,7 +47,7 @@ export default function LeaveLayout({ children }) {
   const tabs = [
     { id: 'approval', label: 'Review', path: '/management/leave/approval', badge: pendingCount },
     { id: 'submit', label: 'Submit', path: '/management/leave/submit' },
-    { id: 'analysis', label: 'Insights', path: '/management/leave/analysis' },
+    { id: 'analysis', label: 'Analysis', path: '/management/leave/analysis' },
     { id: 'history', label: 'History', path: '/management/leave/history' }
   ];
 
@@ -76,7 +76,7 @@ export default function LeaveLayout({ children }) {
           </div>
           <button 
             onClick={fetchPendingCount} 
-            className="bg-[#fbbf24] rounded-xl px-3 py-2 text-slate-950 text-base hover:scale-105 active:scale-95 transition-all shadow-lg font-bold flex-shrink-0"
+            className="bg-[#fbbf24] rounded-xl px-4 py-3 text-slate-950 text-base hover:scale-105 active:scale-95 transition-all shadow-lg font-bold flex-shrink-0"
           >
             ↻
           </button>
@@ -90,7 +90,7 @@ export default function LeaveLayout({ children }) {
                 key={tab.id} 
                 href={tab.path}
                 data-submit-tab={tab.id === 'submit' ? 'true' : undefined}
-                className={`py-2 px-3 rounded-xl font-black uppercase text-[11px] md:text-[10px] tracking-widest transition-all flex items-center justify-center gap-1 whitespace-nowrap text-center
+                className={`py-3.5 px-3 rounded-xl font-black uppercase text-[11px] md:text-[10px] tracking-widest transition-all flex items-center justify-center gap-1 whitespace-nowrap text-center
                   ${pathname === tab.path ? 'bg-slate-950 text-white shadow-lg' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'}`}
               >
                 {tab.label}
