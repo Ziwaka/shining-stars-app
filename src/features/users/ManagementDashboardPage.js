@@ -145,7 +145,7 @@ function AbsentModal({ persons, title, onClose, onPersonClick }) {
                   )}
                 </div>
                 {p.reason && p.reason !== '-' && p.reason !== '' && (
-                  <p style={{ fontSize:'12px',color:'#334155',margin:'4px 0 0', fontStyle:'italic', lineHeight:1.5 }}>"{p.reason}"</p>
+                  <p style={{ fontSize:'12px',color:'#334155',margin:'4px 0 0', fontStyle:'italic', lineHeight:1.5 }}>&quot;{p.reason}&quot;</p>
                 )}
                 {p.remark && p.remark !== '-' && p.remark !== '' && (
                   <div style={{display:'flex',gap:4,alignItems:'flex-start',marginTop:4,background:'#fffbeb',border:'1px solid #fde68a',borderRadius:6,padding:'3px 8px'}}>
@@ -211,17 +211,6 @@ export default function ManagementDashboard() {
   }, [allStudents]);
 
   const totalActive = activeStudents.length;
-  // Headline totals are snapshot-only; row-derived counts above feed
-  // detail breakdowns only. '—' while the snapshot loads or fails.
-  const displayActive = snapshotCounts ? snapshotCounts.active : '—';
-  const displayArchived = snapshotCounts ? snapshotCounts.archived : '—';
-  const displayTotal = snapshotCounts ? snapshotCounts.total : '—';
-  const displayMale = snapshotCounts ? snapshotCounts.male : '—';
-  const displayFemale = snapshotCounts ? snapshotCounts.female : '—';
-  const displayUnknownSex = snapshotCounts ? snapshotCounts.unknownSex : unclassifiedSexCount;
-  const displayHostel = snapshotCounts ? snapshotCounts.hostel : '—';
-  const displayDay = snapshotCounts ? snapshotCounts.day : '—';
-  const displayUnknownHostel = snapshotCounts ? snapshotCounts.unknownHostel : 0;
 
   // Grade-wise gender breakdown (ACTIVE ONLY)
   const gradeGenderStats = useMemo(() => {
@@ -254,6 +243,17 @@ export default function ManagementDashboard() {
     return activeStudents.filter(s => classifySex(s) === 'female').length;
   }, [activeStudents]);
   const unclassifiedSexCount = totalActive - activeMale - activeFemale;
+  // Headline totals are snapshot-only; row-derived counts above feed
+  // detail breakdowns only. '—' while the snapshot loads or fails.
+  const displayActive = snapshotCounts ? snapshotCounts.active : '—';
+  const displayArchived = snapshotCounts ? snapshotCounts.archived : '—';
+  const displayTotal = snapshotCounts ? snapshotCounts.total : '—';
+  const displayMale = snapshotCounts ? snapshotCounts.male : '—';
+  const displayFemale = snapshotCounts ? snapshotCounts.female : '—';
+  const displayUnknownSex = snapshotCounts ? snapshotCounts.unknownSex : unclassifiedSexCount;
+  const displayHostel = snapshotCounts ? snapshotCounts.hostel : '—';
+  const displayDay = snapshotCounts ? snapshotCounts.day : '—';
+  const displayUnknownHostel = snapshotCounts ? snapshotCounts.unknownHostel : 0;
 
   // Hostel stats based on ACTIVE students only
   const hostelStats = useMemo(() => {
@@ -788,7 +788,7 @@ export default function ManagementDashboard() {
                   <div style={{ display:'flex', alignItems:'center', gap:8 }}>
                     <div style={{ width:7, height:7, borderRadius:'50%', background:'#D4AF37' }}/>
                     <span style={{ fontSize:10, fontWeight:700, color:'#D4AF37',
-                                   textTransform:'uppercase', letterSpacing:'0.15em' }}>Today's Attendance</span>
+                                   textTransform:'uppercase', letterSpacing:'0.15em' }}>Today&apos;s Attendance</span>
                     <span style={{ background:'rgba(255,255,255,0.08)', color:'rgba(255,255,255,0.45)',
                                    fontSize:8, fontWeight:600, padding:'1px 7px', borderRadius:99 }}>
                       {new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Asia/Yangon'})}

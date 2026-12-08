@@ -994,7 +994,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                           <div style={{fontWeight:900,fontSize:'11px'}}>{fmtShort(r.Date)}</div>
                         </div>
                       </div>
-                      {r.Reason&&<p style={{fontSize:'11px',color:'rgba(255,255,255,0.4)',fontStyle:'italic',margin:'0',padding:'8px',background:'rgba(255,255,255,0.03)',borderRadius:'8px'}}>"{r.Reason}"</p>}
+                      {r.Reason&&<p style={{fontSize:'11px',color:'rgba(255,255,255,0.4)',fontStyle:'italic',margin:'0',padding:'8px',background:'rgba(255,255,255,0.03)',borderRadius:'8px'}}>&quot;{r.Reason}&quot;</p>}
                       {r.Note&&<p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:'6px 0 0'}}>Note: {r.Note}</p>}
                     </div>
                   );
@@ -1056,7 +1056,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                           {l.Qty_Change&&<span style={{...S.pill(isIn?'#34d399':'#f87171'),flexShrink:0,marginLeft:'6px'}}>{isIn?'+':''}{l.Qty_Change}</span>}
                         </div>
                         <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:'2px 0 0'}}>{l.Action} · {l.Done_By||'—'} · {fmtShort(l.Date)}</p>
-                        {l.Note&&<p style={{fontSize:'9px',color:'rgba(255,255,255,0.2)',margin:'2px 0 0',fontStyle:'italic'}}>"{l.Note}"</p>}
+                        {l.Note&&<p style={{fontSize:'9px',color:'rgba(255,255,255,0.2)',margin:'2px 0 0',fontStyle:'italic'}}>&quot;{l.Note}&quot;</p>}
                       </div>
                     </div>
                   );
@@ -1389,7 +1389,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
             ))}
           </div>
 
-          {detailModal.Note&&<p style={{fontSize:'11px',color:'rgba(255,255,255,0.35)',fontStyle:'italic',margin:'0 0 14px',padding:'10px',background:'rgba(255,255,255,0.03)',borderRadius:'10px'}}>"{detailModal.Note}"</p>}
+          {detailModal.Note&&<p style={{fontSize:'11px',color:'rgba(255,255,255,0.35)',fontStyle:'italic',margin:'0 0 14px',padding:'10px',background:'rgba(255,255,255,0.03)',borderRadius:'10px'}}>&quot;{detailModal.Note}&quot;</p>}
 
           <p style={{fontWeight:900,fontSize:'11px',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 8px',color:'rgba(255,255,255,0.35)'}}>Item History</p>
           {detailLoading ? (
@@ -1404,7 +1404,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                 <div>
                   <p style={{fontWeight:900,fontSize:'11px',margin:0}}>{h.Action}</p>
                   <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:'1px 0 0'}}>{h.Done_By||'—'} · {fmtShort(h.Date)}</p>
-                  {h.Note&&<p style={{fontSize:'9px',color:'rgba(255,255,255,0.2)',fontStyle:'italic',margin:'1px 0 0'}}>"{h.Note}"</p>}
+                  {h.Note&&<p style={{fontSize:'9px',color:'rgba(255,255,255,0.2)',fontStyle:'italic',margin:'1px 0 0'}}>&quot;{h.Note}&quot;</p>}
                 </div>
                 {h.Qty_Change&&<span style={S.pill((Number(h.Qty_Change)||0)>0?'#34d399':'#f87171')}>{(Number(h.Qty_Change)||0)>0?'+':''}{h.Qty_Change}</span>}
               </div>

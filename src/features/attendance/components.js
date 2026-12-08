@@ -401,7 +401,7 @@ function PersonCard({ person }) {
           </span>
         </div>
         {person.reason && person.reason !== '-' && (
-          <p className="text-[12px] text-slate-600 italic leading-snug">"{person.reason}"</p>
+          <p className="text-[12px] text-slate-600 italic leading-snug">&quot;{person.reason}&quot;</p>
         )}
       </div>
     </div>

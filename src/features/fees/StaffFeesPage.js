@@ -458,7 +458,7 @@ export default function FeesManagementHub() {
                   </button>
                 </div>
                 {form.installments.length===0 && (
-                  <p style={{fontSize:'10px',color:'#cbd5e1',fontWeight:700,fontStyle:'italic',textAlign:'center',padding:'10px 0',margin:0}}>ပေးရန်ကျန်ရှိပါက "+ အကြိမ် ထပ်ထည့်ရန်" ကို နှိပ်ပါ</p>
+                  <p style={{fontSize:'10px',color:'#cbd5e1',fontWeight:700,fontStyle:'italic',textAlign:'center',padding:'10px 0',margin:0}}>ပေးရန်ကျန်ရှိပါက &quot;+ အကြိမ် ထပ်ထည့်ရန်&quot; ကို နှိပ်ပါ</p>
                 )}
                 {form.installments.map((it, idx) => (
                   <div key={idx} style={{background:'#fef2f2',border:'2px solid #fecaca',borderRadius:'16px',padding:'12px',marginBottom:'8px'}}>
@@ -552,7 +552,7 @@ export default function FeesManagementHub() {
               <div style={{background:'white',borderRadius:'28px',padding:'20px',boxShadow:'0 2px 12px rgba(0,0,0,0.05)',borderBottom:'4px solid #ef4444'}}>
                 <p style={{fontSize:'9px',fontWeight:900,color:'#ef4444',textTransform:'uppercase',fontStyle:'italic',marginBottom:'10px'}}>ပေးရန်ကျန် — အကြိမ်ခွဲစီမံချက် (အားလုံးအတွက်)</p>
                 {bulkInstallments.length===0 && (
-                  <p style={{fontSize:'10px',color:'#cbd5e1',fontWeight:700,fontStyle:'italic',textAlign:'center',padding:'10px 0',margin:0}}>အုပ်စုလိုက် အကြိမ်ခွဲထည့်ရန် "+" ကိုနှိပ်ပါ</p>
+                  <p style={{fontSize:'10px',color:'#cbd5e1',fontWeight:700,fontStyle:'italic',textAlign:'center',padding:'10px 0',margin:0}}>အုပ်စုလိုက် အကြိမ်ခွဲထည့်ရန် &quot;+&quot; ကိုနှိပ်ပါ</p>
                 )}
                 {bulkInstallments.map((it, idx) => (
                   <div key={idx} style={{background:'#fef2f2',border:'2px solid #fecaca',borderRadius:'16px',padding:'12px',marginBottom:'8px'}}>

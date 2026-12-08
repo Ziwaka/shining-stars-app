@@ -436,7 +436,7 @@ export default function StudentDetailPage() {
                           <span className="text-orange-600 bg-white px-2 py-0.5 rounded shadow-sm">{displayLeaveDays(lv)} Days</span>
                         </div>
                         <p className="text-sm font-black text-slate-800 uppercase tracking-tight">{lv.Leave_Type}</p>
-                        <p className="text-xs font-bold text-slate-600 italic border-t border-orange-100 pt-2 line-clamp-2">" {lv.Reason || "No reason provided" } "</p>
+                        <p className="text-xs font-bold text-slate-600 italic border-t border-orange-100 pt-2 line-clamp-2">&quot; {lv.Reason || "No reason provided" } &quot;</p>
                       </div>
                     )) : <p className="text-slate-400 text-sm font-bold italic text-center py-6">No approved leaves on record.</p>}
                   </div>
@@ -467,7 +467,7 @@ export default function StudentDetailPage() {
                   <div className="space-y-4 max-h-[350px] overflow-y-auto pr-3 custom-scrollbar relative z-10">
                     {allData.notes.length > 0 ? [...allData.notes].reverse().map((n, i) => (
                       <div key={i} className="bg-white/5 p-5 rounded-[1.5rem] border border-white/10 hover:border-amber-500/30 transition-all">
-                        <p className="text-white text-sm md:text-base italic font-medium leading-relaxed opacity-90">"{n.Note || n.Note_Detail}"</p>
+                        <p className="text-white text-sm md:text-base italic font-medium leading-relaxed opacity-90">&quot;{n.Note || n.Note_Detail}&quot;</p>
                         <div className="flex justify-between mt-4 pt-3 border-t border-white/5 text-[9px] font-black uppercase text-amber-500/50 tracking-widest">
                           <span className="flex items-center gap-1">🏷️ {n.Category || "General"}</span>
                           <span className="flex items-center gap-1">📅 {toMMTDateStr(n.Date)}</span>
@@ -556,7 +556,7 @@ export default function StudentDetailPage() {
                   <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
                     {allData.notes.length > 0 ? [...allData.notes].reverse().map((n, i) => (
                       <div key={i} className="bg-slate-50 p-5 rounded-[1.5rem] border border-slate-100">
-                        <p className="text-base md:text-lg font-bold italic text-slate-900">"{n.Note || n.Note_Detail}"</p>
+                        <p className="text-base md:text-lg font-bold italic text-slate-900">&quot;{n.Note || n.Note_Detail}&quot;</p>
                         <div className="flex justify-between items-center text-[9px] font-bold uppercase text-slate-500 mt-3 pt-3 border-t border-slate-200"><span>BY: {n.Recorded_By}</span><span>{toMMTDateStr(n.Date)}</span></div>
                       </div>
                     )) : <p className="text-slate-400 text-xs font-bold italic text-center py-6">No Behavioral Archive.</p>}

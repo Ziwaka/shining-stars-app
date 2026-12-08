@@ -448,7 +448,7 @@ export default function MyPerformanceRegistry() {
                 <div key={i} className="bg-rose-50 p-6 border-2 border-rose-200 flex justify-between items-center transition-all hover:-translate-y-1" style={{borderRadius:'2rem'}}>
                   <div>
                     <p className="text-lg font-black uppercase text-slate-950 italic">⚠ {pt.Event_Name}</p>
-                    {pt.Remark && <p className="text-xs text-rose-700 bg-white px-3 py-1 rounded-lg mt-2 inline-block border border-rose-200 shadow-sm">"{pt.Remark}"</p>}
+                    {pt.Remark && <p className="text-xs text-rose-700 bg-white px-3 py-1 rounded-lg mt-2 inline-block border border-rose-200 shadow-sm">&quot;{pt.Remark}&quot;</p>}
                     <p className="text-rose-500 font-bold uppercase tracking-widest mt-2" style={{fontSize:'10px'}}>{pt.Date} • By {pt.Recorded_By}</p>
                   </div>
                   <div className="text-4xl font-black text-rose-600">{pt.Numeric_Points}</div>
@@ -603,7 +603,7 @@ export default function MyPerformanceRegistry() {
             <div className="space-y-4 pr-2 custom-scrollbar flex-1">
               {data.notes.length > 0 ? data.notes.map((n, i) => (
                 <div key={i} className="bg-white p-6 shadow-sm border border-amber-100 transition-all hover:-translate-y-1" style={{borderRadius:'2rem'}}>
-                  <p className="text-lg font-black italic text-slate-950 leading-relaxed mb-4">"{n.Note_Detail}"</p>
+                  <p className="text-lg font-black italic text-slate-950 leading-relaxed mb-4">&quot;{n.Note_Detail}&quot;</p>
                   <div className="flex justify-between items-center pt-4 border-t border-slate-100">
                     <span className="font-black uppercase bg-amber-100 text-amber-700 px-3 py-1 rounded-lg tracking-widest" style={{fontSize:'10px'}}>{n.Category}</span>
                     <div className="text-right leading-none">
@@ -636,7 +636,7 @@ export default function MyPerformanceRegistry() {
                       {l.Status}
                     </span>
                   </div>
-                  <p className="text-xs md:text-sm font-bold italic text-slate-600 bg-white p-3 rounded-xl border border-slate-100">"{l.Reason}"</p>
+                  <p className="text-xs md:text-sm font-bold italic text-slate-600 bg-white p-3 rounded-xl border border-slate-100">&quot;{l.Reason}&quot;</p>
                 </div>
               )) : <div className="text-center py-20 opacity-30 italic uppercase">No Leaves Recorded</div>}
             </div>

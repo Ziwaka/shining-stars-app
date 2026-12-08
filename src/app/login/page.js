@@ -250,7 +250,7 @@ export default function LoginPage() {
                   onFocus={e => e.target.style.borderBottomColor='rgba(212,175,55,0.6)'}
                   onBlur={e => e.target.style.borderBottomColor='rgba(255,255,255,0.12)'}
                 />
-                <button type="button" onClick={() => setShowPw(!showPw)}
+                <button type="button" aria-label={showPw ? 'Hide password' : 'Show password'} onClick={() => setShowPw(!showPw)}
                   style={{position:'absolute', right:0, top:'50%', transform:'translateY(-50%)',
                     fontFamily:'Georgia,serif', fontSize:'0.55rem', letterSpacing:'0.2em',
                     textTransform:'uppercase', color:'rgba(212,175,55,0.4)',

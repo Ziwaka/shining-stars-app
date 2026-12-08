@@ -11,6 +11,9 @@ export default function ChangePasswordPage() {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [unavailable, setUnavailable] = useState(false);
@@ -57,7 +60,7 @@ export default function ChangePasswordPage() {
         router.push('/login');
         return;
       }
-      setError('Password ပြောင်းလဲမှု မအောင်မြင်ပါ');
+      setError((result && result.message) || 'Password ပြောင်းလဲမှု မအောင်မြင်ပါ');
     } catch (err) {
       setError('Password ပြောင်းလဲမှု မအောင်မြင်ပါ');
     } finally {
@@ -75,15 +78,24 @@ export default function ChangePasswordPage() {
         <form onSubmit={handleChange}>
           <div style={{ marginBottom: '1.25rem' }}>
             <label style={{ display: 'block', fontFamily: 'Georgia,serif', fontSize: '0.55rem', letterSpacing: '0.4em', textTransform: 'uppercase', color: 'rgba(212,175,55,0.5)', marginBottom: '0.5rem' }}>Current Password</label>
-            <input type="password" required value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} placeholder="Enter current password" className="w-full outline-none" style={{ background: 'transparent', color: 'rgba(255,255,255,0.85)', fontFamily: 'Georgia,serif', fontSize: '0.9rem', padding: '0.4rem 0', border: 'none', borderBottom: '1px solid rgba(255,255,255,0.12)', width: '100%' }} />
+            <div style={{ position: 'relative' }}>
+              <input type={showCurrentPassword ? 'text' : 'password'} required value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} placeholder="Enter current password" className="w-full outline-none" style={{ background: 'transparent', color: 'rgba(255,255,255,0.85)', fontFamily: 'Georgia,serif', fontSize: '0.9rem', padding: '0.4rem 0', paddingRight: '3rem', border: 'none', borderBottom: '1px solid rgba(255,255,255,0.12)', width: '100%' }} />
+              <button type="button" aria-label={showCurrentPassword ? 'Hide password' : 'Show password'} onClick={() => setShowCurrentPassword(!showCurrentPassword)} style={{ position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)', fontFamily: 'Georgia,serif', fontSize: '0.55rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'rgba(212,175,55,0.4)', background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem' }}>{showCurrentPassword ? 'Hide' : 'Show'}</button>
+            </div>
           </div>
           <div style={{ marginBottom: '1.25rem' }}>
             <label style={{ display: 'block', fontFamily: 'Georgia,serif', fontSize: '0.55rem', letterSpacing: '0.4em', textTransform: 'uppercase', color: 'rgba(212,175,55,0.5)', marginBottom: '0.5rem' }}>New Password</label>
-            <input type="password" required value={newPassword} onChange={e => setNewPassword(e.target.value)} placeholder="Enter new password" className="w-full outline-none" style={{ background: 'transparent', color: 'rgba(255,255,255,0.85)', fontFamily: 'Georgia,serif', fontSize: '0.9rem', padding: '0.4rem 0', border: 'none', borderBottom: '1px solid rgba(255,255,255,0.12)', width: '100%' }} />
+            <div style={{ position: 'relative' }}>
+              <input type={showNewPassword ? 'text' : 'password'} required value={newPassword} onChange={e => setNewPassword(e.target.value)} placeholder="Enter new password" className="w-full outline-none" style={{ background: 'transparent', color: 'rgba(255,255,255,0.85)', fontFamily: 'Georgia,serif', fontSize: '0.9rem', padding: '0.4rem 0', paddingRight: '3rem', border: 'none', borderBottom: '1px solid rgba(255,255,255,0.12)', width: '100%' }} />
+              <button type="button" aria-label={showNewPassword ? 'Hide password' : 'Show password'} onClick={() => setShowNewPassword(!showNewPassword)} style={{ position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)', fontFamily: 'Georgia,serif', fontSize: '0.55rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'rgba(212,175,55,0.4)', background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem' }}>{showNewPassword ? 'Hide' : 'Show'}</button>
+            </div>
           </div>
           <div style={{ marginBottom: '1.25rem' }}>
             <label style={{ display: 'block', fontFamily: 'Georgia,serif', fontSize: '0.55rem', letterSpacing: '0.4em', textTransform: 'uppercase', color: 'rgba(212,175,55,0.5)', marginBottom: '0.5rem' }}>Confirm New Password</label>
-            <input type="password" required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Confirm new password" className="w-full outline-none" style={{ background: 'transparent', color: 'rgba(255,255,255,0.85)', fontFamily: 'Georgia,serif', fontSize: '0.9rem', padding: '0.4rem 0', border: 'none', borderBottom: '1px solid rgba(255,255,255,0.12)', width: '100%' }} />
+            <div style={{ position: 'relative' }}>
+              <input type={showConfirmPassword ? 'text' : 'password'} required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Confirm new password" className="w-full outline-none" style={{ background: 'transparent', color: 'rgba(255,255,255,0.85)', fontFamily: 'Georgia,serif', fontSize: '0.9rem', padding: '0.4rem 0', paddingRight: '3rem', border: 'none', borderBottom: '1px solid rgba(255,255,255,0.12)', width: '100%' }} />
+              <button type="button" aria-label={showConfirmPassword ? 'Hide password' : 'Show password'} onClick={() => setShowConfirmPassword(!showConfirmPassword)} style={{ position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)', fontFamily: 'Georgia,serif', fontSize: '0.55rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'rgba(212,175,55,0.4)', background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem' }}>{showConfirmPassword ? 'Hide' : 'Show'}</button>
+            </div>
           </div>
           {error && (
             <div style={{ marginBottom: '1rem', padding: '0.65rem 1rem', borderRadius: '0.6rem', background: 'rgba(220,38,38,0.07)', border: '1px solid rgba(220,38,38,0.2)', fontFamily: 'Georgia,serif', fontStyle: 'italic', fontSize: '0.7rem', color: 'rgba(252,165,165,0.8)', textAlign: 'center' }}>{error}</div>

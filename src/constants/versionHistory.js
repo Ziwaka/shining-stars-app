@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.00';
+export const CURRENT_APP_VERSION = '1.00.01';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,21 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.01',
+    date: '2026-12-08',
+    changes: [
+      'ကုဒ်စစ်ဆေးမှု (ESLint) အလုပ်လုပ်အောင် config ကို ပြင်ဆင်ထားသည်',
+      'ဒက်ရှ်ဘုတ် စာမျက်နှာ ဖွင့်မရသော အမှားကို ပြင်ဆင်ထားသည်',
+      'စကားဝှက်ကို ပြသ/ဖျောက် လုပ်နိုင်သော ခလုတ် ထည့်ထားသည်',
+      'ကုဒ်အမှားများကို ပြင်ဆင်ပြီး သန့်ရှင်းထားသည်',
+      'Fixed the ESLint configuration so lint checks run.',
+      'Fixed a crash when opening the dashboard page.',
+      'Added show/hide buttons for password fields.',
+      'Cleaned up lint errors in the code.',
+    ],
+    commits: [],
   },
   {
     version: '1.00.00',

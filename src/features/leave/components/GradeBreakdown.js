@@ -53,7 +53,7 @@ export default function GradeBreakdown({ data, title, onPrint, onViewDetails }) 
                       <p className="font-black truncate">{u.name}</p>
                       <p className="text-[10px] text-slate-400">{u.totalDays || 0} days</p>
                       {u.reason && u.reason !== '-' && (
-                        <p className="text-[10px] text-slate-600 line-clamp-1">"{u.reason}"</p>
+                        <p className="text-[10px] text-slate-600 line-clamp-1">&quot;{u.reason}&quot;</p>
                       )}
                       {u.remark && u.remark !== '-' && u.remark !== '' && (
                         <p className="text-amber-600 text-[10px] font-bold mt-1 flex items-start gap-1">
@@ -112,7 +112,7 @@ export default function GradeBreakdown({ data, title, onPrint, onViewDetails }) 
                     <span className="text-sm font-black text-amber-600">{u.totalDays || 0}d</span>
                   </div>
                   {u.reason && u.reason !== '-' && (
-                    <p className="text-[11px] text-slate-600 mt-1 italic line-clamp-2">"{u.reason}"</p>
+                    <p className="text-[11px] text-slate-600 mt-1 italic line-clamp-2">&quot;{u.reason}&quot;</p>
                   )}
                   {u.remark && u.remark !== '-' && u.remark !== '' && (
                     <p className="text-amber-600 text-[10px] font-bold mt-1 flex items-start gap-1">

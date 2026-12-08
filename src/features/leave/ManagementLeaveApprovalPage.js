@@ -243,7 +243,7 @@ export default function ApprovalPage() {
                     <div>
                       <p style={{ fontSize:11, color:'#94a3b8', marginBottom:4 }}>အကြောင်းပြချက်</p>
                       <p style={{ fontSize:12, fontStyle:'italic', background:'#fff', padding:'10px 12px', borderRadius:10, border:'1px solid #e2e8f0', color:'#334155' }}>
-                        "{selectedLeave.Reason || '—'}"
+                        &quot;{selectedLeave.Reason || '—'}&quot;
                       </p>
                     </div>
                     {selectedLeave.Remark && selectedLeave.Remark !== '-' && selectedLeave.Remark !== '' && (
@@ -325,7 +325,7 @@ export default function ApprovalPage() {
                             </p>
                             {h.Reason && h.Reason !== '-' && (
                               <p style={{ fontSize:11, color:'#475569', fontStyle:'italic', margin:'0 0 4px' }}>
-                                "{h.Reason}"
+                                &quot;{h.Reason}&quot;
                               </p>
                             )}
                             {h.Remark && h.Remark !== '-' && h.Remark !== '' && (
@@ -454,7 +454,7 @@ export default function ApprovalPage() {
                 marginBottom:10,
                 overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap',
               }}>
-                "{l.Reason || '—'}"
+                &quot;{l.Reason || '—'}&quot;
               </p>
 
               <div style={{ display:'flex', gap:6, justifyContent:'flex-end', flexWrap:'wrap' }}>

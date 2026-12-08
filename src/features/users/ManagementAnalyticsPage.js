@@ -700,7 +700,7 @@ export default function AnalyticsPage() {
                                     📅 {cleanDateStr(l.Start_Date)} {l.End_Date && cleanDateStr(l.End_Date) !== cleanDateStr(l.Start_Date) ? `→ ${cleanDateStr(l.End_Date)}` : ''}
                                   </p>
                                   <p style={{fontSize:'11px',color:C.muted,margin:0,fontStyle:'italic',lineHeight:1.4}}>
-                                    "{l.Reason || 'No reason provided'}"
+                                    &quot;{l.Reason || 'No reason provided'}&quot;
                                   </p>
                                 </div>
                               </div>

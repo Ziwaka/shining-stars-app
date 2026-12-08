@@ -327,7 +327,7 @@ export default function RegistryNotes() {
                           </div>
                           <div className="bg-white p-4 rounded-2xl border border-slate-100 mb-3 shadow-sm">
                             <p className="text-[12px] md:text-[13px] text-slate-700 leading-relaxed font-bold break-words">
-                              "{note.Note_Detail}"
+                              &quot;{note.Note_Detail}&quot;
                             </p>
                           </div>
                           <div className="flex justify-end items-center gap-2">

@@ -132,7 +132,7 @@ export default function HistoryPage() {
                   <h4 className="font-black text-slate-900 text-base uppercase leading-tight mb-1">{item.Name}</h4>
                   <p className="text-[11px] text-slate-400 font-bold mb-2">ID: {item.User_ID} · {item.Leave_Type}</p>
                   <div className="bg-slate-50 p-2 rounded-lg text-[11px] italic text-slate-600 line-clamp-2 mb-2">
-                    "{item.Reason || '—'}"
+                    &quot;{item.Reason || '—'}&quot;
                   </div>
                   {item.Remark && item.Remark !== '-' && item.Remark !== '' && (
                     <div className="bg-amber-50 border border-amber-200 p-2 rounded-lg text-[11px] text-amber-700 font-bold mb-2 flex items-start gap-1.5">

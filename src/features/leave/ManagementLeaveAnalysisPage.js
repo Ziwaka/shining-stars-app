@@ -89,7 +89,7 @@ const EnhancedWatchlistGroup = ({ title, users, icon, color, onViewDetails, getM
                 {u.reasons.slice(0, 2).map((r, ri) => (
                   <div key={ri} className="bg-white p-2 rounded-lg text-[10px]">
                     <span className="text-slate-500 block mb-1">📅 {formatDateDisplay(r.start)}</span>
-                    <span className="text-slate-700 italic">"{(r.text||'').substring(0, 50)}{(r.text||'').length>50?'...':''}"</span>
+                    <span className="text-slate-700 italic">&quot;{(r.text||'').substring(0, 50)}{(r.text||'').length>50?'...':''}&quot;</span>
                     {r.remark && r.remark !== '-' && r.remark !== '' && (
                       <span className="text-amber-600 block text-[11px] font-bold mt-0.5">✏️ {r.remark.substring(0,40)}</span>
                     )}
@@ -436,7 +436,7 @@ export default function AnalysisPage() {
                       <span className={`text-[10px] px-2.5 py-1 rounded-lg font-black uppercase tracking-widest ${l.User_Type==='STUDENT'?'bg-indigo-100 text-indigo-700':'bg-amber-100 text-amber-700'}`}>{l.User_Type}</span>
                     </div>
                     <div className="bg-white p-4 rounded-2xl border border-slate-100">
-                      <p className="text-[13px] text-slate-600 italic leading-relaxed font-medium">"{l.Reason || "No reason specified"}"</p>
+                      <p className="text-[13px] text-slate-600 italic leading-relaxed font-medium">&quot;{l.Reason || "No reason specified"}&quot;</p>
                       {l.Remark && l.Remark !== '-' && l.Remark !== '' && (
                         <div className="mt-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 text-[11px] text-amber-700 font-bold flex items-center gap-1.5">
                           <span>✏️</span><span>{l.Remark}</span>
@@ -591,7 +591,7 @@ export default function AnalysisPage() {
                       <span className="text-[10px] font-black text-rose-500 uppercase">{user.todayReason.type}</span>
                       <DurationBadge leave={user.todayReason} />
                     </div>
-                    <p className="text-xs text-slate-700 italic line-clamp-2">"{user.todayReason.text}"</p>
+                    <p className="text-xs text-slate-700 italic line-clamp-2">&quot;{user.todayReason.text}&quot;</p>
                     {user.todayReason.attachment && user.todayReason.attachment !== '-' && (
                       <a href={user.todayReason.attachment} target="_blank" className="text-[10px] text-sky-500 underline font-black mt-1 inline-block">📎</a>
                     )}

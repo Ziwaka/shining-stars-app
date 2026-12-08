@@ -121,7 +121,7 @@ export default function UserDetailModal({ user, onClose }) {
                     </div>
                     {/* Reason */}
                     {r.text && r.text !== '-' && (
-                      <p style={{ fontSize:11, color:'#475569', fontStyle:'italic', margin:'0 0 4px', lineHeight:1.5 }}>"{r.text}"</p>
+                      <p style={{ fontSize:11, color:'#475569', fontStyle:'italic', margin:'0 0 4px', lineHeight:1.5 }}>&quot;{r.text}&quot;</p>
                     )}
                     {/* Remark */}
                     {r.remark && r.remark !== '-' && r.remark !== '' && (

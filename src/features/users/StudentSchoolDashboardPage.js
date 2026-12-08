@@ -236,7 +236,7 @@ export default function StudentSchoolDashboard() {
                         <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: isPriority ? '#EF4444' : '#64748B' }}>By {ann.Posted_By || ann.posted_by || "Admin"}</span>
                      </div>
                      <h4 className="text-[clamp(1.2rem,2vw,1.8rem)] font-black uppercase leading-tight mb-4" style={{ color: isPriority ? '#B91C1C' : '#020617' }}>{ann.Title}</h4>
-                     <p className="text-sm md:text-base leading-relaxed italic" style={{ color: isPriority ? '#B91C1C' : '#334155' }}>"{ann.Message}"</p>
+                     <p className="text-sm md:text-base leading-relaxed italic" style={{ color: isPriority ? '#B91C1C' : '#334155' }}>&quot;{ann.Message}&quot;</p>
                   </div>
                 );
               }) : <div className="col-span-full text-center py-20 opacity-30 text-2xl uppercase italic text-[#020617]">{annsFailed ? 'ကြေညာချက် ရယူ၍ မရပါ — ချိတ်ဆက်မှု/ခွင့်ပြုချက်ကို စစ်ဆေးပါ' : 'No New Announcements'}</div>}
@@ -320,7 +320,7 @@ export default function StudentSchoolDashboard() {
                             <p className="text-sm font-black uppercase" style={{ color: '#020617' }}>{pt.Name}</p>
                          </div>
                          <p className="text-lg uppercase italic font-black leading-tight" style={{ color: '#020617' }}>★ {pt.Event_Name}</p>
-                         {pt.Remark && <p className="text-xs mt-2 px-3 py-1.5 rounded-lg inline-block font-bold shadow-sm" style={{ backgroundColor: '#FFF', color: '#047857', border: '1px solid #A7F3D0' }}>"{pt.Remark}"</p>}
+                         {pt.Remark && <p className="text-xs mt-2 px-3 py-1.5 rounded-lg inline-block font-bold shadow-sm" style={{ backgroundColor: '#FFF', color: '#047857', border: '1px solid #A7F3D0' }}>&quot;{pt.Remark}&quot;</p>}
                          <p className="text-[10px] font-bold uppercase tracking-widest mt-2" style={{ color: '#059669' }}>{pt.Date} • Recorded By {pt.Recorded_By}</p>
                       </div>
                       <div className="text-4xl font-black" style={{ color: '#059669' }}>+{pt.Points}</div>
@@ -343,7 +343,7 @@ export default function StudentSchoolDashboard() {
                             <p className="text-sm font-black uppercase" style={{ color: '#020617' }}>{pt.Name}</p>
                          </div>
                          <p className="text-lg uppercase italic font-black leading-tight" style={{ color: '#020617' }}>⚠ {pt.Event_Name}</p>
-                         {pt.Remark && <p className="text-xs mt-2 px-3 py-1.5 rounded-lg inline-block font-bold shadow-sm" style={{ backgroundColor: '#FFF', color: '#BE123C', border: '1px solid #FECDD3' }}>"{pt.Remark}"</p>}
+                         {pt.Remark && <p className="text-xs mt-2 px-3 py-1.5 rounded-lg inline-block font-bold shadow-sm" style={{ backgroundColor: '#FFF', color: '#BE123C', border: '1px solid #FECDD3' }}>&quot;{pt.Remark}&quot;</p>}
                          <p className="text-[10px] font-bold uppercase tracking-widest mt-2" style={{ color: '#E11D48' }}>{pt.Date} • Recorded By {pt.Recorded_By}</p>
                       </div>
                       <div className="text-4xl font-black" style={{ color: '#E11D48' }}>{pt.Points}</div>

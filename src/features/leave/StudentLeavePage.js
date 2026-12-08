@@ -584,7 +584,7 @@ export default function StaffMyLeavePage() {
                           <span style={{fontSize:'10px',fontWeight:900,padding:'2px 8px',borderRadius:'99px',background:sc.bg,color:sc.text,border:`1px solid ${sc.border}`}}>{h.Status}</span>
                         </div>
                         <p style={{fontSize:'10px',color:'rgba(255,255,255,0.4)',margin:'0 0 2px'}}>{h.Start_Date} → {h.End_Date}</p>
-                        <p style={{fontSize:'11px',color:'rgba(255,255,255,0.25)',margin:0,fontStyle:'italic'}}>"{h.Reason}"</p>
+                        <p style={{fontSize:'11px',color:'rgba(255,255,255,0.25)',margin:0,fontStyle:'italic'}}>&quot;{h.Reason}&quot;</p>
                         {h.Approved_By&&h.Approved_By!=='-'&&<p style={{fontSize:'10px',color:'#34d399',margin:'3px 0 0'}}>✓ by {h.Approved_By}</p>}
                       </div>
                       <div style={{textAlign:'right',flexShrink:0}}>

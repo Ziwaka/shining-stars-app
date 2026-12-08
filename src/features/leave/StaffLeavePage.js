@@ -52,7 +52,7 @@ const LEAVE_TYPES = ['Sick Leave','Medical Leave','Personal Leave','Urgent Affai
 const METHODS     = ['Phone Call','Telegram','Viber','Directly'];
 const getDisplayName = s => s['Name (ALL CAPITAL)'] || s['အမည်'] || s.Name || '';
 
-const DurationBadge = React.memo(({ leave }) => {
+const DurationBadge = React.memo(function DurationBadge({ leave }) {
   const dt   = leave.Duration_Type || (leave.Leave_Mode === 'Half Day' ? 'HALF' : leave.Leave_Mode === 'Period-wise' ? 'PERIOD' : 'FULL');
   const days = displayLeaveDays(leave);
   if (dt === 'HALF') {
@@ -66,7 +66,7 @@ const DurationBadge = React.memo(({ leave }) => {
   return <span style={{background:'#f0fdf4',color:'#16a34a',fontSize:'11px',fontWeight:900,padding:'3px 8px',borderRadius:'99px',textTransform:'uppercase',whiteSpace:'nowrap'}}>📅 {days} Day{days!==1?'s':''}</span>;
 });
 
-const WatchlistGroup = React.memo(({ title, users, icon, color, bg }) => (
+const WatchlistGroup = React.memo(function WatchlistGroup({ title, users, icon, color, bg }) { return (
   <div style={{background:bg||'#ffffff',border:'1px solid #e2e8f0',padding:'20px',borderRadius:'24px',display:'flex',flexDirection:'column',maxHeight:'450px',boxShadow:'0 2px 10px rgba(0,0,0,0.02)'}}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'16px',borderBottom:'1px solid #f1f5f9',paddingBottom:'12px',flexShrink:0}}>
       <p style={{fontSize:'13px',fontWeight:900,textTransform:'uppercase',letterSpacing:'0.05em',color:color,margin:0}}>{icon} {title}</p>
@@ -91,7 +91,7 @@ const WatchlistGroup = React.memo(({ title, users, icon, color, bg }) => (
               {u.reasons.slice(0,3).map((r,ri)=>(
                 <div key={ri} style={{background:'#ffffff',padding:'10px',borderRadius:'10px',marginBottom:'6px',borderLeft:'3px solid #cbd5e1',boxShadow:'0 1px 3px rgba(0,0,0,0.02)'}}>
                   <p style={{fontSize:'10px',color:'#64748b',fontWeight:900,margin:'0 0 4px'}}>📅 {formatDateDisplay(r.start)} {r.end&&formatMMDate(r.end)!==formatMMDate(r.start)?`→ ${formatDateDisplay(r.end)}`:''}</p>
-                  <p style={{fontSize:'11px',color:'#334155',margin:0,fontStyle:'italic',wordBreak:'break-word'}}>"{r.text}"</p>
+                  <p style={{fontSize:'11px',color:'#334155',margin:0,fontStyle:'italic',wordBreak:'break-word'}}>&quot;{r.text}&quot;</p>
                   {r.remark && r.remark !== '-' && r.remark !== '' && (
                     <div className="mt-1 text-amber-600 text-[11px] font-bold flex items-start gap-1">
                       <span>✏️</span><span>{r.remark}</span>
@@ -105,7 +105,7 @@ const WatchlistGroup = React.memo(({ title, users, icon, color, bg }) => (
       ))}
     </div>
   </div>
-));
+)});
 
 const DUR_TYPES = [
   { id:'FULL',   label:'Full Day', icon:'📅' },
@@ -398,7 +398,7 @@ export default function StaffLeave() {
                          <span className="text-[11px] uppercase font-black bg-white px-3 py-1 rounded-lg shadow-sm text-sky-600 border border-slate-100 shrink-0">{l.Leave_Type}</span>
                       </div>
                       <div className="bg-white p-3 rounded-xl border border-slate-100">
-                        <p className="text-[12px] text-slate-600 italic leading-snug m-0">"{l.Reason}"</p>
+                        <p className="text-[12px] text-slate-600 italic leading-snug m-0">&quot;{l.Reason}&quot;</p>
                          {l.Remark && l.Remark !== '-' && l.Remark !== '' && (
                            <div className="mt-1.5 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 text-[10px] text-amber-700 font-bold flex items-start gap-1">
                              <span>✏️</span><span>{l.Remark}</span>
@@ -436,7 +436,7 @@ export default function StaffLeave() {
               </div>
               <div className="bg-slate-50 p-4 rounded-2xl">
                 <p className="text-[10px] font-black text-slate-400 uppercase mb-1">Reason</p>
-                <p className="text-sm text-slate-700 italic">"{selectedLeaveDetail.Reason || '—'}"</p>
+                <p className="text-sm text-slate-700 italic">&quot;{selectedLeaveDetail.Reason || '—'}&quot;</p>
               </div>
               {selectedLeaveDetail.Remark && selectedLeaveDetail.Remark !== '-' && selectedLeaveDetail.Remark !== '' && (
                 <div className="bg-amber-50 p-4 rounded-2xl border border-amber-200">
@@ -682,7 +682,7 @@ export default function StaffLeave() {
                     <p style={{fontSize:'11px',color:'#94a3b8',margin:'0 0 10px',fontWeight:900}}><span style={{color:'#6366f1'}}>{l.Leave_Type}</span> · {formatDateDisplay(l.Start_Date)}{l.End_Date&&formatMMDate(l.End_Date)!==formatMMDate(l.Start_Date)?` → ${formatDateDisplay(l.End_Date)}`:''}</p>
                     <div style={{background:'#f8fafc',borderLeft:'3px solid #7c3aed',borderRadius:'10px',padding:'10px 12px',marginBottom:'8px'}}>
                       <p style={{fontSize:'11px',color:'#94a3b8',fontWeight:900,margin:'0 0 4px',textTransform:'uppercase',letterSpacing:'0.1em'}}>Reason:</p>
-                      <p style={{fontSize:'12px',color:'#334155',margin:0,fontStyle:'italic',wordBreak:'break-word'}}>"{l.Reason}"</p>
+                      <p style={{fontSize:'12px',color:'#334155',margin:0,fontStyle:'italic',wordBreak:'break-word'}}>&quot;{l.Reason}&quot;</p>
                     </div>
                     {l.Remark && l.Remark !== '-' && l.Remark !== '' && (
                       <div className="mt-2 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 text-[10px] text-amber-700 font-bold flex items-start gap-1">
@@ -741,7 +741,7 @@ export default function StaffLeave() {
                             )}
                           </div>
                           <p className="text-[11px] uppercase font-black text-slate-400 mt-1">{l.Leave_Type} · {formatDateDisplay(l.Start_Date)}{l.End_Date&&formatMMDate(l.End_Date)!==formatMMDate(l.Start_Date)?` → ${formatDateDisplay(l.End_Date)}`:''}</p>
-                          <div className="bg-slate-50 border-l-2 border-slate-300 p-2 mt-2 rounded-r-lg"><p className="text-[10px] text-slate-500 italic m-0 word-break-word">"{l.Reason}"</p></div>
+                          <div className="bg-slate-50 border-l-2 border-slate-300 p-2 mt-2 rounded-r-lg"><p className="text-[10px] text-slate-500 italic m-0 word-break-word">&quot;{l.Reason}&quot;</p></div>
                           {l.Remark && l.Remark !== '-' && l.Remark !== '' && (
                             <div className="mt-2 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 text-[10px] text-amber-700 font-bold flex items-start gap-1">
                               <span>✏️</span><span>{l.Remark}</span>

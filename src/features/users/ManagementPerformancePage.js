@@ -699,7 +699,7 @@ export default function MgtPerformanceHub() {
                           <span style={{ fontSize:'8px', padding:'1px 8px', borderRadius:'99px', background:'rgba(255,255,255,0.08)', color:'rgba(255,255,255,0.4)', fontWeight:900 }}>{p.Category}</span>
                           {p.House_Name && <span style={{ fontSize:'8px', color:'rgba(255,255,255,0.3)' }}>{p.House_Name}</span>}
                         </div>
-                        {p.Remark && <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.35)', margin:0, fontStyle:'italic' }}>"{p.Remark}"</p>}
+                        {p.Remark && <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.35)', margin:0, fontStyle:'italic' }}>&quot;{p.Remark}&quot;</p>}
                         <p style={{ fontSize:'9px', color:'rgba(255,255,255,0.2)', margin:'3px 0 0' }}>{p.Date} · {p.Recorded_By}</p>
                       </div>
                       <div style={{ flexShrink:0, marginLeft:'12px', textAlign:'right' }}>
