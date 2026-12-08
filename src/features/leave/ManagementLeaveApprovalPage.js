@@ -3,6 +3,8 @@ import { useState } from 'react';
 import useLeaveData from '@/hooks/useLeaveData';
 import DurationBadge from '@/features/leave/components/DurationBadge';
 import { formatDateDisplay, formatMMDate } from '@/features/leave/components/DateHelpers';
+// Leave durations are recomputed via src/lib/duration.js (never trust Total_Days).
+import { displayLeaveDays } from '@/lib/duration';
 import { WEB_APP_URL } from '@/lib/api';
 
 const STATUS_STYLE = {
@@ -143,14 +145,14 @@ export default function ApprovalPage() {
             }}>
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:12 }}>
                 <div>
-                  <p style={{ fontSize:9, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.15em', fontWeight:900, margin:'0 0 2px' }}>
+                  <p style={{ fontSize:11, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.15em', fontWeight:900, margin:'0 0 2px' }}>
                     Leave Request
                   </p>
                   <p style={{ fontSize:17, fontWeight:900, color:'#1a1a2e', margin:0 }}>
                     {selectedLeave.Name}
                   </p>
-                  <p style={{ fontSize:10, color:'#64748b', margin:'2px 0 0' }}>
-                    {selectedLeave.User_Type} · {selectedLeave.Leave_Type} · {selectedLeave.Total_Days || 1} day(s)
+                  <p style={{ fontSize:12, color:'#64748b', margin:'2px 0 0' }}>
+                    {selectedLeave.User_Type} · {selectedLeave.Leave_Type} · {displayLeaveDays(selectedLeave)} day(s)
                   </p>
                 </div>
                 <button onClick={() => setSelectedLeave(null)} style={{
@@ -182,34 +184,34 @@ export default function ApprovalPage() {
                 <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
 
                   <div style={{ background:'#f8fafc', borderRadius:16, padding:'14px 16px' }}>
-                    <p style={{ fontSize:9, fontWeight:900, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:10 }}>
+                    <p style={{ fontSize:11, fontWeight:900, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:10 }}>
                       တိုင်ကြားသူ
                     </p>
                     <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, fontSize:12 }}>
                       <div>
-                        <p style={{ fontSize:9, color:'#94a3b8' }}>ID</p>
+                        <p style={{ fontSize:11, color:'#94a3b8' }}>ID</p>
                         <p style={{ fontWeight:700 }}>{selectedLeave.User_ID || '-'}</p>
                       </div>
                       {selectedLeave.User_Type === 'STUDENT' ? (
                         <div>
-                          <p style={{ fontSize:9, color:'#94a3b8' }}>Grade / Section</p>
+                          <p style={{ fontSize:11, color:'#94a3b8' }}>Grade / Section</p>
                           <p style={{ fontWeight:700 }}>{selectedLeave.Grade || '-'} {selectedLeave.Section || ''}</p>
                         </div>
                       ) : (
                         <div>
-                          <p style={{ fontSize:9, color:'#94a3b8' }}>ရာထူး</p>
+                          <p style={{ fontSize:11, color:'#94a3b8' }}>ရာထူး</p>
                           <p style={{ fontWeight:700 }}>{selectedLeave.Position || 'Staff'}</p>
                         </div>
                       )}
                       {selectedLeave.Phone && (
                         <div>
-                          <p style={{ fontSize:9, color:'#94a3b8' }}>ဖုန်း</p>
+                          <p style={{ fontSize:11, color:'#94a3b8' }}>ဖုန်း</p>
                           <p style={{ fontWeight:700 }}>📞 {selectedLeave.Phone}</p>
                         </div>
                       )}
                       {selectedLeave.Reporter_Name && selectedLeave.Reporter_Name !== '-' && (
                         <div>
-                          <p style={{ fontSize:9, color:'#94a3b8' }}>သတင်းပို့သူ</p>
+                          <p style={{ fontSize:11, color:'#94a3b8' }}>သတင်းပို့သူ</p>
                           <p style={{ fontWeight:700 }}>{selectedLeave.Reporter_Name} ({selectedLeave.Relationship || ''})</p>
                         </div>
                       )}
@@ -217,36 +219,36 @@ export default function ApprovalPage() {
                   </div>
 
                   <div style={{ background:'#f8fafc', borderRadius:16, padding:'14px 16px' }}>
-                    <p style={{ fontSize:9, fontWeight:900, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:10 }}>
+                    <p style={{ fontSize:11, fontWeight:900, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:10 }}>
                       ခွင့်အချက်အလက်
                     </p>
                     <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, fontSize:12, marginBottom:10 }}>
                       <div>
-                        <p style={{ fontSize:9, color:'#94a3b8' }}>ခွင့်အမျိုးအစား</p>
+                        <p style={{ fontSize:11, color:'#94a3b8' }}>ခွင့်အမျိုးအစား</p>
                         <p style={{ fontWeight:700 }}>{selectedLeave.Leave_Type || '-'}</p>
                       </div>
                       <div>
-                        <p style={{ fontSize:9, color:'#94a3b8' }}>ရက်ရေ</p>
-                        <p style={{ fontWeight:700 }}>{selectedLeave.Total_Days || 1} ရက်</p>
+                        <p style={{ fontSize:11, color:'#94a3b8' }}>ရက်ရေ</p>
+                        <p style={{ fontWeight:700 }}>{displayLeaveDays(selectedLeave)} ရက်</p>
                       </div>
                       <div>
-                        <p style={{ fontSize:9, color:'#94a3b8' }}>စတင်ရက်</p>
+                        <p style={{ fontSize:11, color:'#94a3b8' }}>စတင်ရက်</p>
                         <p style={{ fontWeight:700 }}>{formatDateDisplay(selectedLeave.Start_Date)}</p>
                       </div>
                       <div>
-                        <p style={{ fontSize:9, color:'#94a3b8' }}>ပြီးဆုံးရက်</p>
+                        <p style={{ fontSize:11, color:'#94a3b8' }}>ပြီးဆုံးရက်</p>
                         <p style={{ fontWeight:700 }}>{formatDateDisplay(selectedLeave.End_Date || selectedLeave.Start_Date)}</p>
                       </div>
                     </div>
                     <div>
-                      <p style={{ fontSize:9, color:'#94a3b8', marginBottom:4 }}>အကြောင်းပြချက်</p>
+                      <p style={{ fontSize:11, color:'#94a3b8', marginBottom:4 }}>အကြောင်းပြချက်</p>
                       <p style={{ fontSize:12, fontStyle:'italic', background:'#fff', padding:'10px 12px', borderRadius:10, border:'1px solid #e2e8f0', color:'#334155' }}>
                         "{selectedLeave.Reason || '—'}"
                       </p>
                     </div>
                     {selectedLeave.Remark && selectedLeave.Remark !== '-' && selectedLeave.Remark !== '' && (
                       <div style={{ marginTop:8 }}>
-                        <p style={{ fontSize:9, color:'#94a3b8', marginBottom:4 }}>မှတ်ချက်</p>
+                        <p style={{ fontSize:11, color:'#94a3b8', marginBottom:4 }}>မှတ်ချက်</p>
                         <p style={{ fontSize:12, background:'#fffbeb', padding:'10px 12px', borderRadius:10, border:'1px solid #fde68a' }}>
                           ✏️ {selectedLeave.Remark}
                         </p>
@@ -269,7 +271,7 @@ export default function ApprovalPage() {
                         <p style={{ fontSize:11, fontWeight:900, color:'#1a1a2e', margin:0 }}>
                           ယခင် leave history: {history.length} ကြိမ်
                         </p>
-                        <p style={{ fontSize:10, color:'#64748b', margin:'2px 0 0' }}>
+                        <p style={{ fontSize:12, color:'#64748b', margin:'2px 0 0' }}>
                           Approved: {history.filter(h=>h.Status==='Approved').length} ·
                           Rejected: {history.filter(h=>h.Status==='Rejected').length} ·
                           AWOL: {history.filter(h=>h.Status==='AWOL').length} ·
@@ -305,17 +307,17 @@ export default function ApprovalPage() {
                                   {h.Leave_Type || 'Leave'}
                                 </span>
                                 <span style={{
-                                  fontSize:9, fontWeight:900,
+                                  fontSize:11, fontWeight:900,
                                   background: st.bg, color: st.color,
                                   padding:'2px 8px', borderRadius:20,
                                   marginLeft:6,
                                 }}>{st.label}</span>
                               </div>
-                              <span style={{ fontSize:10, color:'#94a3b8', fontWeight:600 }}>
-                                {h.Total_Days || 1} day(s)
+                              <span style={{ fontSize:12, color:'#94a3b8', fontWeight:600 }}>
+                                {displayLeaveDays(h)} day(s)
                               </span>
                             </div>
-                            <p style={{ fontSize:10, color:'#64748b', margin:'0 0 4px' }}>
+                            <p style={{ fontSize:12, color:'#64748b', margin:'0 0 4px' }}>
                               📅 {formatDateDisplay(h.Start_Date)}
                               {h.End_Date && formatMMDate(h.End_Date) !== formatMMDate(h.Start_Date)
                                 ? ` → ${formatDateDisplay(h.End_Date)}`
@@ -327,18 +329,18 @@ export default function ApprovalPage() {
                               </p>
                             )}
                             {h.Remark && h.Remark !== '-' && h.Remark !== '' && (
-                              <p style={{ fontSize:10, color:'#b45309', background:'#fffbeb', borderRadius:6, padding:'3px 8px', display:'inline-block', margin:'0 0 4px' }}>
+                              <p style={{ fontSize:12, color:'#b45309', background:'#fffbeb', borderRadius:6, padding:'3px 8px', display:'inline-block', margin:'0 0 4px' }}>
                                 ✏️ {h.Remark}
                               </p>
                             )}
                             {h.Approved_By && h.Approved_By !== '-' && h.Status === 'Approved' && (
-                              <p style={{ fontSize:9, color:'#94a3b8', margin:'4px 0 0' }}>
+                              <p style={{ fontSize:11, color:'#94a3b8', margin:'4px 0 0' }}>
                                 ✓ Approved by {h.Approved_By}
                               </p>
                             )}
                             {h.Status === 'AWOL' && (
                               <div style={{ marginTop:8, paddingTop:8, borderTop:'1px solid rgba(234,88,12,0.15)' }}>
-                                <p style={{ fontSize:9, color:'#ea580c', fontWeight:700, margin:'0 0 6px' }}>
+                                <p style={{ fontSize:11, color:'#ea580c', fontWeight:700, margin:'0 0 6px' }}>
                                   ⚠️ ခွင့်မဲ့ ပျက်ကွက် — ပြန်တိုင်ခွင့် ပေးမည်လား?
                                 </p>
                                 <button
@@ -348,7 +350,7 @@ export default function ApprovalPage() {
                                     else alert('Submit tab သို့ သွားပြီး Back Date mode ဖွင့်ကာ\n' + (selectedLeave?.Name||'') + ' ၏ ' + h.Start_Date + ' မှ ' + (h.End_Date||h.Start_Date) + ' အတွက် ပြန်တိုင်ပေးပါ');
                                   }}
                                   style={{
-                                    fontSize:9, fontWeight:900, color:'#ea580c',
+                                    fontSize:11, fontWeight:900, color:'#ea580c',
                                     background:'rgba(234,88,12,0.08)',
                                     border:'1px solid rgba(234,88,12,0.25)',
                                     borderRadius:20, padding:'4px 12px', cursor:'pointer',
@@ -369,7 +371,7 @@ export default function ApprovalPage() {
             {selectedLeave.Status === 'Pending' && (
               <div style={{ padding:'14px 20px', borderTop:'1px solid #f1f5f9', flexShrink:0 }}>
                 <div style={{ marginBottom:10 }}>
-                  <label style={{ display:'block', fontSize:'9px', fontWeight:900, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.12em', marginBottom:'5px' }}>
+                  <label style={{ display:'block', fontSize:'11px', fontWeight:900, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.12em', marginBottom:'5px' }}>
                     ✏️ Remark (optional) — Approve/Decline မတိုင်မီ မှတ်ချက်ရေးနိုင်သည်
                   </label>
                   <input
@@ -429,17 +431,17 @@ export default function ApprovalPage() {
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:8 }}>
                 <div>
                   <p style={{ fontSize:14, fontWeight:900, color:'#1a1a2e', margin:'0 0 2px' }}>{l.Name}</p>
-                  <p style={{ fontSize:10, color:'#64748b', margin:0 }}>
+                  <p style={{ fontSize:12, color:'#64748b', margin:0 }}>
                     {l.User_Type} · {l.Leave_Type}
                   </p>
                 </div>
                 <div style={{ textAlign:'right' }}>
-                  <p style={{ fontSize:18, fontWeight:900, color:'#1a1a2e', margin:0 }}>{l.Total_Days || 1}d</p>
-                  <p style={{ fontSize:9, color:'#94a3b8' }}>days</p>
+                  <p style={{ fontSize:18, fontWeight:900, color:'#1a1a2e', margin:0 }}>{displayLeaveDays(l)}d</p>
+                  <p style={{ fontSize:11, color:'#94a3b8' }}>days</p>
                 </div>
               </div>
 
-              <p style={{ fontSize:10, color:'#64748b', marginBottom:6 }}>
+              <p style={{ fontSize:12, color:'#64748b', marginBottom:6 }}>
                 📅 {formatDateDisplay(l.Start_Date)}
                 {l.End_Date && formatMMDate(l.End_Date) !== formatMMDate(l.Start_Date)
                   ? ` → ${formatDateDisplay(l.End_Date)}`
@@ -458,17 +460,17 @@ export default function ApprovalPage() {
               <div style={{ display:'flex', gap:6, justifyContent:'flex-end', flexWrap:'wrap' }}>
                 <button
                   onClick={e => { e.stopPropagation(); handleAction(l, 'Approved'); }}
-                  style={{ padding:'6px 14px', background:'#22c55e', color:'#fff', border:'none', borderRadius:20, fontSize:10, fontWeight:900, cursor:'pointer', textTransform:'uppercase' }}>
+                  style={{ padding:'6px 14px', background:'#22c55e', color:'#fff', border:'none', borderRadius:20, fontSize:12, fontWeight:900, cursor:'pointer', textTransform:'uppercase' }}>
                   ✓ Approve
                 </button>
                 <button
                   onClick={e => { e.stopPropagation(); handleAction(l, 'Rejected'); }}
-                  style={{ padding:'6px 14px', background:'#ef4444', color:'#fff', border:'none', borderRadius:20, fontSize:10, fontWeight:900, cursor:'pointer', textTransform:'uppercase' }}>
+                  style={{ padding:'6px 14px', background:'#ef4444', color:'#fff', border:'none', borderRadius:20, fontSize:12, fontWeight:900, cursor:'pointer', textTransform:'uppercase' }}>
                   ✗ Decline
                 </button>
                 <button
                   onClick={e => { e.stopPropagation(); handleAction(l, 'AWOL'); }}
-                  style={{ padding:'6px 14px', background:'#ea580c', color:'#fff', border:'none', borderRadius:20, fontSize:10, fontWeight:900, cursor:'pointer', textTransform:'uppercase' }}>
+                  style={{ padding:'6px 14px', background:'#ea580c', color:'#fff', border:'none', borderRadius:20, fontSize:12, fontWeight:900, cursor:'pointer', textTransform:'uppercase' }}>
                   🚫 AWOL
                 </button>
               </div>

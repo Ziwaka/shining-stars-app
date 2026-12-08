@@ -45,16 +45,16 @@ export default function UserDetailModal({ user, onClose }) {
           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:12 }}>
             <div>
               <div style={{ display:'flex', gap:6, marginBottom:6, flexWrap:'wrap' }}>
-                <span style={{ fontSize:9, fontWeight:900, padding:'3px 10px', borderRadius:20, background: user.type==='STUDENT'?'#e0e7ff':'#fef3c7', color: user.type==='STUDENT'?'#4338ca':'#b45309', textTransform:'uppercase' }}>
+                <span style={{ fontSize:10, fontWeight:900, padding:'3px 10px', borderRadius:20, background: user.type==='STUDENT'?'#e0e7ff':'#fef3c7', color: user.type==='STUDENT'?'#4338ca':'#b45309', textTransform:'uppercase' }}>
                   {user.type==='STUDENT'?'🎓 Student':'👔 Staff'}
                 </span>
                 {user.grade && (
-                  <span style={{ fontSize:9, fontWeight:900, padding:'3px 10px', borderRadius:20, background:'#f0f9ff', color:'#0369a1' }}>
+                  <span style={{ fontSize:10, fontWeight:900, padding:'3px 10px', borderRadius:20, background:'#f0f9ff', color:'#0369a1' }}>
                     Grade {user.grade}{user.section ? ` · ${user.section}` : ''}
                   </span>
                 )}
                 {awol.length > 0 && (
-                  <span style={{ fontSize:9, fontWeight:900, padding:'3px 10px', borderRadius:20, background:'#fff7ed', color:'#ea580c' }}>
+                  <span style={{ fontSize:10, fontWeight:900, padding:'3px 10px', borderRadius:20, background:'#fff7ed', color:'#ea580c' }}>
                     🚫 {awol.length} AWOL
                   </span>
                 )}
@@ -75,7 +75,7 @@ export default function UserDetailModal({ user, onClose }) {
             ].map((s,i)=>(
               <div key={i} style={{ background:'#f8fafc', borderRadius:10, padding:'8px 4px', textAlign:'center' }}>
                 <p style={{ fontSize:20, fontWeight:900, color:s.color, margin:0 }}>{s.v}</p>
-                <p style={{ fontSize:8, color:'#94a3b8', fontWeight:700, textTransform:'uppercase', margin:0 }}>{s.label}</p>
+                <p style={{ fontSize:10, color:'#94a3b8', fontWeight:700, textTransform:'uppercase', margin:0 }}>{s.label}</p>
               </div>
             ))}
           </div>
@@ -85,7 +85,7 @@ export default function UserDetailModal({ user, onClose }) {
             {TABS.map(t=>(
               <button key={t.id} onClick={()=>setTab(t.id)} style={{
                 border:'none', cursor:'pointer', padding:'8px 14px', borderRadius:'10px 10px 0 0',
-                fontSize:11, fontWeight:900, background:'transparent',
+                fontSize:12, fontWeight:900, background:'transparent',
                 color: tab===t.id?'#0f172a':'#94a3b8',
                 borderBottom: tab===t.id?'2px solid #0f172a':'2px solid transparent',
               }}>{t.label}</button>
@@ -111,7 +111,7 @@ export default function UserDetailModal({ user, onClose }) {
                     <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:6 }}>
                       <div style={{ display:'flex', alignItems:'center', gap:6, flexWrap:'wrap' }}>
                         <span style={{ fontSize:11, fontWeight:900, color:'#1e293b' }}>{r.type||'Leave'}</span>
-                        <span style={{ fontSize:9, fontWeight:900, background:st.bg, color:st.color, padding:'2px 8px', borderRadius:20 }}>{st.label}</span>
+                        <span style={{ fontSize:10, fontWeight:900, background:st.bg, color:st.color, padding:'2px 8px', borderRadius:20 }}>{st.label}</span>
                       </div>
                       <span style={{ fontSize:10, color:'#94a3b8', fontWeight:600, whiteSpace:'nowrap' }}>
                         {r.end && r.end !== r.start
@@ -131,7 +131,7 @@ export default function UserDetailModal({ user, onClose }) {
                     )}
                     {/* Attachment */}
                     {r.attachment && r.attachment !== '-' && (
-                      <a href={r.attachment} target="_blank" rel="noopener noreferrer" style={{ fontSize:9, color:'#0ea5e9', fontWeight:700, display:'inline-block', marginTop:4 }}>📎 Attachment</a>
+                      <a href={r.attachment} target="_blank" rel="noopener noreferrer" style={{ fontSize:10, color:'#0ea5e9', fontWeight:700, display:'inline-block', marginTop:4 }}>📎 Attachment</a>
                     )}
                   </div>
                 );
@@ -144,7 +144,7 @@ export default function UserDetailModal({ user, onClose }) {
             <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
               {/* By Status */}
               <div style={{ background:'#f8fafc', borderRadius:14, padding:'12px 14px' }}>
-                <p style={{ fontSize:9, fontWeight:900, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:10 }}>Status Breakdown</p>
+                <p style={{ fontSize:10, fontWeight:900, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:10 }}>Status Breakdown</p>
                 <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:6 }}>
                   {[
                     { label:'Approved', count:approved.length, color:'#16a34a', bg:'#dcfce7' },
@@ -154,7 +154,7 @@ export default function UserDetailModal({ user, onClose }) {
                   ].map((s,i)=>(
                     <div key={i} style={{ background:s.bg, borderRadius:10, padding:'8px 4px', textAlign:'center' }}>
                       <p style={{ fontSize:18, fontWeight:900, color:s.color, margin:0 }}>{s.count}</p>
-                      <p style={{ fontSize:8, color:s.color, fontWeight:700, margin:0, textTransform:'uppercase' }}>{s.label}</p>
+                      <p style={{ fontSize:10, color:s.color, fontWeight:700, margin:0, textTransform:'uppercase' }}>{s.label}</p>
                     </div>
                   ))}
                 </div>
@@ -163,7 +163,7 @@ export default function UserDetailModal({ user, onClose }) {
               {/* By Leave Type */}
               {Object.keys(leaveTypeMap).length > 0 && (
                 <div style={{ background:'#f8fafc', borderRadius:14, padding:'12px 14px' }}>
-                  <p style={{ fontSize:9, fontWeight:900, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:10 }}>Leave Type Breakdown</p>
+                  <p style={{ fontSize:10, fontWeight:900, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:10 }}>Leave Type Breakdown</p>
                   <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
                     {Object.entries(leaveTypeMap).sort((a,b)=>b[1]-a[1]).map(([type,days],i)=>(
                       <div key={i} style={{ display:'flex', alignItems:'center', gap:10 }}>

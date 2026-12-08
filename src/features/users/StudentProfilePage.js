@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { PROFILE_NOT_FOUND_MY, HOUSE_NOT_ASSIGNED_MY } from '@/lib/sessionProfile';
+import { canViewStudentPII, isPIIField } from '@/lib/pii';
 
 /**
  * Shining Stars - Premium Student Profile (v68.0)
@@ -13,6 +15,8 @@ import { WEB_APP_URL } from '@/lib/api';
  */
 export default function UltimateMaThweProfile() {
   const [selectedStudent, setSelectedStudent] = useState(null);
+  const [viewerRole, setViewerRole] = useState('');
+  const canSeePII = canViewStudentPII({ userRole: viewerRole });
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
@@ -51,6 +55,7 @@ export default function UltimateMaThweProfile() {
       const saved = localStorage.getItem('user') || sessionStorage.getItem('user');
       if (!saved || saved === "undefined") { router.push('/login'); return; }
       const authUser = JSON.parse(saved);
+      setViewerRole(authUser.userRole || '');
       const myID = (authUser.Student_ID || authUser['Enrollment No.'] || "").toString().trim();
 
       try {
@@ -61,9 +66,12 @@ export default function UltimateMaThweProfile() {
         const text = await res.text();
         const result = JSON.parse(text);
 
-        if (result.success && Array.isArray(result.data)) {
+        // Tolerate a server-filtered array-of-one AND a single object:
+        // GAS may return only this student's row. No render change.
+        const rawRows = Array.isArray(result.data) ? result.data : (result.data ? [result.data] : []);
+        if (result.success) {
           // NORMALIZER: Trim spaces from keys
-          const normalizedData = (result.data || []).map(obj => {
+          const normalizedData = (rawRows || []).map(obj => {
             const cleanObj = {};
             Object.keys(obj).forEach(k => { cleanObj[k.trim()] = obj[k]; });
             return cleanObj;
@@ -90,7 +98,7 @@ export default function UltimateMaThweProfile() {
         <span className="bg-slate-100 p-3 rounded-2xl">{icon}</span> {title}
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {items.map((item, idx) => (
+        {(canSeePII ? items : items.filter(function (i) { return !i.pii && !isPIIField(i.label); })).map((item, idx) => (
           <div key={idx} className="bg-slate-50 p-5 rounded-[1.5rem] border border-slate-200 flex flex-col justify-center">
             <span className="text-[10px] md:text-xs font-black uppercase text-slate-400 tracking-widest mb-1">
                {item.label}
@@ -153,7 +161,7 @@ export default function UltimateMaThweProfile() {
                      Grade: <span className="text-emerald-400">{selectedStudent['Grade']}</span>
                   </div>
                   <div className="px-6 py-3 bg-[#fbbf24] text-slate-950 rounded-2xl text-xs md:text-sm uppercase tracking-widest shadow-lg">
-                     House: {selectedStudent['House'] || "UNASSIGNED"}
+                     House: {selectedStudent['House'] || HOUSE_NOT_ASSIGNED_MY}
                   </div>
                 </div>
               </div>
@@ -187,12 +195,12 @@ export default function UltimateMaThweProfile() {
               <DataGroupBlock title="Guardian & Family" icon="👪" borderColor="#F59E0B" items={[
                 { label: "Father's Name",       value: selectedStudent["Father's Name"] },
                 { label: "Father's Occupation",  value: selectedStudent["Father's Occupation"] },
-                { label: "Father's Phone",       value: selectedStudent["Father's Phone"] },
+                { label: "Father's Phone", pii: true, value: selectedStudent["Father's Phone"] },
                 { label: "Mother's Name",        value: selectedStudent["Mother's Name"] },
                 { label: "Mother's Occupation",  value: selectedStudent["Mother's Occupation"] },
-                { label: "Mother's Phone",       value: selectedStudent["Mother's Phone"] },
+                { label: "Mother's Phone", pii: true, value: selectedStudent["Mother's Phone"] },
                 { label: "Guardian's Name",      value: selectedStudent["Guardian's Name"] },
-                { label: "Guardian's Phone",     value: selectedStudent["Guardian's Phone"] },
+                { label: "Guardian's Phone", pii: true, value: selectedStudent["Guardian's Phone"] },
                 { label: "Student's Phone",      value: selectedStudent["Student's Phone"] },
               ]} />
 
@@ -200,8 +208,8 @@ export default function UltimateMaThweProfile() {
                 { label: "Township", value: selectedStudent['မြို့'] },
                 { label: "Division", value: selectedStudent['တိုင်းဒေသကြီး'] },
                 { label: "Ward / Quarter", value: selectedStudent['Ward/Quarter'] },
-                { label: "Full Address", value: selectedStudent['Address'] },
-                { label: "Street", value: selectedStudent['Address & Street'] },
+                { label: "Full Address", pii: true, value: selectedStudent['Address'] },
+                { label: "Street", pii: true, value: selectedStudent['Address & Street'] },
                 { label: "School/Hostel", value: selectedStudent['School/Hostel'] },
                 { label: "Clinical Alerts / Allergies", value: selectedStudent['ရောဂါနှင့် မတည့်သော အစားအစာ/ဆေး'] },
                 { label: "Dietary Exclusion", value: selectedStudent['မစားစာရင်း'] },
@@ -220,8 +228,7 @@ export default function UltimateMaThweProfile() {
         ) : (
           <div className="min-h-[60vh] flex flex-col items-center justify-center font-black text-slate-400 uppercase italic">
              <div className="text-6xl mb-4">📭</div>
-             <div className="text-2xl">No Archive Entry Found.</div>
-             <p className="text-xs mt-2 tracking-widest">Please contact administration.</p>
+             <div className="text-2xl">{PROFILE_NOT_FOUND_MY}</div>
           </div>
         )}
       </div>

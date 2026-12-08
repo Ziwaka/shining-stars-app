@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import CacheControl from '@/components/common/CacheControl';
-import { AuthGate, clearStoredUser, readStoredUser } from '@/features/users/auth';
+import { AuthGate, logoutEverywhere, readStoredUser } from '@/features/users/auth';
 
 export default function MgtUniversalLayout({ children }) {
   const router   = useRouter();
@@ -27,9 +27,8 @@ export default function MgtUniversalLayout({ children }) {
     { name:'Comms',     path:'/management/communication', icon:'📢' },
   ];
 
-  const handleLogout = () => {
-    clearStoredUser();
-    router.push('/login');
+  const handleLogout = async () => {
+    await logoutEverywhere();
   };
 
   return (

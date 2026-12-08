@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+// Canonical grade key (bare token) — same rule as GAS.
+import { normalizeGradeKey } from '@/lib/gradeKey';
 import { WEB_APP_URL } from '@/lib/api';
 
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -17,6 +19,7 @@ export default function StudentTimetablePage() {
   const [user, setUser]       = useState(null);
   const [cfg, setCfg]         = useState(null);
   const [cells, setCells]     = useState({});
+  const [noTimetable, setNoTimetable] = useState(false);
   const [selDay, setSelDay]   = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -43,26 +46,27 @@ export default function StudentTimetablePage() {
       const rawID      = u.Student_ID || u.student_id || '';
 
       if (rawGrade) {
-        // Grade field: "12" or "Grade 12"
-        grade   = rawGrade.toString().replace(/^grade\s*/i,'').trim();
+        // Grade field: "12" or "Grade 12" — canonical bare key.
+        grade   = normalizeGradeKey(rawGrade);
         section = rawSection || (rawClass.match(/[A-Za-z]+$/)?.[0] || '');
       } else if (rawClass) {
         // Class: "12A" or "12 A" or "Grade 12A"
-        const m = rawClass.toString().replace(/^grade\s*/i,'').trim().match(/^(\d+)\s*([A-Za-z]?)$/);
-        if (m) { grade = m[1]; section = m[2] || rawSection; }
-        else { grade = rawClass; }
+        grade = normalizeGradeKey(rawClass);
+        const sm = rawClass.toString().match(/([A-Za-z])\s*$/);
+        section = (sm && sm[1]) || rawSection;
       } else if (rawID) {
         // Last resort: extract from Student_ID e.g. "26/G12/001" or "26/G12A/001"
-        const m = rawID.toString().match(/G(\d+)([A-Za-z]?)/);
-        if (m) { grade = m[1]; section = m[2] || rawSection; }
+        const m = rawID.toString().match(/G(\d{1,2})([A-Za-z]?)/i);
+        if (m) { grade = normalizeGradeKey(m[1]); section = m[2] || rawSection; }
       }
       console.log('[Student TT] grade='+grade+' section='+section, u);
       const [cfgRes, ttRes] = await Promise.all([
         fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getTimetableConfig' }) }),
-        fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getTimetable', grade, section }) }),
+        fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getTimetable', grade: normalizeGradeKey(grade), section }) }),
       ]);
       const cfgData = await cfgRes.json();
       const ttData  = await ttRes.json();
+      setNoTimetable(ttData.noTimetable === true);
       console.log('[Student TT] rows from GAS:', ttData.data?.length, ttData.data?.slice(0,2));
       if (cfgData.success) {
         const raw = cfgData.config;
@@ -156,7 +160,10 @@ export default function StudentTimetablePage() {
           </div>
         ) : (
           <>
-            {/* Day selector */}
+            {(noTimetable || Object.keys(cells).length === 0) && (
+              <div style={{ textAlign:'center', padding:'24px 0', color:'rgba(255,255,255,0.4)', fontSize:'12px', fontWeight:700 }}>အချိန်ဇယား ထုတ်ပြန်ထားခြင်း မရှိသေးပါ</div>
+            )}
+            {/* Day selector (shown with the honest no-timetable banner above when empty) */}
             <div style={{ display:'flex', gap:'6px', overflowX:'auto', paddingBottom:'4px' }}>
               {activeDays.map(day => {
                 const isToday = day === todayDay;
@@ -230,7 +237,8 @@ export default function StudentTimetablePage() {
               })}
             </div>
 
-            {/* Full week grid (compact) */}
+            {Object.keys(cells).length > 0 && (<>
+            {/* Full week grid (compact, hidden when the week is empty) */}
             <div style={S.card}>
               <p style={{ fontSize:'9px', color:'rgba(255,255,255,0.25)', textTransform:'uppercase', letterSpacing:'0.15em', fontWeight:900, margin:'0 0 12px' }}>Weekly Overview</p>
               <div style={{ overflowX:'auto' }}>
@@ -266,6 +274,7 @@ export default function StudentTimetablePage() {
                 </table>
               </div>
             </div>
+            </>)}
           </>
         )}
       </div>

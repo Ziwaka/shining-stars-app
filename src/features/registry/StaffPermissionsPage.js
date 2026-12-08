@@ -3,6 +3,12 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 
+// Can_Manage_Staff is a real GAS column (03 getPermCols).
+// Can_View_Performance_Hub is added to GAS getPermCols() by split 1
+// (R2e), which is the single source for the sheet creation headers
+// and the updateStaffPermissions allowlist, so this toggle persists.
+// A sheet whose headers lack the column reads as FALSE; no sheet
+// migration is forced.
 const PERMISSIONS = [
   { key:'Can_View_Student',                label:'View Students',    icon:'👨‍🎓', desc:'Student directory ကြည့်ခွင့်' },
   { key:'Can_View_Staff',                  label:'View Staff',       icon:'👥',  desc:'Staff directory ကြည့်ခွင့်' },
@@ -15,6 +21,8 @@ const PERMISSIONS = [
   { key:'Can_Record_Attendance_&_Leave',   label:'Attendance & Leave',icon:'✅', desc:'Attendance / leave မှတ်ခွင့်' },
   { key:'Can_Post_Announcement',           label:'Announcements',    icon:'📢',  desc:'Announcement တင်ခွင့်' },
   { key:'Can_Manage_Events',               label:'Events / Calendar', icon:'📅', desc:'Events calendar ထည့်/ပြင်ခွင့်' },
+  { key:'Can_View_Performance_Hub',        label:'Performance Hub',  icon:'📈',  desc:'Performance hub ကြည့်ခွင့်' },
+  { key:'Can_Manage_Staff',                label:'Manage Staff',     icon:'🛡️',  desc:'Staff စီမံခန့်ခွဲခွင့်' },
 ];
 
 const toBool = v => v === true || v === 'true' || v === 'TRUE';

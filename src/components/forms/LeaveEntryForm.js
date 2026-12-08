@@ -92,7 +92,7 @@ export default function LeaveEntryForm({ userRole, staffName }) {
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-500 uppercase ml-2">Duration (Days)</label>
+            <label className="text-xs font-bold text-slate-500 uppercase ml-2">Dates (From – To)</label>
             <div className="flex items-center gap-2">
               <input
                 type="date"

@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useDebounce } from 'use-debounce';
 import { WEB_APP_URL } from '@/lib/api';
+import { calcLeaveDays, displayLeaveDays } from '@/lib/duration';
 import CompactWatchlistFilter from '@/features/leave/components/CompactWatchlistFilter';
 import StaffAnalysisTab from '@/features/leave/components/StaffAnalysisTab';
 
@@ -41,7 +42,7 @@ const S = {
   card:    { background:'#fff', border:'1px solid #e2e8f0', borderRadius:'20px', padding:'18px', boxShadow:'0 4px 12px rgba(0,0,0,0.03)', marginBottom:'14px' },
   input:   { width:'100%', background:'#fdfcf0', border:'2px solid #e2e8f0', borderRadius:'14px', padding:'12px 14px', color:'#020617', fontSize:'13px', fontWeight:700, outline:'none', boxSizing:'border-box' },
   select:  { width:'100%', background:'#fdfcf0', border:'2px solid #e2e8f0', borderRadius:'14px', padding:'12px 14px', color:'#020617', fontSize:'13px', fontWeight:700, outline:'none', boxSizing:'border-box' },
-  label:   { display:'block', fontSize:'9px', color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.12em', fontWeight:900, marginBottom:'6px' },
+  label:   { display:'block', fontSize:'11px', color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.12em', fontWeight:900, marginBottom:'6px' },
   btnDark: { background:'#020617', color:'#fbbf24', border:'none', borderRadius:'14px', padding:'14px', fontSize:'13px', fontWeight:900, width:'100%', cursor:'pointer', textTransform:'uppercase', letterSpacing:'0.06em' },
   tabOn:   { background:'#020617', color:'#fff', border:'none', borderRadius:'10px', padding:'10px 16px', fontSize:'11px', fontWeight:900, textTransform:'uppercase', cursor:'pointer', whiteSpace:'nowrap', boxShadow:'0 4px 10px rgba(0,0,0,0.1)' },
   tabOff:  { background:'rgba(0,0,0,0.04)', color:'#94a3b8', border:'none', borderRadius:'10px', padding:'10px 16px', fontSize:'11px', fontWeight:900, textTransform:'uppercase', cursor:'pointer', whiteSpace:'nowrap' },
@@ -53,16 +54,16 @@ const getDisplayName = s => s['Name (ALL CAPITAL)'] || s['အမည်'] || s.Na
 
 const DurationBadge = React.memo(({ leave }) => {
   const dt   = leave.Duration_Type || (leave.Leave_Mode === 'Half Day' ? 'HALF' : leave.Leave_Mode === 'Period-wise' ? 'PERIOD' : 'FULL');
-  const days = Number(leave.Total_Days || 0);
+  const days = displayLeaveDays(leave);
   if (dt === 'HALF') {
     const part = leave.Half_Day_Part && leave.Half_Day_Part !== '-' ? ` (${leave.Half_Day_Part})` : '';
-    return <span style={{background:'#fef3c7',color:'#92400e',fontSize:'9px',fontWeight:900,padding:'3px 8px',borderRadius:'99px',textTransform:'uppercase',whiteSpace:'nowrap'}}>🌗 ½ Day{part}</span>;
+    return <span style={{background:'#fef3c7',color:'#92400e',fontSize:'11px',fontWeight:900,padding:'3px 8px',borderRadius:'99px',textTransform:'uppercase',whiteSpace:'nowrap'}}>🌗 ½ Day{part}</span>;
   }
   if (dt === 'PERIOD') {
     const range = leave.Period_Range || leave.Leave_Detail || 'Period';
-    return <span style={{background:'#ede9fe',color:'#6d28d9',fontSize:'9px',fontWeight:900,padding:'3px 8px',borderRadius:'99px',textTransform:'uppercase',whiteSpace:'nowrap'}}>⏱️ {range}</span>;
+    return <span style={{background:'#ede9fe',color:'#6d28d9',fontSize:'11px',fontWeight:900,padding:'3px 8px',borderRadius:'99px',textTransform:'uppercase',whiteSpace:'nowrap'}}>⏱️ {range}</span>;
   }
-  return <span style={{background:'#f0fdf4',color:'#16a34a',fontSize:'9px',fontWeight:900,padding:'3px 8px',borderRadius:'99px',textTransform:'uppercase',whiteSpace:'nowrap'}}>📅 {days} Day{days!==1?'s':''}</span>;
+  return <span style={{background:'#f0fdf4',color:'#16a34a',fontSize:'11px',fontWeight:900,padding:'3px 8px',borderRadius:'99px',textTransform:'uppercase',whiteSpace:'nowrap'}}>📅 {days} Day{days!==1?'s':''}</span>;
 });
 
 const WatchlistGroup = React.memo(({ title, users, icon, color, bg }) => (
@@ -76,23 +77,23 @@ const WatchlistGroup = React.memo(({ title, users, icon, color, bg }) => (
         <div key={i} style={{background:'#f8fafc',borderRadius:'16px',padding:'16px',border:'1px solid #e2e8f0'}}>
           <p style={{fontSize:'15px',fontWeight:900,color:'#0f172a',margin:'0 0 10px'}}>{u.name}</p>
           <div style={{display:'flex',gap:'6px',flexWrap:'wrap',marginBottom:'12px'}}>
-            <span style={{fontSize:'9px',background:'#ffffff',border:'1px solid #e2e8f0',color:'#475569',padding:'4px 8px',borderRadius:'8px',fontWeight:900}}>ID: {u.id}</span>
+            <span style={{fontSize:'11px',background:'#ffffff',border:'1px solid #e2e8f0',color:'#475569',padding:'4px 8px',borderRadius:'8px',fontWeight:900}}>ID: {u.id}</span>
             {u.type === 'STUDENT' ? (
               <>
-                <span style={{fontSize:'9px',background:'#e0e7ff',color:'#4f46e5',padding:'4px 8px',borderRadius:'8px',fontWeight:900}}>STUDENT</span>
-                {(u.grade || u.section) && <span style={{fontSize:'9px',background:'#e0f2fe',color:'#0284c7',padding:'4px 8px',borderRadius:'8px',fontWeight:900}}>G-{u.grade} {u.section?`· ${u.section}`:''}</span>}
+                <span style={{fontSize:'11px',background:'#e0e7ff',color:'#4f46e5',padding:'4px 8px',borderRadius:'8px',fontWeight:900}}>STUDENT</span>
+                {(u.grade || u.section) && <span style={{fontSize:'11px',background:'#e0f2fe',color:'#0284c7',padding:'4px 8px',borderRadius:'8px',fontWeight:900}}>G-{u.grade} {u.section?`· ${u.section}`:''}</span>}
               </>
-            ) : <span style={{fontSize:'9px',background:'#fef3c7',color:'#d97706',padding:'4px 8px',borderRadius:'8px',fontWeight:900}}>STAFF</span>}
+            ) : <span style={{fontSize:'11px',background:'#fef3c7',color:'#d97706',padding:'4px 8px',borderRadius:'8px',fontWeight:900}}>STAFF</span>}
           </div>
           {u.reasons && u.reasons.length > 0 && (
             <div style={{borderTop:'1px solid #e2e8f0',paddingTop:'12px'}}>
-              <p style={{fontSize:'9px',color:'#64748b',textTransform:'uppercase',fontWeight:900,margin:'0 0 8px',letterSpacing:'0.1em'}}>Recent Absences:</p>
+              <p style={{fontSize:'11px',color:'#64748b',textTransform:'uppercase',fontWeight:900,margin:'0 0 8px',letterSpacing:'0.1em'}}>Recent Absences:</p>
               {u.reasons.slice(0,3).map((r,ri)=>(
                 <div key={ri} style={{background:'#ffffff',padding:'10px',borderRadius:'10px',marginBottom:'6px',borderLeft:'3px solid #cbd5e1',boxShadow:'0 1px 3px rgba(0,0,0,0.02)'}}>
                   <p style={{fontSize:'10px',color:'#64748b',fontWeight:900,margin:'0 0 4px'}}>📅 {formatDateDisplay(r.start)} {r.end&&formatMMDate(r.end)!==formatMMDate(r.start)?`→ ${formatDateDisplay(r.end)}`:''}</p>
                   <p style={{fontSize:'11px',color:'#334155',margin:0,fontStyle:'italic',wordBreak:'break-word'}}>"{r.text}"</p>
                   {r.remark && r.remark !== '-' && r.remark !== '' && (
-                    <div className="mt-1 text-amber-600 text-[9px] font-bold flex items-start gap-1">
+                    <div className="mt-1 text-amber-600 text-[11px] font-bold flex items-start gap-1">
                       <span>✏️</span><span>{r.remark}</span>
                     </div>
                   )}
@@ -166,7 +167,7 @@ export default function StaffLeave() {
           if (!stats[k]) stats[k] = { name: l.Name, type: l.User_Type, id: l.User_ID || '-', grade: '', section: '', totalDays: 0, weekCount: 0, monthCount: 0, consecutiveMax: 0, isAbsentToday: false, reasons: [] };
           const cleanS = formatMMDate(l.Start_Date);
           const cleanE = formatMMDate(l.End_Date) || cleanS;
-          const days = Number(l.Total_Days) || 0;
+          const days = displayLeaveDays(l);
           stats[k].totalDays += days;
           const todayStr = getTodayMM();
           if (todayStr >= cleanS && todayStr <= cleanE) stats[k].isAbsentToday = true;
@@ -215,17 +216,9 @@ export default function StaffLeave() {
     const checkPerm = k => u.userRole==='management' || u[k]===true || String(u[k]||'').toUpperCase()==='TRUE';
     if (u.userRole==='management') { setUser(u); fetchData(); return; }
     if (checkPerm('Can_Record_Attendance_&_Leave')) { setUser(u); fetchData(); return; }
-    fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'getStaffPermissions'})})
-      .then(r=>r.json()).then(res=>{
-        const fresh = res.success && res.data && res.data.find(s=>(s.Staff_ID&&s.Staff_ID.toString()===u.Staff_ID?.toString())||(s.Name&&(s.Name===u['Name (ALL CAPITAL)']||s.Name===u.Name)));
-        if (fresh) {
-          const up={...u,...fresh}; localStorage.setItem('user',JSON.stringify(up));
-          const k='Can_Record_Attendance_&_Leave';
-          if(!(up[k]===true||String(up[k]||'').toUpperCase()==='TRUE')){router.push('/staff');return;}
-          setUser(up); fetchData(); return;
-        }
-        router.push('/staff');
-      }).catch(()=>router.push('/staff'));
+    // No whole-row permission refetch/merge here. Permissions are the
+    // validated permissions from validateSession (AuthGate/login).
+    router.push('/staff');
   }, [router, fetchData]);
 
   const showMsg = (text,type='success') => { setMsg({text,type}); setTimeout(()=>setMsg(null),3000); };
@@ -248,11 +241,8 @@ export default function StaffLeave() {
   };
 
   const calcDays = useCallback(() => {
-    if (form.durType === 'HALF')   return 0.5;
-    if (form.durType === 'PERIOD') return 0;
-    if (!form.start || !form.end)  return 0;
-    const d = Math.ceil(Math.abs(new Date(form.end)-new Date(form.start))/86400000)+1;
-    return d > 0 ? d : 0;
+    const d = calcLeaveDays(form.start, form.end, form.durType);
+    return d === null ? 0 : d;
   }, [form.durType, form.start, form.end]);
   const endDateForSave  = () => (form.durType !== 'FULL') ? form.start : form.end;
   const durationSummary = () => {
@@ -288,8 +278,9 @@ export default function StaffLeave() {
       if (!confirm(confirmMsg)) return;
     }
 
+    if (form.durType === 'FULL' && form.start && form.end && calcLeaveDays(form.start, form.end, 'FULL') === null) { alert('End Date မှားနေသည်'); return; }
     setSaving(true);
-    const totalDays=calcDays();
+    const totalDays = calcDays();
     const applyDateMM = getTodayMM();
 
     let periodRange = '-';
@@ -399,12 +390,12 @@ export default function StaffLeave() {
                            <div className="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center text-lg">{l.User_Type==='STUDENT'?'🎓':'👔'}</div>
                            <div>
                              <p className="font-black text-slate-900 text-[15px] m-0">{l.Name}</p>
-                             {l.User_Type==='STUDENT' && <span className="text-[9px] uppercase font-black text-slate-500 tracking-wider">
+                             {l.User_Type==='STUDENT' && <span className="text-[11px] uppercase font-black text-slate-500 tracking-wider">
                                {stInfo.grade ? `G-${stInfo.grade}` : ''}{stInfo.grade && stInfo.section ? ` - ${stInfo.section}` : ''}{!stInfo.grade ? 'STUDENT' : ''}
                              </span>}
                            </div>
                          </div>
-                         <span className="text-[9px] uppercase font-black bg-white px-3 py-1 rounded-lg shadow-sm text-sky-600 border border-slate-100 shrink-0">{l.Leave_Type}</span>
+                         <span className="text-[11px] uppercase font-black bg-white px-3 py-1 rounded-lg shadow-sm text-sky-600 border border-slate-100 shrink-0">{l.Leave_Type}</span>
                       </div>
                       <div className="bg-white p-3 rounded-xl border border-slate-100">
                         <p className="text-[12px] text-slate-600 italic leading-snug m-0">"{l.Reason}"</p>
@@ -441,7 +432,7 @@ export default function StaffLeave() {
               <div className="bg-slate-50 p-4 rounded-2xl">
                 <p className="text-[10px] font-black text-slate-400 uppercase mb-1">Dates</p>
                 <p className="text-sm text-slate-800 font-bold">{formatDateDisplay(selectedLeaveDetail.Start_Date)} {selectedLeaveDetail.End_Date && selectedLeaveDetail.End_Date !== selectedLeaveDetail.Start_Date ? ` → ${formatDateDisplay(selectedLeaveDetail.End_Date)}` : ''}</p>
-                {selectedLeaveDetail.Total_Days && <p className="text-xs text-slate-500 mt-1">Total days: {selectedLeaveDetail.Total_Days}</p>}
+                {selectedLeaveDetail.Total_Days != null && <p className="text-xs text-slate-500 mt-1">Total days: {displayLeaveDays(selectedLeaveDetail)}</p>}
               </div>
               <div className="bg-slate-50 p-4 rounded-2xl">
                 <p className="text-[10px] font-black text-slate-400 uppercase mb-1">Reason</p>
@@ -472,7 +463,7 @@ export default function StaffLeave() {
         <button onClick={()=>router.push('/staff')} style={{background:'#fbbf24',color:'#020617',border:'none',borderRadius:'10px',width:'36px',height:'36px',cursor:'pointer',fontSize:'16px',fontWeight:900}}>←</button>
         <div style={{flex:1,marginLeft:'10px'}}>
           <p style={{fontWeight:900,fontSize:'14px',color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.05em'}}>Leave Request</p>
-          <p style={{fontSize:'9px',color:'#fbbf24',margin:0,letterSpacing:'0.2em',textTransform:'uppercase'}}>Staff / Teacher Portal</p>
+          <p style={{fontSize:'11px',color:'#fbbf24',margin:0,letterSpacing:'0.2em',textTransform:'uppercase'}}>Staff / Teacher Portal</p>
         </div>
         <button onClick={fetchData} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'18px'}}>↻</button>
       </div>
@@ -518,7 +509,7 @@ export default function StaffLeave() {
                       <button key={i} onClick={()=>{setSelected(u);setSearchRaw('');}} style={{background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:'12px',padding:'12px 14px',cursor:'pointer',display:'flex',justifyContent:'space-between',alignItems:'center',textAlign:'left'}}>
                         <div>
                           <p style={{fontWeight:900,fontSize:'13px',color:'#020617',margin:0}}>{getDisplayName(u)}</p>
-                          <p style={{fontSize:'9px',color:'#94a3b8',margin:'2px 0 0',textTransform:'uppercase',letterSpacing:'0.1em'}}>ID: {target==='STUDENT'?u['Enrollment No.']:u['Staff_ID']}</p>
+                          <p style={{fontSize:'11px',color:'#94a3b8',margin:'2px 0 0',textTransform:'uppercase',letterSpacing:'0.1em'}}>ID: {target==='STUDENT'?u['Enrollment No.']:u['Staff_ID']}</p>
                         </div>
                         <span style={{color:'#94a3b8',fontSize:'16px'}}>→</span>
                       </button>
@@ -533,9 +524,9 @@ export default function StaffLeave() {
             <>
               <div style={{background:'#fef9c3',border:'2px solid #fbbf24',borderRadius:'16px',padding:'14px 16px',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
                 <div>
-                  <p style={{fontSize:'9px',color:'#92400e',textTransform:'uppercase',letterSpacing:'0.12em',margin:'0 0 3px',fontWeight:900}}>Target ({form.category})</p>
+                  <p style={{fontSize:'11px',color:'#92400e',textTransform:'uppercase',letterSpacing:'0.12em',margin:'0 0 3px',fontWeight:900}}>Target ({form.category})</p>
                   <p style={{fontWeight:900,fontSize:'15px',color:'#020617',margin:0}}>{getDisplayName(selected)}</p>
-                  <p style={{fontSize:'9px',color:'#92400e',margin:'2px 0 0'}}>ID: {target==='STUDENT'?selected['Enrollment No.']:selected['Staff_ID']}</p>
+                  <p style={{fontSize:'11px',color:'#92400e',margin:'2px 0 0'}}>ID: {target==='STUDENT'?selected['Enrollment No.']:selected['Staff_ID']}</p>
                 </div>
                 <button onClick={()=>setSelected(null)} style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:'10px',padding:'6px 12px',color:'#64748b',fontSize:'11px',fontWeight:900,cursor:'pointer'}}>✕ Change</button>
               </div>
@@ -640,16 +631,16 @@ export default function StaffLeave() {
               )}
 
               <div style={S.card}>
-                <label style={{...S.label,color:'#7c3aed'}}>📝 Notes / Remark <span style={{fontSize:'8px',fontWeight:400,color:'#94a3b8'}}>(Optional)</span></label>
+                <label style={{...S.label,color:'#7c3aed'}}>📝 Notes / Remark <span style={{fontSize:'10px',fontWeight:400,color:'#94a3b8'}}>(Optional)</span></label>
                 <textarea rows={2} value={form.remark} onChange={e=>setF('remark',e.target.value)} placeholder="ထပ်ဆောင်း မှတ်ချက် (optional)..." style={{...S.input,resize:'vertical',minHeight:'60px'}}/>
               </div>
 
               {form.start&&(
                 <div style={{background:'#1e1b4b',borderRadius:'14px',padding:'12px 16px',display:'flex',alignItems:'center',justifyContent:'space-between',gap:'10px',marginBottom:'14px'}}>
                   <div>
-                    <p style={{fontSize:'8px',color:'rgba(255,255,255,0.4)',textTransform:'uppercase',letterSpacing:'0.12em',margin:'0 0 3px',fontWeight:900}}>Leave Summary</p>
+                    <p style={{fontSize:'10px',color:'rgba(255,255,255,0.4)',textTransform:'uppercase',letterSpacing:'0.12em',margin:'0 0 3px',fontWeight:900}}>Leave Summary</p>
                     <p style={{fontSize:'12px',color:'#fff',fontWeight:900,margin:0}}>{getDisplayName(selected)}</p>
-                    <p style={{fontSize:'9px',color:'rgba(255,255,255,0.5)',margin:'2px 0 0'}}>{form.type} · {formatDateDisplay(form.start)}{form.end&&formatMMDate(form.end)!==formatMMDate(form.start)?` → ${formatDateDisplay(form.end)}`:''}</p>
+                    <p style={{fontSize:'11px',color:'rgba(255,255,255,0.5)',margin:'2px 0 0'}}>{form.type} · {formatDateDisplay(form.start)}{form.end&&formatMMDate(form.end)!==formatMMDate(form.start)?` → ${formatDateDisplay(form.end)}`:''}</p>
                   </div>
                   <div style={{background:'#fbbf24',borderRadius:'10px',padding:'6px 14px',textAlign:'center',flexShrink:0}}>
                     <p style={{fontSize:'12px',fontWeight:900,color:'#020617',margin:0}}>{durationSummary()}</p>
@@ -673,24 +664,24 @@ export default function StaffLeave() {
                   <div key={i} style={S.card} onClick={() => setSelectedLeaveDetail(l)}>
                     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:'10px'}}>
                       <div style={{display:'flex',alignItems:'center',gap:'6px',flexWrap:'wrap'}}>
-                        {l.Category && <span style={{background:'#e0e7ff',border:'1px solid #c7d2fe',color:'#4338ca',fontSize:'8px',fontWeight:900,padding:'2px 10px',borderRadius:'99px',textTransform:'uppercase'}}>{l.Category}</span>}
-                        <span style={{background:'#fef9c3',border:'1px solid #fbbf24',color:'#92400e',fontSize:'8px',fontWeight:900,padding:'2px 10px',borderRadius:'99px',textTransform:'uppercase'}}>{l.User_Type}</span>
+                        {l.Category && <span style={{background:'#e0e7ff',border:'1px solid #c7d2fe',color:'#4338ca',fontSize:'10px',fontWeight:900,padding:'2px 10px',borderRadius:'99px',textTransform:'uppercase'}}>{l.Category}</span>}
+                        <span style={{background:'#fef9c3',border:'1px solid #fbbf24',color:'#92400e',fontSize:'10px',fontWeight:900,padding:'2px 10px',borderRadius:'99px',textTransform:'uppercase'}}>{l.User_Type}</span>
                         <DurationBadge leave={l}/>
                       </div>
-                      <p style={{fontSize:'9px',color:'#94a3b8',flexShrink:0,marginLeft:'8px'}}>{formatDateDisplay(l.Date_Applied)}</p>
+                      <p style={{fontSize:'11px',color:'#94a3b8',flexShrink:0,marginLeft:'8px'}}>{formatDateDisplay(l.Date_Applied)}</p>
                     </div>
                     <p style={{fontWeight:900,fontSize:'15px',color:'#020617',margin:'0 0 2px'}}>{l.Name}</p>
                     <div style={{display:'flex', gap:'6px', marginBottom:'10px', flexWrap:'wrap'}}>
-                      <span style={{fontSize:'9px',color:'#64748b',background:'#f1f5f9',padding:'2px 6px',borderRadius:'6px',fontWeight:900}}>ID: {l.User_ID}</span>
+                      <span style={{fontSize:'11px',color:'#64748b',background:'#f1f5f9',padding:'2px 6px',borderRadius:'6px',fontWeight:900}}>ID: {l.User_ID}</span>
                       {l.User_Type === 'STUDENT' && (stInfo.grade || stInfo.section) && (
-                         <span style={{fontSize:'9px',background:'#e0f2fe',color:'#0284c7',padding:'2px 6px',borderRadius:'6px',fontWeight:900}}>
+                         <span style={{fontSize:'11px',background:'#e0f2fe',color:'#0284c7',padding:'2px 6px',borderRadius:'6px',fontWeight:900}}>
                            {stInfo.grade ? `G-${stInfo.grade}` : ''}{stInfo.grade && stInfo.section ? ` - ${stInfo.section}` : ''}
                          </span>
                       )}
                     </div>
-                    <p style={{fontSize:'9px',color:'#94a3b8',margin:'0 0 10px',fontWeight:900}}><span style={{color:'#6366f1'}}>{l.Leave_Type}</span> · {formatDateDisplay(l.Start_Date)}{l.End_Date&&formatMMDate(l.End_Date)!==formatMMDate(l.Start_Date)?` → ${formatDateDisplay(l.End_Date)}`:''}</p>
+                    <p style={{fontSize:'11px',color:'#94a3b8',margin:'0 0 10px',fontWeight:900}}><span style={{color:'#6366f1'}}>{l.Leave_Type}</span> · {formatDateDisplay(l.Start_Date)}{l.End_Date&&formatMMDate(l.End_Date)!==formatMMDate(l.Start_Date)?` → ${formatDateDisplay(l.End_Date)}`:''}</p>
                     <div style={{background:'#f8fafc',borderLeft:'3px solid #7c3aed',borderRadius:'10px',padding:'10px 12px',marginBottom:'8px'}}>
-                      <p style={{fontSize:'9px',color:'#94a3b8',fontWeight:900,margin:'0 0 4px',textTransform:'uppercase',letterSpacing:'0.1em'}}>Reason:</p>
+                      <p style={{fontSize:'11px',color:'#94a3b8',fontWeight:900,margin:'0 0 4px',textTransform:'uppercase',letterSpacing:'0.1em'}}>Reason:</p>
                       <p style={{fontSize:'12px',color:'#334155',margin:0,fontStyle:'italic',wordBreak:'break-word'}}>"{l.Reason}"</p>
                     </div>
                     {l.Remark && l.Remark !== '-' && l.Remark !== '' && (
@@ -734,22 +725,22 @@ export default function StaffLeave() {
                         >
                           <div className="flex items-center justify-between mb-2">
                              <div className="flex items-center gap-2 flex-wrap">
-                               {l.Category && <span className="text-[8px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-md font-black uppercase">{l.Category}</span>}
-                               <span className="text-[8px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-md font-black uppercase">{l.User_Type}</span>
+                               {l.Category && <span className="text-[10px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-md font-black uppercase">{l.Category}</span>}
+                               <span className="text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-md font-black uppercase">{l.User_Type}</span>
                                <DurationBadge leave={l}/>
                              </div>
-                             <span className={`text-[8px] px-3 py-1 rounded-full font-black uppercase ${l.Status==="Approved"?"bg-emerald-100 text-emerald-700":"bg-rose-100 text-rose-700"}`}>{l.Status}</span>
+                             <span className={`text-[10px] px-3 py-1 rounded-full font-black uppercase ${l.Status==="Approved"?"bg-emerald-100 text-emerald-700":"bg-rose-100 text-rose-700"}`}>{l.Status}</span>
                           </div>
                           <p className="font-black uppercase italic text-sm text-slate-950">{l.Name}</p>
                           <div className="flex gap-2 mb-2 flex-wrap">
-                            <span className="text-[8px] color-[#64748b] bg-[#f1f5f9] px-2 py-0.5 rounded-md font-black">ID: {l.User_ID}</span>
+                            <span className="text-[10px] color-[#64748b] bg-[#f1f5f9] px-2 py-0.5 rounded-md font-black">ID: {l.User_ID}</span>
                             {l.User_Type === 'STUDENT' && (stInfo.grade || stInfo.section) && (
-                               <span className="text-[8px] bg-[#e0f2fe] color-[#0284c7] px-2 py-0.5 rounded-md font-black">
+                               <span className="text-[10px] bg-[#e0f2fe] color-[#0284c7] px-2 py-0.5 rounded-md font-black">
                                  {stInfo.grade ? `G-${stInfo.grade}` : ''}{stInfo.grade && stInfo.section ? ` - ${stInfo.section}` : ''}
                                </span>
                             )}
                           </div>
-                          <p className="text-[9px] uppercase font-black text-slate-400 mt-1">{l.Leave_Type} · {formatDateDisplay(l.Start_Date)}{l.End_Date&&formatMMDate(l.End_Date)!==formatMMDate(l.Start_Date)?` → ${formatDateDisplay(l.End_Date)}`:''}</p>
+                          <p className="text-[11px] uppercase font-black text-slate-400 mt-1">{l.Leave_Type} · {formatDateDisplay(l.Start_Date)}{l.End_Date&&formatMMDate(l.End_Date)!==formatMMDate(l.Start_Date)?` → ${formatDateDisplay(l.End_Date)}`:''}</p>
                           <div className="bg-slate-50 border-l-2 border-slate-300 p-2 mt-2 rounded-r-lg"><p className="text-[10px] text-slate-500 italic m-0 word-break-word">"{l.Reason}"</p></div>
                           {l.Remark && l.Remark !== '-' && l.Remark !== '' && (
                             <div className="mt-2 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 text-[10px] text-amber-700 font-bold flex items-start gap-1">

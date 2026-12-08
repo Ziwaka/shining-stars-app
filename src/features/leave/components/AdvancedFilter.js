@@ -14,7 +14,7 @@ export default function AdvancedFilter({ filters, onFilterChange }) {
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
-          <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2 block">User Type</label>
+          <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 block">User Type</label>
           <select 
             value={filters.userType} 
             onChange={(e) => handleChange('userType', e.target.value)}
@@ -27,7 +27,7 @@ export default function AdvancedFilter({ filters, onFilterChange }) {
         </div>
 
         <div>
-          <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Min Total Days</label>
+          <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Min Total Days</label>
           <input 
             type="number" 
             min="0"
@@ -39,7 +39,7 @@ export default function AdvancedFilter({ filters, onFilterChange }) {
         </div>
 
         <div>
-          <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Max Total Days</label>
+          <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Max Total Days</label>
           <input 
             type="number" 
             min="0"
@@ -51,7 +51,7 @@ export default function AdvancedFilter({ filters, onFilterChange }) {
         </div>
 
         <div>
-          <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Min Consecutive Days</label>
+          <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Min Consecutive Days</label>
           <input 
             type="number" 
             min="1"
@@ -63,7 +63,7 @@ export default function AdvancedFilter({ filters, onFilterChange }) {
         </div>
 
         <div>
-          <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Time Period</label>
+          <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Time Period</label>
           <select 
             value={filters.timePeriod} 
             onChange={(e) => handleChange('timePeriod', e.target.value)}
@@ -78,7 +78,7 @@ export default function AdvancedFilter({ filters, onFilterChange }) {
         </div>
 
         <div>
-          <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Leave Type</label>
+          <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Leave Type</label>
           <select 
             value={filters.leaveType} 
             onChange={(e) => handleChange('leaveType', e.target.value)}
@@ -92,7 +92,7 @@ export default function AdvancedFilter({ filters, onFilterChange }) {
         </div>
 
         <div>
-          <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Sort By</label>
+          <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Sort By</label>
           <select 
             value={filters.sortBy} 
             onChange={(e) => handleChange('sortBy', e.target.value)}
@@ -106,7 +106,7 @@ export default function AdvancedFilter({ filters, onFilterChange }) {
         </div>
 
         <div>
-          <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Order</label>
+          <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Order</label>
           <select 
             value={filters.sortOrder} 
             onChange={(e) => handleChange('sortOrder', e.target.value)}
@@ -122,7 +122,7 @@ export default function AdvancedFilter({ filters, onFilterChange }) {
         {Object.entries(filters).map(([key, value]) => {
           if (value && value !== 'ALL' && value !== '' && key !== 'sortBy' && key !== 'sortOrder') {
             return (
-              <span key={key} className="bg-amber-50 text-amber-700 text-[9px] px-3 py-1.5 rounded-full font-black uppercase tracking-wider border border-amber-200">
+              <span key={key} className="bg-amber-50 text-amber-700 text-[11px] px-3 py-1.5 rounded-full font-black uppercase tracking-wider border border-amber-200">
                 {key}: {value}
               </span>
             );

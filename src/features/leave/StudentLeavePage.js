@@ -2,13 +2,14 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { calcLeaveDays, displayLeaveDays } from '@/lib/duration';
 
 const S = {
   page: { display:'flex', flexDirection:'column', height:'100dvh', overflow:'hidden', background:'#0f0a1e', color:'#fff', fontFamily:'system-ui,sans-serif' },
   header: { zIndex:40, background:'rgba(15,23,42,0.97)', backdropFilter:'blur(12px)', borderBottom:'1px solid rgba(255,255,255,0.07)', padding:'12px 16px', display:'flex', alignItems:'center', justifyContent:'space-between' },
   card:   { background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.08)', borderRadius:'16px', padding:'16px' },
   input:  { width:'100%', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)', borderRadius:'12px', padding:'10px 14px', color:'#fff', fontSize:'13px', outline:'none', boxSizing:'border-box' },
-  label:  { display:'block', fontSize:'9px', color:'rgba(255,255,255,0.35)', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:'6px' },
+  label:  { display:'block', fontSize:'11px', color:'rgba(255,255,255,0.35)', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:'6px' },
   tabOn:  { background:'#fbbf24', color:'#0f172a', border:'none', borderRadius:'10px', padding:'7px 16px', fontSize:'10px', fontWeight:900, textTransform:'uppercase', cursor:'pointer', whiteSpace:'nowrap' },
   tabOff: { background:'rgba(255,255,255,0.06)', color:'rgba(255,255,255,0.4)', border:'none', borderRadius:'10px', padding:'7px 16px', fontSize:'10px', fontWeight:900, textTransform:'uppercase', cursor:'pointer', whiteSpace:'nowrap' },
 };
@@ -95,7 +96,11 @@ export default function StaffMyLeavePage() {
   };
 
   const showMsg = (text, type='success') => { setMsg({text,type}); setTimeout(()=>setMsg(null),3500); };
-  const calcDays = (s,e) => { if(!s||!e) return 0; const d=Math.ceil((new Date(e+'T12:00:00')-new Date(s+'T12:00:00'))/86400000)+1; return d>0?d:0; };
+  // Leave maths live in src/lib/duration.js (single place). calcDays
+  // returns null for an invalid or reversed range; callers reject it.
+  // GAS recomputes server-side; Total_Days sent below is the same
+  // helper value so displays agree with the payload.
+  const calcDays = (s, e, mode) => calcLeaveDays(s, e, mode);
 
   const handleMySubmit = async () => {
     if (!myForm.Leave_Type)    return showMsg('Leave Type ရွေးပါ','error');
@@ -106,7 +111,8 @@ export default function StaffMyLeavePage() {
       return showMsg('Half-day / Period-wise အတွက် အချိန်အသေးစိတ် ထည့်ပါ','error');
     }
     if (myForm.End_Date < myForm.Start_Date) return showMsg('End Date မှားနေသည်','error');
-    const days = calcDays(myForm.Start_Date, myForm.End_Date);
+    const days = calcDays(myForm.Start_Date, myForm.End_Date, myForm.Leave_Mode);
+    if (days === null) return showMsg('End Date မှားနေသည်','error');
     const lt = leaveTypes.find(t=>t.type===myForm.Leave_Type);
     if (lt && days > lt.balance) return showMsg(`${myForm.Leave_Type}: balance ${lt.balance} days ကျန်သည်`,'error');
     setSaving(true);
@@ -166,7 +172,8 @@ export default function StaffMyLeavePage() {
       return showMsg('Half-day / Period-wise အတွက် အချိန်အသေးစိတ် ထည့်ပါ','error');
     }
     if (otherForm.End_Date < otherForm.Start_Date) return showMsg('End Date မှားနေသည်','error');
-    const days = calcDays(otherForm.Start_Date, otherForm.End_Date);
+    const days = calcDays(otherForm.Start_Date, otherForm.End_Date, otherForm.Leave_Mode);
+    if (days === null) return showMsg('End Date မှားနေသည်','error');
     setSaving(true);
     try {
       const isStaff = otherTarget === 'STAFF';
@@ -283,7 +290,7 @@ export default function StaffMyLeavePage() {
         <button onClick={()=>router.back()} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'14px'}}>← Back</button>
         <div style={{textAlign:'center'}}>
           <p style={{fontWeight:900,fontSize:'13px',textTransform:'uppercase',letterSpacing:'0.1em',margin:0}}>My Leave</p>
-          <p style={{fontSize:'9px',color:'rgba(255,255,255,0.25)',textTransform:'uppercase',letterSpacing:'0.12em',margin:0}}>{user?.Name||''}</p>
+          <p style={{fontSize:'11px',color:'rgba(255,255,255,0.25)',textTransform:'uppercase',letterSpacing:'0.12em',margin:0}}>{user?.Name||''}</p>
         </div>
         <button onClick={()=>fetchData(user,canSubmit)} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'18px'}}>↻</button>
       </div>
@@ -341,10 +348,10 @@ export default function StaffMyLeavePage() {
                   return (
                     <div style={{...S.card, background:bg, border:`1px solid ${bd}`, display:'flex',justifyContent:'space-between',alignItems:'center',padding:'10px 14px'}}>
                       <div>
-                        <p style={{fontSize:'9px',textTransform:'uppercase',letterSpacing:'0.16em',color:'rgba(148,163,184,0.9)',margin:'0 0 3px'}}>Latest Status</p>
+                        <p style={{fontSize:'11px',textTransform:'uppercase',letterSpacing:'0.16em',color:'rgba(148,163,184,0.9)',margin:'0 0 3px'}}>Latest Status</p>
                         <p style={{fontSize:'12px',fontWeight:900,color:col,margin:'0 0 2px'}}>{label}</p>
                         <p style={{fontSize:'10px',color:'rgba(226,232,240,0.85)',margin:0}}>
-                          {latestHistory.Start_Date} → {latestHistory.End_Date} ({latestHistory.Total_Days} days)
+                          {latestHistory.Start_Date} → {latestHistory.End_Date} ({displayLeaveDays(latestHistory)} days)
                         </p>
                       </div>
                       <div style={{fontSize:'18px'}}>🔔</div>
@@ -361,7 +368,7 @@ export default function StaffMyLeavePage() {
                   {[{label:'Allocated',value:totalAlloc,color:'#60a5fa'},{label:'Used',value:totalUsed,color:'#f87171'},{label:'Balance',value:totalBal,color:'#34d399'}].map(s=>(
                     <div key={s.label} style={{...S.card,textAlign:'center',padding:'12px 8px'}}>
                       <p style={{fontSize:'22px',fontWeight:900,color:s.color,margin:'0 0 2px'}}>{s.value}</p>
-                      <p style={{fontSize:'8px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase',letterSpacing:'0.1em',margin:0}}>{s.label}</p>
+                      <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase',letterSpacing:'0.1em',margin:0}}>{s.label}</p>
                     </div>
                   ))}
                 </div>
@@ -372,12 +379,12 @@ export default function StaffMyLeavePage() {
                     <div key={i} style={S.card}>
                       <div style={{display:'flex',justifyContent:'space-between',marginBottom:'10px'}}>
                         <p style={{fontWeight:900,fontSize:'13px',color:'#fff',margin:0}}>{lt.type}</p>
-                        <div><span style={{fontWeight:900,fontSize:'18px',color:bc}}>{lt.balance}</span><span style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',marginLeft:'3px'}}>/ {lt.allocated} days</span></div>
+                        <div><span style={{fontWeight:900,fontSize:'18px',color:bc}}>{lt.balance}</span><span style={{fontSize:'11px',color:'rgba(255,255,255,0.3)',marginLeft:'3px'}}>/ {lt.allocated} days</span></div>
                       </div>
                       <div style={{height:'6px',background:'rgba(255,255,255,0.06)',borderRadius:'99px',overflow:'hidden'}}><div style={{height:'100%',width:`${pct}%`,background:pct>=100?'#f87171':'#fbbf24',borderRadius:'99px'}}/></div>
                       <div style={{display:'flex',justifyContent:'space-between',marginTop:'5px'}}>
-                        <span style={{fontSize:'9px',color:'rgba(255,255,255,0.3)'}}>Used: {lt.used}</span>
-                        <span style={{fontSize:'9px',color:bc,fontWeight:900}}>Remaining: {lt.balance} days</span>
+                        <span style={{fontSize:'11px',color:'rgba(255,255,255,0.3)'}}>Used: {lt.used}</span>
+                        <span style={{fontSize:'11px',color:bc,fontWeight:900}}>Remaining: {lt.balance} days</span>
                       </div>
                     </div>
                   );
@@ -460,7 +467,7 @@ export default function StaffMyLeavePage() {
                     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',background:'rgba(251,191,36,0.08)',border:'1px solid rgba(251,191,36,0.3)',borderRadius:'12px',padding:'10px 14px'}}>
                       <div>
                         <p style={{fontWeight:900,fontSize:'13px',color:'#fbbf24',margin:0}}>{getDisplayName(otherSel)}</p>
-                        <p style={{fontSize:'9px',color:'rgba(255,255,255,0.4)',margin:'2px 0 0'}}>{otherSel['Enrollment No.']||otherSel.Staff_ID}</p>
+                        <p style={{fontSize:'11px',color:'rgba(255,255,255,0.4)',margin:'2px 0 0'}}>{otherSel['Enrollment No.']||otherSel.Staff_ID}</p>
                       </div>
                       <button onClick={()=>{setOtherSel(null);setOtherSearch('');}} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'16px'}}>✕</button>
                     </div>
@@ -474,7 +481,7 @@ export default function StaffMyLeavePage() {
                             <button key={i} onClick={()=>{setOtherSel(s);setOtherSearch('');}}
                               style={{width:'100%',padding:'10px 14px',background:'none',border:'none',color:'#fff',cursor:'pointer',textAlign:'left',borderBottom:i<filteredOther.length-1?'1px solid rgba(255,255,255,0.05)':'none'}}>
                               <div style={{fontSize:'12px',fontWeight:700}}>{getDisplayName(s)}</div>
-                              <div style={{fontSize:'9px',color:'rgba(255,255,255,0.35)'}}>{s['Enrollment No.']||s.Staff_ID}</div>
+                              <div style={{fontSize:'11px',color:'rgba(255,255,255,0.35)'}}>{s['Enrollment No.']||s.Staff_ID}</div>
                             </button>
                           ))}
                         </div>
@@ -537,7 +544,7 @@ export default function StaffMyLeavePage() {
 
                 {otherTarget==='STUDENT' && (
                   <div style={S.card}>
-                    <p style={{fontSize:'9px',color:'rgba(255,255,255,0.35)',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 10px'}}>Reporter (မိဘ / အုပ်ထိန်းသူ)</p>
+                    <p style={{fontSize:'11px',color:'rgba(255,255,255,0.35)',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 10px'}}>Reporter (မိဘ / အုပ်ထိန်းသူ)</p>
                     <div style={{display:'flex',flexDirection:'column',gap:'8px'}}>
                       <div><label style={S.label}>Reporter Name</label><input value={otherForm.Reporter_Name} onChange={e=>setOtherForm(f=>({...f,Reporter_Name:e.target.value}))} placeholder="မိဘ/အုပ်ထိန်းသူ နာမည်" style={S.input}/></div>
                       <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px'}}>
@@ -574,20 +581,20 @@ export default function StaffMyLeavePage() {
                       <div style={{flex:1,minWidth:0}}>
                         <div style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'4px',flexWrap:'wrap'}}>
                           <span style={{fontWeight:900,fontSize:'13px',color:'#fff'}}>{h.Leave_Type}</span>
-                          <span style={{fontSize:'8px',fontWeight:900,padding:'2px 8px',borderRadius:'99px',background:sc.bg,color:sc.text,border:`1px solid ${sc.border}`}}>{h.Status}</span>
+                          <span style={{fontSize:'10px',fontWeight:900,padding:'2px 8px',borderRadius:'99px',background:sc.bg,color:sc.text,border:`1px solid ${sc.border}`}}>{h.Status}</span>
                         </div>
                         <p style={{fontSize:'10px',color:'rgba(255,255,255,0.4)',margin:'0 0 2px'}}>{h.Start_Date} → {h.End_Date}</p>
-                        <p style={{fontSize:'9px',color:'rgba(255,255,255,0.25)',margin:0,fontStyle:'italic'}}>"{h.Reason}"</p>
-                        {h.Approved_By&&h.Approved_By!=='-'&&<p style={{fontSize:'8px',color:'#34d399',margin:'3px 0 0'}}>✓ by {h.Approved_By}</p>}
+                        <p style={{fontSize:'11px',color:'rgba(255,255,255,0.25)',margin:0,fontStyle:'italic'}}>"{h.Reason}"</p>
+                        {h.Approved_By&&h.Approved_By!=='-'&&<p style={{fontSize:'10px',color:'#34d399',margin:'3px 0 0'}}>✓ by {h.Approved_By}</p>}
                       </div>
                       <div style={{textAlign:'right',flexShrink:0}}>
-                        <p style={{fontWeight:900,fontSize:'20px',color:'#fbbf24',margin:0}}>{h.Total_Days}</p>
-                        <p style={{fontSize:'8px',color:'rgba(255,255,255,0.3)',margin:0}}>days</p>
+                        <p style={{fontWeight:900,fontSize:'20px',color:'#fbbf24',margin:0}}>{displayLeaveDays(h)}</p>
+                        <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:0}}>days</p>
                         {canCancel && (
                           <button
                             onClick={()=>handleCancelMyLeave(h)}
                             disabled={cancellingKey===key}
-                            style={{marginTop:'6px',padding:'4px 10px',borderRadius:'999px',border:'1px solid rgba(248,250,252,0.35)',background:'rgba(15,23,42,0.9)',color:'#e5e7eb',fontSize:'9px',fontWeight:900,textTransform:'uppercase',letterSpacing:'0.16em',cursor:cancellingKey===key?'default':'pointer',opacity:cancellingKey===key?0.5:1}}
+                            style={{marginTop:'6px',padding:'4px 10px',borderRadius:'999px',border:'1px solid rgba(248,250,252,0.35)',background:'rgba(15,23,42,0.9)',color:'#e5e7eb',fontSize:'11px',fontWeight:900,textTransform:'uppercase',letterSpacing:'0.16em',cursor:cancellingKey===key?'default':'pointer',opacity:cancellingKey===key?0.5:1}}
                           >
                             {cancellingKey===key ? 'Cancelling...' : 'Cancel'}
                           </button>

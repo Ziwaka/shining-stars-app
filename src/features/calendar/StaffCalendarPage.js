@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+// Canonical grade key (bare token) — same rule as GAS.
+import { normalizeGradeKey } from '@/lib/gradeKey';
 import { WEB_APP_URL } from '@/lib/api';
 
 const S = {
@@ -58,19 +60,9 @@ export default function CalendarTimetablePage() {
     const checkPerm = (key) => u.userRole==='management' || u[key]===true || String(u[key]||'').toUpperCase()==='TRUE';
     if (u.userRole === 'management') { setUser(u); setIsMgt(true); fetchAll(u); return; }
     if (checkPerm('Can_Manage_Events')) { setUser(u); setIsMgt(false); fetchAll(u); return; }
-    fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getStaffPermissions' }) })
-      .then(r=>r.json()).then(res => {
-        const fresh = res.success && res.data && res.data.find(s =>
-          (s.Staff_ID && s.Staff_ID.toString()===u.Staff_ID?.toString()) ||
-          (s.Name && (s.Name===u['Name (ALL CAPITAL)']||s.Name===u.Name)));
-        if (fresh) {
-          const up={...u,...fresh};
-          localStorage.setItem('user',JSON.stringify(up));
-          if (!(up['Can_Manage_Events']===true||String(up['Can_Manage_Events']||'').toUpperCase()==='TRUE')){router.push('/staff');return;}
-          setUser(up); setIsMgt(false); fetchAll(up); return;
-        }
-        router.push('/staff');
-      }).catch(()=>router.push('/staff'));
+    // No whole-row permission refetch/merge here. Permissions are the
+    // validated permissions from validateSession (AuthGate/login).
+    router.push('/staff');
   }, []);
 
   const fetchAll = async (u) => {
@@ -91,7 +83,7 @@ export default function CalendarTimetablePage() {
   const fetchTimetable = useCallback(async (grade) => {
     if (!grade) return;
     try {
-      const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getTimetable', grade }) });
+      const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getTimetable', grade: normalizeGradeKey(grade) }) });
       const r = await res.json();
       if (r.success) {
         const cells = {};

@@ -1,18 +1,58 @@
 // src/hooks/useLeaveData.js
 import { useState, useEffect, useMemo } from 'react';
 import { WEB_APP_URL } from '@/lib/api';
-import { 
-  getTodayMM, 
-  formatMMDate, 
-  parseMMDate, 
+import {
+  getTodayMM,
+  formatMMDate,
+  parseMMDate,
   isDateInRange,
-  compareMMDates 
+  compareMMDates
 } from '@/features/leave/components/DateHelpers';
+
+// Leave durations are recomputed via src/lib/duration.js (never trust Total_Days).
+import { displayLeaveDays } from '@/lib/duration';
+
+// Project fetched rows to named fields at the fetch boundary. Whole-row
+// state is dropped. STAFF_LOGIN: GAS getData returns the Staff_Login
+// floor to MANAGEMENT ONLY, so fetchStaff is denied for staff and
+// student sessions; the denial is surfaced honestly via the
+// staffDenied flag (empty staff list + staffDenied=true, no crash).
+// Do NOT migrate to getStaffDirectory speculatively: its live
+// headers/allowlist are unverified.
+function projectLeaveRow(l) {
+  return {
+    Date_Applied: l.Date_Applied, User_Type: l.User_Type, User_ID: l.User_ID,
+    Name: l.Name, Leave_Type: l.Leave_Type, Start_Date: l.Start_Date,
+    End_Date: l.End_Date, Total_Days: l.Total_Days, Reason: l.Reason,
+    Reporter_Name: l.Reporter_Name, Relationship: l.Relationship,
+    Phone: l.Phone, Email: l.Email, Method: l.Method,
+    Approved_By: l.Approved_By, Status: l.Status, Remark: l.Remark,
+    Role: l.Role, Grade: l.Grade, Section: l.Section, Class: l.Class,
+    Notes: l.Notes, Attachment_Link: l.Attachment_Link,
+  };
+}
+function projectStudentRow(s) {
+  return {
+    Student_ID: s.Student_ID, 'Enrollment No.': s['Enrollment No.'],
+    Name: s.Name, 'Name (ALL CAPITAL)': s['Name (ALL CAPITAL)'],
+    Grade: s.Grade, Section: s.Section, Class: s.Class,
+    Status: s.Status, Phone: s.Phone, Email: s.Email,
+  };
+}
+function projectStaffRow(s) {
+  return {
+    Staff_ID: s.Staff_ID, Name: s.Name,
+    'Name (ALL CAPITAL)': s['Name (ALL CAPITAL)'],
+    Position: s.Position, Department: s.Department,
+    Phone: s.Phone, Email: s.Email, Status: s.Status,
+  };
+}
 
 export default function useLeaveData() {
   const [allLeaves, setAllLeaves] = useState([]);
   const [allStudents, setAllStudents] = useState([]);
   const [allStaff, setAllStaff] = useState([]);
+  const [staffDenied, setStaffDenied] = useState(false);
   const [statsList, setStatsList] = useState([]);
   const [pending, setPending] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -28,7 +68,7 @@ export default function useLeaveData() {
       const data = await res.json();
       if (data.success) {
         // Format all dates using our central date utilities
-        const formattedLeaves = (data.data || []).map(l => {
+        const formattedLeaves = (data.data || []).map(projectLeaveRow).map(l => {
           const startDate = formatMMDate(l.Start_Date);
           const endDate = formatMMDate(l.End_Date || l.Start_Date);
           const dateApplied = formatMMDate(l.Date_Applied);
@@ -69,7 +109,7 @@ export default function useLeaveData() {
         body: JSON.stringify({ action: 'getData', sheetName: 'Student_Directory' })
       });
       const data = await res.json();
-      if (data.success) setAllStudents(data.data);
+      if (data.success) setAllStudents((data.data || []).map(projectStudentRow));
     } catch (e) {
       console.error('Failed to fetch students:', e);
     }
@@ -82,8 +122,14 @@ export default function useLeaveData() {
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'getData', sheetName: 'Staff_Login' })
       });
+      // Staff_Login may be denied by GAS (protected sheet): an HTTP 401 or
+      // a success:false response means an empty staff list plus the
+      // staffDenied flag, rendered gracefully (lookups fall back to
+      // the leave row itself). No crash, no silent empty data.
+      if (!res.ok) { setAllStaff([]); setStaffDenied(true); return; }
       const data = await res.json();
-      if (data.success) setAllStaff(data.data);
+      if (data.success) { setAllStaff((data.data || []).map(projectStaffRow)); setStaffDenied(false); }
+      else { setAllStaff([]); setStaffDenied(true); }
     } catch (e) {
       console.error('Failed to fetch staff:', e);
     }
@@ -113,7 +159,7 @@ export default function useLeaveData() {
         name: l.Name,
         type: l.User_Type || (student ? 'STUDENT' : 'STAFF'),
         grade: student?.Grade || '',
-        totalDays: Number(l.Total_Days) || 1,
+        totalDays: displayLeaveDays(l),
         todayReason: {
           text: l.Reason,
           type: l.Leave_Type,
@@ -172,7 +218,7 @@ export default function useLeaveData() {
       }
 
       const user = userMap.get(key);
-      const days = Number(l.Total_Days) || 1;
+      const days = displayLeaveDays(l);
       user.totalDays += days;
 
       // Track leave types
@@ -286,6 +332,7 @@ export default function useLeaveData() {
     allLeaves,
     allStudents,
     allStaff,
+    staffDenied,
     statsList: statsListData,
     pending,
     loading,

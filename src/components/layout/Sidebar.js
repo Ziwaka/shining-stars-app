@@ -1,7 +1,7 @@
 "use client";
 import { useRouter, usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { AuthGate, clearStoredUser } from '@/features/users/auth';
+import { AuthGate, logoutEverywhere } from '@/features/users/auth';
 
 // ══════════════════════════════════════════════════════════════
 //  Shining Stars — Staff Layout  (Mobile Responsive v2)
@@ -29,9 +29,8 @@ export default function DashboardLayout({ children }) {
   // Close sidebar when route changes (mobile)
   useEffect(() => { setSidebarOpen(false); }, [pathname]);
 
-  const handleLogout = () => {
-    clearStoredUser();
-    router.push("/login");
+  const handleLogout = async () => {
+    await logoutEverywhere();
   };
 
   // Bottom nav items (mobile) — keep concise, max 5

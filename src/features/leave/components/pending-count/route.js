@@ -1,16 +1,24 @@
 import { NextResponse } from 'next/server';
-import { WEB_APP_URL } from '@/lib/api';
 
-export async function GET() {
+// DECISION (recorded): this server route is NOT exempt from the proxy 401.
+// It forwards the caller's Cookie header to /api/gas, so the proxy injects
+// the session token and GAS validates the session server-side. Without a
+// session the proxy returns 401 and the badge shows 0; nothing breaks.
+export async function GET(request) {
   try {
-    const res = await fetch(WEB_APP_URL, {
+    const origin = new URL(request.url).origin;
+    const cookie = request.headers.get('cookie') || '';
+    const headers = { 'Content-Type': 'text/plain;charset=utf-8' };
+    if (cookie) headers.Cookie = cookie;
+    const res = await fetch(new URL('/api/gas', origin), {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'getInitialData' })
+      headers: headers,
+      body: JSON.stringify({ action: 'getInitialData' }),
+      cache: 'no-store',
     });
-    
+
     const data = await res.json();
-    
+
     if (data.success) {
       const pendingCount = (data.leaves || []).filter(l => l.Status === 'Pending').length;
       return NextResponse.json({ count: pendingCount });

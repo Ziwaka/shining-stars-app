@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+// Canonical grade key (bare token) — same rule as GAS.
+import { normalizeGradeKey } from '@/lib/gradeKey';
 import { WEB_APP_URL } from '@/lib/api';
 
 const S = {
@@ -151,7 +153,7 @@ export default function CalendarTimetablePage() {
     const VDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getTimetable', grade }) });
+        const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getTimetable', grade: normalizeGradeKey(grade) }) });
         const r = await res.json();
         if (r.success) {
           const rows = (r.data || []).filter(row => {
@@ -197,7 +199,7 @@ export default function CalendarTimetablePage() {
       const fetchGrade = async (g) => {
         for (let i=0; i<2; i++) {
           try {
-            const res = await fetch(WEB_APP_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'getTimetable', grade:g})});
+            const res = await fetch(WEB_APP_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'getTimetable', grade:normalizeGradeKey(g)})});
             const r = await res.json();
             if (r.success) return r.data || [];
           } catch {}
@@ -362,7 +364,7 @@ export default function CalendarTimetablePage() {
         let rdata = [];
         for (let attempt=0; attempt<2; attempt++) {
           try {
-            const res = await fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'getTimetable',grade:g})});
+            const res = await fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'getTimetable',grade:normalizeGradeKey(g)})});
             const r = await res.json();
             if (r.success) { rdata = r.data||[]; break; }
           } catch { if (attempt===0) await new Promise(res=>setTimeout(res,800)); }
@@ -395,7 +397,7 @@ export default function CalendarTimetablePage() {
         let rdata = [];
         for (let attempt = 0; attempt < 2; attempt++) {
           try {
-            const res = await fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'getTimetable',grade:g})});
+            const res = await fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'getTimetable',grade:normalizeGradeKey(g)})});
             const r = await res.json();
             if (r.success) { rdata = r.data||[]; break; }
           } catch { if (attempt===0) await new Promise(res=>setTimeout(res,800)); }

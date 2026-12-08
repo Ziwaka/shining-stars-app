@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { SkBlock } from '@/components/common/SkeletonLoader';
 
 export default function LeaveLayout({ children }) {
   const router = useRouter();
@@ -52,8 +53,12 @@ export default function LeaveLayout({ children }) {
 
   if (loading) {
     return (
-      <div className="h-screen flex items-center justify-center bg-[#F0F9FF]">
-        <div className="text-4xl text-amber-500 animate-pulse">Loading...</div>
+      <div className="h-screen flex flex-col items-center justify-center gap-3 bg-[#F0F9FF] px-6">
+        <div style={{ width:'100%', maxWidth:420, display:'flex', flexDirection:'column', gap:10 }}>
+          <SkBlock tone="light" h={56} br={24} />
+          <SkBlock tone="light" h={48} br={20} />
+          <SkBlock tone="light" h={120} br={20} />
+        </div>
       </div>
     );
   }
@@ -66,7 +71,7 @@ export default function LeaveLayout({ children }) {
         <div className="bg-slate-950 rounded-[2rem] p-4 md:p-5 border-b-[8px] border-[#fbbf24] shadow-xl flex flex-col md:flex-row items-center justify-between gap-2 relative overflow-hidden mb-3 flex-shrink-0">
           <div className="absolute right-0 top-0 w-60 h-60 bg-[#fbbf24]/10 rounded-full blur-[80px] -mr-20 -mt-20 pointer-events-none"/>
           <div className="z-10 text-center md:text-left">
-            <p className="text-[#fbbf24] text-[7px] md:text-[8px] uppercase tracking-[0.5em] font-black mb-1">Management Hub</p>
+            <p className="text-[#fbbf24] text-[10px] md:text-[10px] uppercase tracking-[0.5em] font-black mb-1">Management Hub</p>
             <h1 className="text-2xl md:text-3xl italic uppercase font-black text-white tracking-tighter leading-tight">Leave</h1>
           </div>
           <button 
@@ -85,12 +90,12 @@ export default function LeaveLayout({ children }) {
                 key={tab.id} 
                 href={tab.path}
                 data-submit-tab={tab.id === 'submit' ? 'true' : undefined}
-                className={`py-2 px-3 rounded-xl font-black uppercase text-[9px] md:text-[10px] tracking-widest transition-all flex items-center justify-center gap-1 whitespace-nowrap text-center
+                className={`py-2 px-3 rounded-xl font-black uppercase text-[11px] md:text-[10px] tracking-widest transition-all flex items-center justify-center gap-1 whitespace-nowrap text-center
                   ${pathname === tab.path ? 'bg-slate-950 text-white shadow-lg' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'}`}
               >
                 {tab.label}
                 {tab.badge > 0 && (
-                  <span className={`text-[7px] px-1 py-0.5 rounded-md font-black ${pathname === tab.path ? 'bg-[#fbbf24] text-slate-950' : 'bg-slate-200 text-slate-600'}`}>
+                  <span className={`text-[10px] px-1 py-0.5 rounded-md font-black ${pathname === tab.path ? 'bg-[#fbbf24] text-slate-950' : 'bg-slate-200 text-slate-600'}`}>
                     {tab.badge}
                   </span>
                 )}
@@ -106,7 +111,7 @@ export default function LeaveLayout({ children }) {
 
         {/* Footer - Smaller */}
         <div className="mt-2 text-center flex-shrink-0">
-          <p className="text-[7px] md:text-[8px] font-black text-slate-300 uppercase tracking-[0.6em]">Shining Stars Academy</p>
+          <p className="text-[10px] md:text-[10px] font-black text-slate-300 uppercase tracking-[0.6em]">Shining Stars Academy</p>
         </div>
       </div>
 

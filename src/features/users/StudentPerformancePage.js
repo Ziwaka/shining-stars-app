@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { PROFILE_NOT_FOUND_MY, HOUSE_NOT_ASSIGNED_MY } from '@/lib/sessionProfile';
 import { getPhotoUrl } from '@/lib/cloudinary';
 
 // ═══════════════════════════════════════════════════════════
@@ -204,6 +205,7 @@ export default function MyPerformanceRegistry() {
     notes: [], fees: [], leaves: []
   });
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const router = useRouter();
 
   const toEngNum = (str) => {
@@ -252,8 +254,9 @@ export default function MyPerformanceRegistry() {
 
         if (!isMounted) return;
 
-        let liveHouse = "UNASSIGNED";
-        let photoUrl = null;
+        let liveHouse = (user && user.House) || '';
+        let profileFound = null;
+        let photoUrl = (user && (user.Photo_URL || user['Photo URL'] || user.Photo)) || null;
         let studentGrade = null;
         let studentStream = null;
 
@@ -284,9 +287,12 @@ export default function MyPerformanceRegistry() {
             return rowID === myID;
           });
           if (studentProfile) {
+            profileFound = true;
             if (studentProfile.House) liveHouse = studentProfile.House;
             if (studentProfile.Photo_URL) photoUrl = studentProfile.Photo_URL;
             if (studentProfile.Grade) studentGrade = String(studentProfile.Grade).trim();
+          } else if (cleanDir.length) {
+            profileFound = false;
           }
 
           // Stream — clean scores ကနေ
@@ -301,7 +307,7 @@ export default function MyPerformanceRegistry() {
           else studentStream = 'General';
         }
 
-        setMyHouse(liveHouse);
+        setMyHouse(profileFound === false ? PROFILE_NOT_FOUND_MY : (liveHouse || HOUSE_NOT_ASSIGNED_MY));
         setMyPhoto(photoUrl);
         setMyGrade(studentGrade);
         setMyStream(studentStream);
@@ -336,7 +342,8 @@ export default function MyPerformanceRegistry() {
            else deducted.push(processedPt);
         });
 
-        setData({
+        if (!scRes.success) setLoadFailed(true);
+        setData({ // exam fetch failure is recorded via loadFailed, not an empty sheet
           scores: filterMyRecords(cleanScores).reverse(),
           earnedPoints: earned.reverse(),
           deductedPoints: deducted.reverse(),
@@ -489,7 +496,7 @@ export default function MyPerformanceRegistry() {
                 );
 
                 if (!hasAnyScore) {
-                  return <div className="text-center py-20 opacity-30 italic uppercase text-white">No Academic Records</div>;
+                  return <div className="text-center py-20 opacity-30 italic uppercase text-white">{loadFailed ? 'ဒေတာ မရရှိနိုင်ပါ — ချိတ်ဆက်မှု/ခွင့်ပြုချက်ကို စစ်ဆေးပါ' : 'No Academic Records'}</div>;
                 }
 
                 return (
@@ -579,9 +586,12 @@ export default function MyPerformanceRegistry() {
                 );
               })()}
             </div>
-            <div className="text-right text-slate-400 text-[10px] font-black uppercase tracking-widest mt-2">
+            <div className="text-right text-slate-400 text-[10px] font-black uppercase tracking-widest mt-2 mb-1">
               ⚡ RANK = ALL-PASS → 1-FAIL → 2-FAIL … (TOTAL DESC) • PASS = {PASS_MARK}
             </div>
+            {data.scores.filter(function (sc) { return !getMonthKey(sc.Exam_Name || sc.Term || ''); }).length > 0 && (
+              <div className="text-right text-slate-400 text-[10px] mt-1">လအလိုက် ခွဲခြား၍ မရသော စာမေးပွဲ မှတ်တမ်း {data.scores.filter(function (sc) { return !getMonthKey(sc.Exam_Name || sc.Term || ''); }).length} ခု ရှိသည် — စာမေးပွဲ အမည်တွင် လ (MAY/JUL/OCT/DEC/FEB) ပါဝင်ရန် လိုအပ်သည်</div>
+            )}
           </div>
 
           {/* 4. OBSERVATION LOG */}

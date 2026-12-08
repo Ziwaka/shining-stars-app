@@ -52,46 +52,46 @@ const EnhancedWatchlistGroup = ({ title, users, icon, color, onViewDetails, getM
               <p className="font-black text-slate-900 text-base">{mmName || u.name}</p>
               {mmName && <p className="text-[10px] font-bold text-slate-500 -mt-0.5">{u.name}</p>}
               <div className="flex gap-2 mt-2 flex-wrap">
-                <span className="text-[9px] px-2 py-1 rounded-md bg-white border border-slate-200 text-slate-600 font-black">{u.id}</span>
-                <span className={`text-[9px] px-2 py-1 rounded-md font-black uppercase ${u.type === 'STUDENT' ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-700'}`}>
+                <span className="text-[11px] px-2 py-1 rounded-md bg-white border border-slate-200 text-slate-600 font-black">{u.id}</span>
+                <span className={`text-[11px] px-2 py-1 rounded-md font-black uppercase ${u.type === 'STUDENT' ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-700'}`}>
                   {u.type}
                 </span>
                 {u.grade && (
-                  <span className="text-[9px] px-2 py-1 rounded-md bg-sky-100 text-sky-700 font-black">G-{u.grade}</span>
+                  <span className="text-[11px] px-2 py-1 rounded-md bg-sky-100 text-sky-700 font-black">G-{u.grade}</span>
                 )}
               </div>
             </div>
             <div className="text-right">
               <p className="text-xl font-black text-amber-600">{u.totalDays}d</p>
-              <p className="text-[8px] text-slate-400 uppercase">total</p>
+              <p className="text-[10px] text-slate-400 uppercase">total</p>
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-2 mt-3">
             <div className="bg-white p-2 rounded-lg text-center">
               <p className="text-sm font-black text-rose-600">{u.consecutiveMax || 0}</p>
-              <p className="text-[7px] text-slate-400 uppercase">Max Consec</p>
+              <p className="text-[10px] text-slate-400 uppercase">Max Consec</p>
             </div>
             <div className="bg-white p-2 rounded-lg text-center">
               <p className="text-sm font-black text-amber-600">{u.weekCount || 0}</p>
-              <p className="text-[7px] text-slate-400 uppercase">This Week</p>
+              <p className="text-[10px] text-slate-400 uppercase">This Week</p>
             </div>
             <div className="bg-white p-2 rounded-lg text-center">
               <p className="text-sm font-black text-emerald-600">{u.monthCount || 0}</p>
-              <p className="text-[7px] text-slate-400 uppercase">This Month</p>
+              <p className="text-[10px] text-slate-400 uppercase">This Month</p>
             </div>
           </div>
 
           {u.reasons && u.reasons.length > 0 && (
             <div className="mt-3 pt-3 border-t border-slate-200">
-              <p className="text-[8px] text-slate-400 font-black uppercase mb-2">Recent:</p>
+              <p className="text-[10px] text-slate-400 font-black uppercase mb-2">Recent:</p>
               <div className="space-y-2">
                 {u.reasons.slice(0, 2).map((r, ri) => (
                   <div key={ri} className="bg-white p-2 rounded-lg text-[10px]">
                     <span className="text-slate-500 block mb-1">📅 {formatDateDisplay(r.start)}</span>
                     <span className="text-slate-700 italic">"{(r.text||'').substring(0, 50)}{(r.text||'').length>50?'...':''}"</span>
                     {r.remark && r.remark !== '-' && r.remark !== '' && (
-                      <span className="text-amber-600 block text-[9px] font-bold mt-0.5">✏️ {r.remark.substring(0,40)}</span>
+                      <span className="text-amber-600 block text-[11px] font-bold mt-0.5">✏️ {r.remark.substring(0,40)}</span>
                     )}
                   </div>
                 ))}
@@ -429,7 +429,7 @@ export default function AnalysisPage() {
                         <p className="font-black text-slate-900 text-[16px] italic uppercase tracking-tighter">{mmName || l.Name}</p>
                         {mmName && <p className="text-[10px] font-bold text-slate-500">{l.Name}</p>}
                       </div>
-                      <span className="text-[9px] uppercase font-black bg-white px-3 py-1.5 rounded-xl text-sky-600 border border-sky-100 shadow-sm">{l.Leave_Type}</span>
+                      <span className="text-[11px] uppercase font-black bg-white px-3 py-1.5 rounded-xl text-sky-600 border border-sky-100 shadow-sm">{l.Leave_Type}</span>
                     </div>
                     <div className="flex gap-2 mb-4 flex-wrap">
                       <span className="text-[10px] bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-black tracking-widest">ID: {l.User_ID}</span>
@@ -527,8 +527,8 @@ export default function AnalysisPage() {
                       <p className="font-black text-slate-900">{mmName || u.name}</p>
                       {mmName && <p className="text-[10px] font-bold text-slate-500 -mt-0.5">{u.name}</p>}
                       <div className="flex gap-2 mt-1">
-                        <span className="text-[8px] bg-white border border-slate-200 px-2 py-0.5 rounded-full font-black">ID: {u.id}</span>
-                        <span className={`text-[8px] px-2 py-0.5 rounded-full font-black ${u.type === 'STUDENT' ? 'bg-indigo-100' : 'bg-amber-100'}`}>{u.type}</span>
+                        <span className="text-[10px] bg-white border border-slate-200 px-2 py-0.5 rounded-full font-black">ID: {u.id}</span>
+                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-black ${u.type === 'STUDENT' ? 'bg-indigo-100' : 'bg-amber-100'}`}>{u.type}</span>
                       </div>
                     </div>
                     <span className="text-sm font-black text-amber-600">{u.totalDays}d</span>
@@ -577,10 +577,10 @@ export default function AnalysisPage() {
                     <p className="font-black text-slate-900 text-base">{mmName || user.name}</p>
                     {mmName && <p className="text-[10px] font-bold text-slate-500">{user.name}</p>}
                     <div className="flex gap-1 mt-1">
-                      <span className={`text-[8px] px-2 py-0.5 rounded-full font-black uppercase ${user.type === 'STUDENT' ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-700'}`}>
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-black uppercase ${user.type === 'STUDENT' ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-700'}`}>
                         {user.type}
                       </span>
-                      {user.grade && <span className="text-[8px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 font-black">G-{user.grade}</span>}
+                      {user.grade && <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 font-black">G-{user.grade}</span>}
                     </div>
                   </div>
                   <span className="text-xs bg-rose-100 text-rose-600 px-2 py-1 rounded-lg font-black">{user.totalDays}d</span>
@@ -588,16 +588,16 @@ export default function AnalysisPage() {
                 {user.todayReason && (
                   <div className="mt-2 pt-2 border-t border-rose-200">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[8px] font-black text-rose-500 uppercase">{user.todayReason.type}</span>
+                      <span className="text-[10px] font-black text-rose-500 uppercase">{user.todayReason.type}</span>
                       <DurationBadge leave={user.todayReason} />
                     </div>
                     <p className="text-xs text-slate-700 italic line-clamp-2">"{user.todayReason.text}"</p>
                     {user.todayReason.attachment && user.todayReason.attachment !== '-' && (
-                      <a href={user.todayReason.attachment} target="_blank" className="text-[8px] text-sky-500 underline font-black mt-1 inline-block">📎</a>
+                      <a href={user.todayReason.attachment} target="_blank" className="text-[10px] text-sky-500 underline font-black mt-1 inline-block">📎</a>
                     )}
                   </div>
                 )}
-                <div className="mt-2 text-[8px] text-slate-400 flex justify-end">
+                <div className="mt-2 text-[10px] text-slate-400 flex justify-end">
                   <span>Click for full history →</span>
                 </div>
               </div>
@@ -622,14 +622,14 @@ export default function AnalysisPage() {
             <button
               key={f.id}
               onClick={() => setWatchFilter(f.id)}
-              className={`flex-shrink-0 px-4 py-2 rounded-xl font-black text-[9px] uppercase tracking-widest transition-all flex items-center gap-2 border-b-4 ${
+              className={`flex-shrink-0 px-4 py-2 rounded-xl font-black text-[11px] uppercase tracking-widest transition-all flex items-center gap-2 border-b-4 ${
                 watchFilter === f.id
                   ? 'bg-slate-950 text-white border-slate-800 shadow-lg'
                   : 'bg-slate-50 text-slate-400 border-slate-200 hover:bg-slate-100'
               }`}
             >
               {f.label}
-              <span className={`px-1.5 py-0.5 rounded-lg text-[7px] ${
+              <span className={`px-1.5 py-0.5 rounded-lg text-[10px] ${
                 watchFilter === f.id ? 'bg-[#fbbf24] text-slate-950' : 'bg-slate-200 text-slate-500'
               }`}>
                 {watchGroups[f.id]?.users.length || 0}
@@ -653,12 +653,12 @@ export default function AnalysisPage() {
           <button onClick={() => setCalDate(new Date(calDate.getFullYear(), calDate.getMonth() - 1, 1))} className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-slate-500 hover:bg-sky-100 hover:text-sky-600 transition-all">‹</button>
           <div className="text-center">
             <h3 className="text-xl font-black uppercase tracking-[0.2em] text-slate-900">{new Date(calDate.getFullYear(), calDate.getMonth()).toLocaleString('default', { month: 'long' })}</h3>
-            <p className="text-[9px] font-black text-sky-500 mt-1 uppercase tracking-widest">{calDate.getFullYear()}</p>
+            <p className="text-[11px] font-black text-sky-500 mt-1 uppercase tracking-widest">{calDate.getFullYear()}</p>
           </div>
           <button onClick={() => setCalDate(new Date(calDate.getFullYear(), calDate.getMonth() + 1, 1))} className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-slate-500 hover:bg-sky-100 hover:text-sky-600 transition-all">›</button>
         </div>
         <div className="grid grid-cols-7 gap-1 mb-3 text-center">
-          {['Su','Mo','Tu','We','Th','Fr','Sa'].map(d => <div key={d} className="text-[9px] font-black text-slate-400">{d}</div>)}
+          {['Su','Mo','Tu','We','Th','Fr','Sa'].map(d => <div key={d} className="text-[11px] font-black text-slate-400">{d}</div>)}
         </div>
         <div className="grid grid-cols-7 gap-1">
           {calCells.map((cell, idx) => {
@@ -674,7 +674,7 @@ export default function AnalysisPage() {
                 }`}
               >
                 <span className={`font-black text-[10px] ${isToday ? 'text-white' : cell.total > 0 ? 'text-rose-600' : 'text-slate-400'}`}>{cell.day}</span>
-                {cell.total > 0 && <span className={`text-[7px] font-black ${isToday ? 'text-white/80' : 'text-rose-500'}`}>{cell.total}</span>}
+                {cell.total > 0 && <span className={`text-[10px] font-black ${isToday ? 'text-white/80' : 'text-rose-500'}`}>{cell.total}</span>}
               </button>
             );
           })}

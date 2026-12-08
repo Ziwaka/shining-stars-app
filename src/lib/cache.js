@@ -28,9 +28,47 @@ export const CACHE_TTL = {
 };
 
 // ── DB config ──────────────────────────────────────────────────────────────
-const DB_NAME    = 'shining-stars-cache';
+const DB_NAME = 'shining-stars-cache';
 const DB_VERSION = 1;
 const STORE_NAME = 'cache-store';
+
+// ── Per-user scoping (v1.00.00) ─────────────────────────────────────────
+// Cache keys are prefixed with the current stored-user identity so one
+// user's cached GAS responses are never served to another user on a shared
+// device. The identity is read directly from storage (same key as
+// AUTH_STORAGE_KEY) to avoid an import cycle with authStorage. If the
+// identity changes, the whole cache is cleared once (legacy unscoped keys
+// included). logoutEverywhere() in authStorage calls CacheDB.clearAll().
+let ssmtLastIdentity = null;
+function ssmtCurrentIdentity() {
+  try {
+    if (typeof window === 'undefined') return 'server';
+    const raw = window.localStorage.getItem('user') || window.sessionStorage.getItem('user') || '';
+    if (!raw) return 'guest';
+    const u = JSON.parse(raw);
+    const id = u.Staff_ID || u.Student_ID || u['Enrollment No.'] || u.username || 'anon';
+    return String(u.userRole || 'guest') + '|' + String(id);
+  } catch { return 'guest'; }
+}
+async function ssmtScopeKey(key) {
+  const id = ssmtCurrentIdentity();
+  if (ssmtLastIdentity !== null && ssmtLastIdentity !== id) {
+    await ssmtRawClearAll();
+  }
+  ssmtLastIdentity = id;
+  return id + ':' + key;
+}
+async function ssmtRawClearAll() {
+  try {
+    const db = await openDB();
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    const store = tx.objectStore(STORE_NAME);
+    await promisify(store.clear());
+  } catch {
+    Object.keys(memoryCache).forEach(function (k) { delete memoryCache[k]; });
+  }
+}
+
 
 // ── Internal: open DB ──────────────────────────────────────────────────────
 function openDB() {
@@ -68,11 +106,12 @@ export const CacheDB = {
    * @returns {any|null}  — expire ဖြစ်နေရင် null return
    */
   async get(key) {
+    const scopedKey = await ssmtScopeKey(key);
     try {
       const db    = await openDB();
       const tx    = db.transaction(STORE_NAME, 'readonly');
       const store = tx.objectStore(STORE_NAME);
-      const entry = await promisify(store.get(key));
+      const entry = await promisify(store.get(scopedKey));
 
       if (!entry) return null;
       if (Date.now() > entry.expiresAt) {
@@ -84,7 +123,7 @@ export const CacheDB = {
 
     } catch {
       // IndexedDB ကို access မရရင် memory fallback သုံးတယ်
-      const entry = memoryCache[key];
+      const entry = memoryCache[scopedKey];
       if (!entry || Date.now() > entry.expiresAt) return null;
       return entry.data;
     }
@@ -99,8 +138,9 @@ export const CacheDB = {
   async set(key, data, ttlMinutes = 30) {
     if (!ttlMinutes || ttlMinutes <= 0) return; // TTL 0 = no cache
 
+    const scopedKey = await ssmtScopeKey(key);
     const entry = {
-      key,
+      key: scopedKey,
       data,
       cachedAt:  Date.now(),
       expiresAt: Date.now() + ttlMinutes * 60 * 1000,
@@ -113,7 +153,7 @@ export const CacheDB = {
       await promisify(store.put(entry));
     } catch {
       // Memory fallback
-      memoryCache[key] = entry;
+      memoryCache[scopedKey] = entry;
     }
   },
 
@@ -121,12 +161,16 @@ export const CacheDB = {
    * Key တစ်ခုတည်း ဖျက်တယ် (force refresh လုပ်ချင်ရင်)
    */
   async clear(key) {
+    const scopedKey = await ssmtScopeKey(key);
     try {
       const db    = await openDB();
       const tx    = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
+      await promisify(store.delete(scopedKey));
+      // Also delete a legacy unscoped key written before per-user scoping.
       await promisify(store.delete(key));
     } catch {
+      delete memoryCache[scopedKey];
       delete memoryCache[key];
     }
   },
@@ -135,14 +179,8 @@ export const CacheDB = {
    * Cache အားလုံး ဖျက်တယ် (logout or manual refresh)
    */
   async clearAll() {
-    try {
-      const db    = await openDB();
-      const tx    = db.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
-      await promisify(store.clear());
-    } catch {
-      Object.keys(memoryCache).forEach(k => delete memoryCache[k]);
-    }
+    await ssmtRawClearAll();
+    ssmtLastIdentity = ssmtCurrentIdentity();
   },
 
   /**
@@ -157,7 +195,7 @@ export const CacheDB = {
       const now   = Date.now();
 
       return all.map(e => ({
-        key:      e.key,
+        key:      String(e.key).split(':').slice(1).join(':') || e.key,
         valid:    now < e.expiresAt,
         cachedAt: new Date(e.cachedAt).toLocaleTimeString(),
         expiresIn: Math.max(0, Math.round((e.expiresAt - now) / 60000)) + ' min',

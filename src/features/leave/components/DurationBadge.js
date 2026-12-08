@@ -1,8 +1,9 @@
 "use client";
+import { displayLeaveDays } from '@/lib/duration';
 ﻿export default function DurationBadge({ leave, big }) {
   const dt = leave.Duration_Type || (leave.Leave_Mode === 'Half Day' ? 'HALF' : leave.Leave_Mode === 'Period-wise' ? 'PERIOD' : 'FULL');
-  const days = Number(leave.Total_Days || 0);
-  const sz = big ? { fontSize: '9px', padding: '4px 10px' } : { fontSize: '8px', padding: '3px 8px' };
+  const days = displayLeaveDays(leave);
+  const sz = big ? { fontSize: '11px', padding: '5px 12px' } : { fontSize: '10px', padding: '4px 10px' };
   
   if (dt === 'HALF') {
     const part = leave.Half_Day_Part && leave.Half_Day_Part !== '-' ? ` (${leave.Half_Day_Part})` : '';

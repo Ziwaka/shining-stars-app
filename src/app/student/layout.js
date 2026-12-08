@@ -1,6 +1,6 @@
 "use client";
 import { useRouter, usePathname } from 'next/navigation';
-import { AuthGate, clearStoredUser } from '@/features/users/auth';
+import { AuthGate, logoutEverywhere } from '@/features/users/auth';
 
 export default function StudentMasterLayout({ children }) {
   const router   = useRouter();
@@ -13,9 +13,8 @@ export default function StudentMasterLayout({ children }) {
     { icon:'🔍', label:'Lost+Found', path:'/student/lost-found' },
   ];
 
-  const logout = () => {
-    clearStoredUser();
-    router.push('/login');
+  const logout = async () => {
+    await logoutEverywhere();
   };
 
   return (

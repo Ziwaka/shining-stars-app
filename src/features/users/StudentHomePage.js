@@ -1,7 +1,9 @@
 "use client";
-import { InventorySkeleton } from '@/components/common/SkeletonLoader';
+import { SkBlock } from '@/components/common/SkeletonLoader';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+// Session-profile fallbacks (never a generic placeholder).
+import { PROFILE_NOT_FOUND_MY, HOUSE_NOT_ASSIGNED_MY } from '@/lib/sessionProfile';
 import { WEB_APP_URL } from '@/lib/api';
 
 // ── Lavender palette (matches layout.js) ─────────────────────────────────────
@@ -32,6 +34,7 @@ export default function StudentHome() {
   const [announcements, setAnn]     = useState([]);
   const [fees,          setFees]    = useState([]);
   const [loading,       setLoading] = useState(true);
+  const [profileMissing, setProfileMissing] = useState(false);
   const [hovered,       setHovered] = useState(null);
 
   useEffect(() => {
@@ -46,12 +49,32 @@ export default function StudentHome() {
   const fetchData = async (u) => {
     const myID = (u.Student_ID || u['Enrollment No.'] || '').toString().trim();
     try {
-      const [annRes, feeRes] = await Promise.all([
+      const [annRes, feeRes, dirRes] = await Promise.all([
         fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getAnnouncements' }) }),
         fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getData', sheetName:'Fees_Management' }) }),
+        fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getData', sheetName:'Student_Directory' }) }),
       ]);
-      const ann = await annRes.json();
+      const ann = await annRes.json(); // directory profile merge follows
       const fee = await feeRes.json();
+      const dir = await dirRes.json();
+      if (dir.success && Array.isArray(dir.data) && myID) {
+        const row = dir.data.find(function (s) {
+          const sid = String(s.Student_ID || s['Enrollment No.'] || '').trim();
+          return sid && sid === myID;
+        });
+        if (row) {
+          const merged = Object.assign({}, u);
+          if (row.Name || row['Name (ALL CAPITAL)']) merged.Name = row.Name || row['Name (ALL CAPITAL)'];
+          if (row.Grade) merged.Grade = row.Grade;
+          if (row.Class) merged.Class = row.Class;
+          if (row.Section) merged.Section = row.Section;
+          if (row.House) merged.House = row.House;
+          if (row.Photo_URL) merged.Photo_URL = row.Photo_URL;
+          setUser(merged);
+        } else {
+          setProfileMissing(true);
+        }
+      }
       if (ann.success) {
         const all = ann.data || [];
         setAnn(all.filter(a => a.Target_Student === true || a.Target_Student === 'TRUE').slice(0, 5));
@@ -108,12 +131,9 @@ export default function StudentHome() {
 
         <div style={{ maxWidth:'480px', margin:'0 auto', position:'relative', zIndex:1 }}>
           {loading ? (
-            <div style={{ height:'52px', display:'flex', alignItems:'center', gap:'12px' }}>
-              <div style={{ width:'22px', height:'22px',
-                            border:'2px solid rgba(255,255,255,0.2)',
-                            borderTop:'2px solid #fff',
-                            borderRadius:'50%', animation:'spin 0.8s linear infinite' }}/>
-              <span style={{ color:'rgba(255,255,255,0.5)', fontSize:'12px' }}>Loading...</span>
+            <div style={{ height:'52px', display:'flex', flexDirection:'column', gap:'10px', justifyContent:'center' }}>
+              <SkBlock w="55%" h={14} />
+              <SkBlock w="35%" h={11} />
             </div>
           ) : (
             <>
@@ -125,17 +145,24 @@ export default function StudentHome() {
               <h1 style={{ fontWeight:900, fontSize:'22px', color:'#fff',
                            margin:'0 0 5px', textTransform:'uppercase',
                            letterSpacing:'0.04em', textShadow:'0 2px 8px rgba(0,0,0,0.15)' }}>
-                {user?.Name || user?.name || 'Student'}
+                {user?.Name || user?.name || user?.username || PROFILE_NOT_FOUND_MY}
               </h1>
               <p style={{ fontSize:'11px', color:'rgba(255,255,255,0.65)', margin:0, fontWeight:600 }}>
                 {user?.Grade ? `Grade ${user.Grade}` : ''}
-                {user?.House ? ` · ${user.House} House` : ''}
+                {user?.House ? ` · ${user.House} House` : (user?.Grade ? ` · ${HOUSE_NOT_ASSIGNED_MY}` : '')}
                 {user?.['Enrollment No.'] ? ` · #${user['Enrollment No.']}` : ''}
               </p>
             </>
           )}
         </div>
       </div>
+      {profileMissing && (
+        <div style={{ maxWidth:'480px', margin:'0 auto', padding:'0 16px' }}>
+          <div style={{ background:'rgba(220,38,38,0.08)', border:'1px solid rgba(220,38,38,0.25)', borderLeft:'4px solid #dc2626', borderRadius:'14px', padding:'12px 14px' }}>
+            <p style={{ fontSize:'11px', color:'#fecaca', margin:0, fontWeight:700 }}>{PROFILE_NOT_FOUND_MY}</p>
+          </div>
+        </div>
+      )}
 
       <div style={{ maxWidth:'480px', margin:'0 auto', padding:'16px',
                     width:'100%', display:'flex', flexDirection:'column', gap:'14px' }}>
@@ -237,6 +264,14 @@ export default function StudentHome() {
         </div>
 
         {/* ── Announcements list ── */}
+        {!loading && announcements.length === 0 && (
+          <div>
+            <p style={{ fontSize:'9px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.18em', fontWeight:800, margin:'0 0 10px' }}>
+              📢 ကြေညာချက်များ
+            </p>
+            <p style={{ fontSize:'11px', color:C.muted, margin:0, textAlign:'center', padding:'16px 0' }}>ကြေညာချက် မရှိသေးပါ</p>
+          </div>
+        )}
         {announcements.length > 0 && (
           <div>
             <p style={{ fontSize:'9px', color:C.muted, textTransform:'uppercase',

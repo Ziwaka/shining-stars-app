@@ -2,6 +2,48 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL, GIDS } from '@/lib/api';
+import { canViewStudentPII } from '@/lib/pii';
+
+// Project a fetched Student_Directory row to the explicit detail fields
+// this page renders (list + detail modal). Whole-row state is dropped at
+// the fetch boundary; a column GAS cuts simply arrives undefined.
+function projectHostelStudent(row) {
+  const pick = function (key) { return row ? row[key] : undefined; };
+  return {
+    'Enrollment No.': pick('Enrollment No.'),
+    'Student_ID': pick('Student_ID'),
+    'Name': pick('Name'),
+    'Name (ALL CAPITAL)': pick('Name (ALL CAPITAL)'),
+    'Photo_URL': pick('Photo_URL'),
+    'Sex': pick('Sex'),
+    'Grade': pick('Grade'),
+    'Class': pick('Class'),
+    'Section': pick('Section'),
+    'House': pick('House'),
+    'School/Hostel': pick('School/Hostel'),
+    'Status': pick('Status'),
+    'Date of Birth': pick('Date of Birth'),
+    'DOB': pick('DOB'),
+    'Religion': pick('Religion'),
+    'Nationality': pick('Nationality'),
+    'Nation': pick('Nation'),
+    'NRC': pick('NRC'),
+    'Previous School': pick('Previous School'),
+    'Address': pick('Address'),
+    'Town/City': pick('Town/City'),
+    'Email': pick('Email'),
+    'Phone': pick('Phone'),
+    "Father's Name": pick("Father's Name"),
+    "Father's Occupation": pick("Father's Occupation"),
+    "Father's Phone": pick("Father's Phone"),
+    "Mother's Name": pick("Mother's Name"),
+    "Mother's Occupation": pick("Mother's Occupation"),
+    "Mother's Phone": pick("Mother's Phone"),
+    "Guardian's Name": pick("Guardian's Name"),
+    "Guardian's Phone": pick("Guardian's Phone"),
+    "Parents' Phone": pick("Parents' Phone"),
+  };
+}
 
 export default function HostelResidentRegistryV2() {
   const [residents, setResidents] = useState([]);
@@ -16,10 +58,12 @@ export default function HostelResidentRegistryV2() {
   const [studentNotes, setStudentNotes] = useState([]);
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [activeTab, setActiveTab] = useState('info'); // info, exams, leave, notes
+  const [viewerRole, setViewerRole] = useState('');
   const router = useRouter();
 
   useEffect(() => {
     const auth = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || "null");
+    setViewerRole(auth?.userRole || '');
     if (!auth) {
       router.push('/login');
       return;
@@ -51,9 +95,11 @@ export default function HostelResidentRegistryV2() {
         const result = JSON.parse(text);
         
         if (result.success && Array.isArray(result.data)) {
-          const hostelOnly = (result.data||[]).filter(s => 
+          // Client hostel filter kept as defence-in-depth; projection drops
+          // every column this page does not render.
+          const hostelOnly = (result.data||[]).filter(s =>
             s && String(s['School/Hostel'] || '').toLowerCase().trim() === "hostel"
-          );
+          ).map(projectHostelStudent);
           setResidents(hostelOnly);
         } else {
           setResidents([]);
@@ -382,6 +428,7 @@ export default function HostelResidentRegistryV2() {
           loading={loadingDetails}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
+          canSeePII={canViewStudentPII({ userRole: viewerRole })}
           onClose={() => {
             setSelectedStudent(null);
             setStudentDetails(null);
@@ -473,6 +520,7 @@ function StudentDetailModal({
   leaveRecords, 
   notes, 
   loading,
+  canSeePII,
   activeTab,
   setActiveTab,
   onClose,
@@ -517,7 +565,7 @@ function StudentDetailModal({
     { label: "Mother's Phone", number: student?.["Mother's Phone"] },
     { label: "Guardian's Phone", number: student?.["Guardian's Phone"] },
     { label: "Parents' Phone", number: student?.["Parents' Phone"] }
-  ].filter(p => p.number && p.number.trim() !== '');
+  ].filter(p => canSeePII && p.number && p.number.trim() !== '');
 
   return (
     <div 
@@ -650,9 +698,9 @@ function StudentDetailModal({
                     <div className="space-y-4">
                       <h3 className="text-sm font-semibold text-white/60 uppercase tracking-wider">Contact Information</h3>
                       <div className="space-y-3">
-                        <DetailItem label="Address" value={student?.['Address']} />
-                        <DetailItem label="Town/City" value={student?.['Town/City']} />
-                        <DetailItem label="Student's Phone" value={student?.['Phone']} withCall onCall={onPhoneCall} />
+                        {canSeePII && <DetailItem label="Address" value={student?.['Address']} pii />}
+                        {canSeePII && <DetailItem label="Town/City" value={student?.['Town/City']} pii />}
+                        {canSeePII && <DetailItem label="Student's Phone" value={student?.['Phone']} withCall onCall={onPhoneCall} pii />}
                         <DetailItem label="Email" value={student?.['Email']} />
                       </div>
                     </div>
@@ -663,13 +711,13 @@ function StudentDetailModal({
                       <div className="space-y-3">
                         <DetailItem label="Father's Name" value={student?.["Father's Name"]} />
                         <DetailItem label="Father's Occupation" value={student?.["Father's Occupation"]} />
-                        <DetailItem label="Father's Phone" value={student?.["Father's Phone"]} withCall onCall={onPhoneCall} />
+                        {canSeePII && <DetailItem label="Father's Phone" value={student?.["Father's Phone"]} withCall onCall={onPhoneCall} pii />}
                         <DetailItem label="Mother's Name" value={student?.["Mother's Name"]} />
                         <DetailItem label="Mother's Occupation" value={student?.["Mother's Occupation"]} />
-                        <DetailItem label="Mother's Phone" value={student?.["Mother's Phone"]} withCall onCall={onPhoneCall} />
+                        {canSeePII && <DetailItem label="Mother's Phone" value={student?.["Mother's Phone"]} withCall onCall={onPhoneCall} pii />}
                         <DetailItem label="Guardian's Name" value={student?.["Guardian's Name"]} />
-                        <DetailItem label="Guardian's Phone" value={student?.["Guardian's Phone"]} withCall onCall={onPhoneCall} />
-                        <DetailItem label="Parents' Phone" value={student?.["Parents' Phone"]} withCall onCall={onPhoneCall} />
+                        {canSeePII && <DetailItem label="Guardian's Phone" value={student?.["Guardian's Phone"]} withCall onCall={onPhoneCall} pii />}
+                        {canSeePII && <DetailItem label="Parents' Phone" value={student?.["Parents' Phone"]} withCall onCall={onPhoneCall} pii />}
                       </div>
                     </div>
 

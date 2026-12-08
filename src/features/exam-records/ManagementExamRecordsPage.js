@@ -106,21 +106,10 @@ export default function ExamRecordsPage() {
     const checkPerm = (key) => u.userRole==='management' || u[key]===true || String(u[key]||'').toUpperCase()==='TRUE';
     if (u.userRole === 'management') { setUser(u); setCanEdit(true); fetchConfig(u); return; }
     if (checkPerm('Can_Record_Exam')) { setUser(u); setCanEdit(true); fetchConfig(u); return; }
-    fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getStaffPermissions' }) })
-      .then(r => r.json())
-      .then(res => {
-        if (res.success && res.data) {
-          const fresh = (res.data||[]).find(s => (s.Staff_ID && s.Staff_ID.toString() === u.Staff_ID?.toString()) || (s.Name && (s.Name === u['Name (ALL CAPITAL)'] || s.Name === u.Name)));
-          if (fresh) {
-            const updated = { ...u, ...fresh };
-            localStorage.setItem('user', JSON.stringify(updated));
-            if (!(updated['Can_Record_Exam']===true || String(updated['Can_Record_Exam']||'').toUpperCase()==='TRUE')) { router.push('/management/mgt-dashboard'); return; }
-            setUser(updated); setCanEdit(true); fetchConfig(updated); return;
-          }
-        }
-        router.push('/management/mgt-dashboard');
-      })
-      .catch(() => router.push('/management/mgt-dashboard'));
+    // No whole-row permission refetch/merge here. Permissions are the
+    // validated permissions from validateSession (AuthGate/login), held in
+    // the stored user state. Without them, this page is not entered.
+    router.push('/management/mgt-dashboard');
   }, []);
 
   const fetchConfig = async (u) => {
@@ -689,7 +678,7 @@ export default function ExamRecordsPage() {
                     <label style={{ ...S.label, color: '#fbbf24' }}>📂 Upload Excel (.xlsx)</label>
                     <input type="file" accept=".xlsx,.xls" onChange={handleExcelUpload} style={{ ...S.input, padding: '6px', textAlign: 'left' }} />
                     <p style={{ fontSize: '9px', color: 'rgba(255,255,255,0.25)', marginTop: '4px' }}>
-                      ✅ Excel ထဲကအတိုင်း အကုန်ဖတ်ပါမယ် (ဘာသာရပ်အားလုံး အလိုအလျောက် ဖော်ထုတ်မယ်)<br />
+                      ✅ Excel ထဲကအတိုင်း အားလုံးဖတ်ပါမယ် (ဘာသာရပ်အားလုံး အလိုအလျောက် ဖော်ထုတ်မယ်)<br />
                       ✅ Total ကော်လံမှာ ဂဏန်းသီးသန့်ပြမယ်<br />
                       ✅ Excel ထဲက Rank ကို သူ့အတိုင်း သိမ်းမယ် (မပါရင် ပြန်တွက်ပေးမယ်)<br />
                       ✅ Excel ထဲပါတဲ့ ကျောင်းသားတွေကိုသာ ပြမယ်

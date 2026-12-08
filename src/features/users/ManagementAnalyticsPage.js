@@ -1,6 +1,10 @@
 "use client";
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+// Leave durations are recomputed via src/lib/duration.js (never trust Total_Days).
+import { displayLeaveDays } from '@/lib/duration';
+// Headline student totals come only from the GAS getStudentSnapshot action (see studentSnapshot.js).
+import { fetchStudentSnapshot } from '@/lib/studentSnapshot';
 import { WEB_APP_URL } from '@/lib/api';
 
 // ── Color palette ───────────────────────────────────────────────────────────
@@ -191,6 +195,8 @@ export default function AnalyticsPage() {
   const router = useRouter();
   const [tab, setTab]         = useState('overview');
   const [data, setData]       = useState(null);
+  const [snapshotCounts, setSnapshotCounts] = useState(null);
+  const [snapshotFailed, setSnapshotFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [updated, setUpdated] = useState(null);
   const [selectedGrade, setSelectedGrade] = useState('__all__'); // for demographics
@@ -212,6 +218,9 @@ export default function AnalyticsPage() {
       const r   = await res.json();
       if (r.success) { setData(r); setUpdated(new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})); }
     } catch {}
+    const snap = await fetchStudentSnapshot();
+    setSnapshotCounts(snap);
+    setSnapshotFailed(snap === null);
     setLoading(false);
   };
 
@@ -289,15 +298,20 @@ export default function AnalyticsPage() {
               
               {/* ══════════ OVERVIEW ══════════════════════════════════════════ */}
               {tab === 'overview' && (() => {
-                const s = data.students || {};
+                const s = snapshotCounts || {};
                 const f = data.fees || {};
                 const lv = data.leaves || {};
                 const collectionRate = (f.paid+f.pending) > 0 ? Math.round(f.paid/(f.paid+f.pending)*100) : 0;
                 
                 return (
                   <>
+                    {snapshotFailed && (
+                      <div style={{background:C.surf2,padding:'12px 16px',borderRadius:'12px',borderLeft:`4px solid ${C.red}`}}>
+                        <span style={{fontSize:'12px',color:C.text}}>Student totals are unavailable - the snapshot could not be loaded. Totals show — instead of a recount.</span>
+                      </div>
+                    )}
                     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px'}}>
-                      <KpiCard icon="🎓" label="Active Students" value={s.active ?? s.total ?? 0} color={C.blue} sub={`Total Enrolled: ${s.total||0}`}/>
+                      <KpiCard icon="🎓" label="Active Students" value={snapshotFailed ? '—' : (s.active ?? s.total ?? 0)} color={C.blue} sub={snapshotFailed ? 'Student totals unavailable - snapshot could not be loaded' : `Total Enrolled: ${s.total||0} · Archived: ${(s.total||0)-(s.active||0)}`}/>
                       <KpiCard icon="👔" label="Total Staff" value={data.staff?.total ?? 0} color={C.purple} sub={`Active: ${data.staff?.active ?? 0}`}/>
                       <div style={{gridColumn: '1 / -1'}}>
                         <KpiCard icon="💰" label="Total Revenue (MMK)" value={(f.revenue||0).toLocaleString()} color={C.green} sub={`${collectionRate}% Collection Rate`}/>
@@ -309,11 +323,11 @@ export default function AnalyticsPage() {
                       <div style={{display:'flex',flexDirection:'column',gap:'12px'}}>
                         <div style={{background:C.surf2,padding:'12px 16px',borderRadius:'12px',borderLeft:`4px solid ${C.blue}`,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
                           <span style={{fontSize:'12px',fontWeight:700}}>Gender Ratio</span>
-                          <span style={{fontSize:'12px',color:C.muted}}><span style={{color:C.blue}}>{s.male}</span> Boys / <span style={{color:C.pink}}>{s.female}</span> Girls</span>
+                          <span style={{fontSize:'12px',color:C.muted}}><span style={{color:C.blue}}>{s.male ?? '—'}</span> Boys / <span style={{color:C.pink}}>{s.female ?? '—'}</span> Girls{(s.unknownSex ?? 0) > 0 && (<span> · <span style={{color:C.muted}}>{s.unknownSex}</span> Unclassified</span>)}</span>
                         </div>
                         <div style={{background:C.surf2,padding:'12px 16px',borderRadius:'12px',borderLeft:`4px solid ${C.purple}`,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
                           <span style={{fontSize:'12px',fontWeight:700}}>Hostel vs Day</span>
-                          <span style={{fontSize:'12px',color:C.muted}}><span style={{color:C.purple}}>{s.hostel}</span> Hostel / <span style={{color:C.cyan}}>{s.school}</span> Day</span>
+                          <span style={{fontSize:'12px',color:C.muted}}><span style={{color:C.purple}}>{s.hostel ?? '—'}</span> Hostel / <span style={{color:C.cyan}}>{s.day ?? '—'}</span> Day{(s.unknownHostel ?? 0) > 0 && (<span> · <span style={{color:C.muted}}>{s.unknownHostel}</span> Unclassified</span>)}</span>
                         </div>
                         {data.scores?.total > 0 && (
                           <div style={{background:C.surf2,padding:'12px 16px',borderRadius:'12px',borderLeft:`4px solid ${scoreColor(data.scores.avg)}`,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
@@ -330,7 +344,8 @@ export default function AnalyticsPage() {
               {/* ══════════ STUDENTS ══════════════════════════════════════════ */}
               {tab === 'students' && (() => {
                 const s = data.students || {};
-                const total = s.active ?? s.total ?? 0;
+                const sc = snapshotCounts || {};
+                const total = sc.active ?? 0;
                 const maxGradeCount = Math.max(...(s.gradeBreakdown||[{count:1}]).map(x=>x.count));
 
                 return (
@@ -338,19 +353,19 @@ export default function AnalyticsPage() {
                     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px'}}>
                       <Card accent={C.blue} style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center'}}>
                         <p style={{fontSize:'10px',color:C.muted,fontWeight:900,letterSpacing:'0.1em',marginBottom:'16px'}}>GENDER RATIO</p>
-                        <DonutChart percentage={total?Math.round((s.male/total)*100):0} color={C.blue} size={110} label="Boys"/>
+                        <DonutChart percentage={total?Math.round((sc.male/total)*100):0} color={C.blue} size={110} label="Boys"/>
                         <div style={{display:'flex',gap:'16px',marginTop:'20px',width:'100%',justifyContent:'center'}}>
-                          <div><p style={{fontSize:'16px',fontWeight:900,color:C.blue}}>{s.male}</p><p style={{fontSize:'8px',color:C.muted,textTransform:'uppercase'}}>Boys</p></div>
-                          <div><p style={{fontSize:'16px',fontWeight:900,color:C.pink}}>{s.female}</p><p style={{fontSize:'8px',color:C.muted,textTransform:'uppercase'}}>Girls</p></div>
+                          <div><p style={{fontSize:'16px',fontWeight:900,color:C.blue}}>{sc.male ?? '—'}</p><p style={{fontSize:'8px',color:C.muted,textTransform:'uppercase'}}>Boys</p></div>
+                          <div><p style={{fontSize:'16px',fontWeight:900,color:C.pink}}>{sc.female ?? '—'}</p><p style={{fontSize:'8px',color:C.muted,textTransform:'uppercase'}}>Girls</p></div>
                         </div>
                       </Card>
 
                       <Card accent={C.purple} style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center'}}>
                         <p style={{fontSize:'10px',color:C.muted,fontWeight:900,letterSpacing:'0.1em',marginBottom:'16px'}}>BOARDING</p>
-                        <DonutChart percentage={total?Math.round((s.hostel/total)*100):0} color={C.purple} size={110} label="Hostel"/>
+                        <DonutChart percentage={total?Math.round((sc.hostel/total)*100):0} color={C.purple} size={110} label="Hostel"/>
                         <div style={{display:'flex',gap:'16px',marginTop:'20px',width:'100%',justifyContent:'center'}}>
-                          <div><p style={{fontSize:'16px',fontWeight:900,color:C.purple}}>{s.hostel}</p><p style={{fontSize:'8px',color:C.muted,textTransform:'uppercase'}}>Hostel</p></div>
-                          <div><p style={{fontSize:'16px',fontWeight:900,color:C.cyan}}>{s.school}</p><p style={{fontSize:'8px',color:C.muted,textTransform:'uppercase'}}>Day</p></div>
+                          <div><p style={{fontSize:'16px',fontWeight:900,color:C.purple}}>{sc.hostel ?? '—'}</p><p style={{fontSize:'8px',color:C.muted,textTransform:'uppercase'}}>Hostel</p></div>
+                          <div><p style={{fontSize:'16px',fontWeight:900,color:C.cyan}}>{sc.day ?? '—'}</p><p style={{fontSize:'8px',color:C.muted,textTransform:'uppercase'}}>Day</p></div>
                         </div>
                       </Card>
                     </div>
@@ -677,7 +692,7 @@ export default function AnalyticsPage() {
                                       color:l.Status==='Approved'?C.green:l.Status==='Rejected'?C.red:C.amber}}>
                                       {l.Status}
                                     </span>
-                                    <p style={{fontSize:'16px',fontWeight:900,color:C.text,margin:'8px 0 0',lineHeight:1}}>{l.Total_Days} <span style={{fontSize:'9px',color:C.muted,fontWeight:600}}>Day{l.Total_Days > 1 ? 's' : ''}</span></p>
+                                    <p style={{fontSize:'16px',fontWeight:900,color:C.text,margin:'8px 0 0',lineHeight:1}}>{displayLeaveDays(l)} <span style={{fontSize:'9px',color:C.muted,fontWeight:600}}>Day{displayLeaveDays(l) > 1 ? 's' : ''}</span></p>
                                   </div>
                                 </div>
                                 <div style={{background:'rgba(0,0,0,0.3)',padding:'12px',borderRadius:'10px',border:`1px solid rgba(255,255,255,0.05)`}}>

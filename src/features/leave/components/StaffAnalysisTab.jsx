@@ -73,22 +73,22 @@ export default function StaffAnalysisTab({ statsList, loading }) {
                     <div>
                       <p className="font-black text-slate-900">{u.name}</p>
                       <div className="flex gap-2 mt-1">
-                        <span className="text-[8px] bg-white px-2 py-0.5 rounded-full">ID: {u.id}</span>
-                        <span className="text-[8px] px-2 py-0.5 rounded-full bg-indigo-100">{u.type}</span>
-                        {u.grade && <span className="text-[8px] px-2 py-0.5 rounded-full bg-sky-100">G-{u.grade}</span>}
+                        <span className="text-[10px] bg-white px-2 py-0.5 rounded-full">ID: {u.id}</span>
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100">{u.type}</span>
+                        {u.grade && <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-100">G-{u.grade}</span>}
                       </div>
                     </div>
                     <span className="text-sm font-black text-amber-600">{u.totalDays}d</span>
                   </div>
                   {u.reasons?.length > 0 && (
                     <div className="mt-2 pt-2 border-t border-slate-200">
-                      <p className="text-[8px] text-slate-400 font-black uppercase mb-1">နောက်ဆုံးခွင့်:</p>
+                      <p className="text-[10px] text-slate-400 font-black uppercase mb-1">နောက်ဆုံးခွင့်:</p>
                       <div className="text-[10px] text-slate-600 italic space-y-1">
                         {u.reasons.slice(0, 2).map((r, ri) => (
                           <div key={ri} className="bg-white/60 p-1.5 rounded-lg">
                             <p className="text-slate-700">"{r.text}"</p>
                             {r.remark && r.remark !== '-' && r.remark !== '' && (
-                              <p className="text-amber-600 text-[9px] font-bold mt-0.5">✏️ {r.remark}</p>
+                              <p className="text-amber-600 text-[11px] font-bold mt-0.5">✏️ {r.remark}</p>
                             )}
                           </div>
                         ))}
@@ -114,14 +114,14 @@ export default function StaffAnalysisTab({ statsList, loading }) {
             <button
               key={key}
               onClick={() => setWatchFilter(key)}
-              className={`px-3 py-1.5 rounded-full text-[9px] font-black uppercase transition-all ${
+              className={`px-3 py-1.5 rounded-full text-[11px] font-black uppercase transition-all ${
                 watchFilter === key
                   ? 'bg-slate-900 text-white shadow-md'
                   : 'bg-slate-100 text-slate-500'
               }`}
             >
               {watchGroups[key].title.split(' ')[0]}
-              <span className="ml-1 text-[7px]">
+              <span className="ml-1 text-[10px]">
                 ({watchGroups[key].users.length})
               </span>
             </button>
@@ -138,43 +138,43 @@ export default function StaffAnalysisTab({ statsList, loading }) {
                   <div>
                     <p className="font-black text-slate-900">{u.name}</p>
                     <div className="flex gap-2 mt-1 flex-wrap">
-                      <span className="text-[8px] bg-white px-2 py-0.5 rounded-full">ID: {u.id}</span>
-                      <span className="text-[8px] px-2 py-0.5 rounded-full bg-indigo-100">{u.type}</span>
-                      {u.grade && <span className="text-[8px] px-2 py-0.5 rounded-full bg-sky-100">G-{u.grade}</span>}
+                      <span className="text-[10px] bg-white px-2 py-0.5 rounded-full">ID: {u.id}</span>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100">{u.type}</span>
+                      {u.grade && <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-100">G-{u.grade}</span>}
                     </div>
                   </div>
                   <div className="text-right">
                     <p className="text-lg font-black text-amber-600">{u.totalDays}d</p>
-                    <p className="text-[7px] text-slate-400 uppercase">total</p>
+                    <p className="text-[10px] text-slate-400 uppercase">total</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-2 mt-3">
                   <div className="bg-white p-1.5 rounded-lg text-center">
                     <p className="text-xs font-black text-rose-600">{u.consecutiveMax || 0}</p>
-                    <p className="text-[6px] text-slate-400 uppercase">Max Consec</p>
+                    <p className="text-[10px] text-slate-400 uppercase">Max Consec</p>
                   </div>
                   <div className="bg-white p-1.5 rounded-lg text-center">
                     <p className="text-xs font-black text-amber-600">{u.weekCount || 0}</p>
-                    <p className="text-[6px] text-slate-400 uppercase">This Week</p>
+                    <p className="text-[10px] text-slate-400 uppercase">This Week</p>
                   </div>
                   <div className="bg-white p-1.5 rounded-lg text-center">
                     <p className="text-xs font-black text-emerald-600">{u.monthCount || 0}</p>
-                    <p className="text-[6px] text-slate-400 uppercase">This Month</p>
+                    <p className="text-[10px] text-slate-400 uppercase">This Month</p>
                   </div>
                 </div>
                 {u.reasons?.length > 0 && (
                   <div className="mt-2 pt-2 border-t border-slate-200">
-                    <p className="text-[8px] text-slate-400 font-black uppercase mb-1">နောက်ဆုံးခွင့်:</p>
+                    <p className="text-[10px] text-slate-400 font-black uppercase mb-1">နောက်ဆုံးခွင့်:</p>
                     <div className="text-[10px] text-slate-600 italic space-y-1">
                       {u.reasons.slice(0, 2).map((r, ri) => (
                         <div key={ri} className="bg-white/60 p-1.5 rounded-lg">
-                          <div className="flex justify-between text-[9px] text-slate-500">
+                          <div className="flex justify-between text-[11px] text-slate-500">
                             <span>{formatDateDisplay(r.start)}</span>
                             <span>{r.type}</span>
                           </div>
                           <p className="text-slate-700 mt-0.5">"{r.text}"</p>
                           {r.remark && r.remark !== '-' && r.remark !== '' && (
-                            <p className="text-amber-600 text-[9px] font-bold mt-0.5">✏️ {r.remark}</p>
+                            <p className="text-amber-600 text-[11px] font-bold mt-0.5">✏️ {r.remark}</p>
                           )}
                         </div>
                       ))}

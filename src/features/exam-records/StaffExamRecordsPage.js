@@ -76,29 +76,10 @@ export default function ExamRecordsPage() {
       return;
     }
 
-    // Try fetching fresh permissions from Staff_Permissions sheet
-    fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getStaffPermissions' }) })
-      .then(r => r.json())
-      .then(res => {
-        if (res.success && res.data) {
-          const fresh = (res.data||[]).find(s =>
-            (s.Staff_ID && s.Staff_ID.toString() === u.Staff_ID?.toString()) ||
-            (s.Name && (s.Name === u['Name (ALL CAPITAL)'] || s.Name === u.Name))
-          );
-          if (fresh) {
-            const updated = { ...u, ...fresh };
-            localStorage.setItem('user', JSON.stringify(updated));
-            const hasFreshPerm = updated['Can_Record_Exam']===true || String(updated['Can_Record_Exam']||'').toUpperCase()==='TRUE';
-            if (!hasFreshPerm) { router.push('/staff'); return; }
-            setUser(updated);
-            setCanEdit(true);
-            fetchConfig(updated);
-            return;
-          }
-        }
-        router.push('/staff');
-      })
-      .catch(() => router.push('/staff'));
+    // No whole-row permission refetch/merge here. Permissions are the
+    // validated permissions from validateSession (AuthGate/login), held in
+    // the stored user state. Without them, this page is not entered.
+    router.push('/staff');
   }, []);
 
   const fetchConfig = async (u) => {
@@ -164,26 +145,32 @@ export default function ExamRecordsPage() {
     if (!selGrade) return showMsg('Grade ရွေးပါ','error');
     if (classStudents.length === 0) return showMsg('Student မတွေ့ပါ','error');
 
-    const entries = classStudents.map(s => {
+    // Live GAS schema: flat records[] per student/subject. The config term
+    // selector value IS the exam name (Exam_Name). Rank is included empty:
+    // GAS recomputes rank on read; stored Rank comes from Excel import only.
+    const records = [];
+    classStudents.forEach(s => {
       const sid  = s['Enrollment No.'] || s.Student_ID || '';
       const name = s['Name (ALL CAPITAL)'] || s['အမည်'] || s.Name || '';
-      return { Student_ID:sid, Name:name, subjects: bulkData[sid]||{}, maxScores };
-    }).filter(e => Object.keys(e.subjects).some(k => e.subjects[k]!==''));
+      const scores = bulkData[sid] || {};
+      Object.keys(scores).forEach(subject => {
+        if (scores[subject] === '') return;
+        records.push({ Student_ID: sid, Name: name, Subject: subject, Score: scores[subject], Max_Score: maxScores[subject] || '100', Rank: '' });
+      });
+    });
 
-    if (entries.length === 0) return showMsg('Score မထည့်ရသေးပါ','error');
+    if (records.length === 0) return showMsg('Score မထည့်ရသေးပါ','error');
 
     setSaving(true);
     try {
       const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({
-        action: 'recordExamBulk', userRole:'staff', staffId: user?.Staff_ID||user?.username||'',
+        action: 'recordExamBulk',
         Academic_Year: selYear,
-        Term: selTerm,
+        Exam_Name: selTerm,
         Grade: selGrade,
         Section: selSection,
-        entries,
+        records,
         Recorded_By: user?.Name || user?.username || '',
-        config,
-        userRole: user?.userRole || 'staff', staffId: user?.Staff_ID || user?.username || '',
       })});
       const r = await res.json();
       if (r.success) { showMsg(r.message||'✓ သိမ်းပြီး'); }
@@ -198,7 +185,7 @@ export default function ExamRecordsPage() {
     try {
       const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({
         action: 'getExamResults',
-        Academic_Year: selYear, Term: selTerm,
+        Academic_Year: selYear, Exam_Name: selTerm,
         Grade: selGrade, Section: selSection,
       })});
       const r = await res.json();
@@ -217,14 +204,13 @@ export default function ExamRecordsPage() {
     try {
       const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({
         action: 'updateExamRecord',
-        Academic_Year: selYear, Term: selTerm,
+        Academic_Year: selYear, Exam_Name: selTerm,
         Grade: selGrade, Section: selSection || editRow.Section || '',
         Student_ID: editRow.Student_ID,
         Subject: editRow.Subject,
         Score: editRow.Score,
         Max_Score: editRow.Max_Score,
         Remark: editRow.Remark || '',
-        config,
       })});
       const r = await res.json();
       if (r.success) { showMsg('✓ Updated'); setEditRow(null); fetchResults(); }

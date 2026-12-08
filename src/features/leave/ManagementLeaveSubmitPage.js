@@ -4,6 +4,7 @@ import { useDebounce } from 'use-debounce';
 import useLeaveData from '@/hooks/useLeaveData';
 import { getDisplayName, getTodayMM, formatMMDate } from '@/features/leave/components/DateHelpers';
 import { WEB_APP_URL } from '@/lib/api';
+import { calcLeaveDays, displayLeaveDays } from '@/lib/duration';
 
 const LEAVE_DEFAULTS = ['Casual Leave', 'Medical Leave', 'Emergency Leave', 'Personal Leave', 'Sick Leave', 'Funeral', 'Personal Affair'];
 
@@ -119,7 +120,7 @@ export default function SubmitPage() {
     const sid = otherSel.Staff_ID || otherSel.ID || '';
     const used = allLeaves
       .filter(l => (l.User_ID || '').toString() === sid.toString() && l.Status === 'Approved')
-      .reduce((sum, l) => sum + Number(l.Total_Days || 0), 0);
+      .reduce((sum, l) => sum + displayLeaveDays(l), 0);
 
     const total = Number(configs['Staff_Leave_Allowance']) || 12;
     return { total, used, remaining: Math.max(0, total - used) };
@@ -160,11 +161,8 @@ export default function SubmitPage() {
   };
 
   const calcDays = () => {
-    if (otherForm.Leave_Mode === 'Half Day') return 0.5;
-    if (otherForm.Leave_Mode === 'Period-wise') return 0;
-    if (!otherForm.Start_Date || !otherForm.End_Date) return 0;
-    const d = Math.ceil(Math.abs(new Date(otherForm.End_Date) - new Date(otherForm.Start_Date)) / 86400000) + 1;
-    return d > 0 ? d : 0;
+    const d = calcLeaveDays(otherForm.Start_Date, otherForm.End_Date, otherForm.Leave_Mode);
+    return d === null ? 0 : d;
   };
 
   const handleOtherSubmit = async () => {
@@ -174,8 +172,9 @@ export default function SubmitPage() {
     if (!otherForm.Reason.trim()) return alert('Reason ဖြည့်ပါ');
     if (otherTarget === 'STUDENT' && !otherForm.Reporter_Name.trim()) return alert('Reporter Name ဖြည့်ပါ');
 
-    setSaving(true);
+    if (otherForm.Leave_Mode === 'Full Day' && otherForm.Start_Date && otherForm.End_Date && calcLeaveDays(otherForm.Start_Date, otherForm.End_Date, 'Full Day') === null) return alert('End Date မှားနေသည်');
     const days = calcDays();
+    setSaving(true);
     const endD = otherForm.Leave_Mode === 'Full Day' ? otherForm.End_Date : otherForm.Start_Date;
 
     let periodRange = '-';
@@ -245,7 +244,7 @@ export default function SubmitPage() {
       </div>
 
       <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-        <label className="text-[9px] font-black uppercase text-slate-400 tracking-wider mb-2 block">
+        <label className="text-[11px] font-black uppercase text-slate-400 tracking-wider mb-2 block">
           Select {otherTarget === 'STAFF' ? 'Staff' : 'Student'}
         </label>
         {otherSel ? (
@@ -254,8 +253,8 @@ export default function SubmitPage() {
               <div className="w-8 h-8 bg-amber-200 rounded-lg flex items-center justify-center text-lg shrink-0">👤</div>
               <div className="min-w-0">
                 <p className="font-black text-sm text-amber-900 truncate">{getMyanName(otherSel) || getDisplayName(otherSel)}</p>
-                <p className="text-[9px] text-amber-700 font-bold truncate">{getEngName(otherSel)}</p>
-                <p className="text-[8px] text-amber-600">ID: {otherSel['Enrollment No.'] || otherSel.Staff_ID}</p>
+                <p className="text-[11px] text-amber-700 font-bold truncate">{getEngName(otherSel)}</p>
+                <p className="text-[10px] text-amber-600">ID: {otherSel['Enrollment No.'] || otherSel.Staff_ID}</p>
               </div>
             </div>
             <button onClick={() => { setOtherSel(null); setOtherSearchRaw(''); }} className="w-6 h-6 rounded-full bg-amber-200 text-amber-800 text-xs shrink-0 ml-2">✕</button>
@@ -278,11 +277,11 @@ export default function SubmitPage() {
                   >
                     <p className="font-bold text-sm text-slate-900">{getMyanName(s) || getDisplayName(s)}</p>
                     <p className="text-[10px] text-slate-500 font-bold">{getEngName(s)}</p>
-                    <p className="text-[9px] text-slate-400">ID: {s['Enrollment No.'] || s.Staff_ID}</p>
+                    <p className="text-[11px] text-slate-400">ID: {s['Enrollment No.'] || s.Staff_ID}</p>
                   </button>
                 ))}
                 {filteredOther.length > 5 && (
-                  <p className="text-[9px] text-slate-400 text-center py-1">+{filteredOther.length - 5} more</p>
+                  <p className="text-[11px] text-slate-400 text-center py-1">+{filteredOther.length - 5} more</p>
                 )}
               </div>
             )}
@@ -297,15 +296,15 @@ export default function SubmitPage() {
         {staffAllowance && (
           <div className="grid grid-cols-3 gap-2 mt-3">
             <div className="bg-slate-900 p-2 rounded-lg text-center">
-              <p className="text-[8px] text-slate-400">Total</p>
+              <p className="text-[10px] text-slate-400">Total</p>
               <p className="text-sm font-black text-white">{staffAllowance.total}d</p>
             </div>
             <div className="bg-rose-50 p-2 rounded-lg text-center">
-              <p className="text-[8px] text-rose-400">Used</p>
+              <p className="text-[10px] text-rose-400">Used</p>
               <p className="text-sm font-black text-rose-600">{staffAllowance.used}d</p>
             </div>
             <div className="bg-emerald-50 p-2 rounded-lg text-center">
-              <p className="text-[8px] text-emerald-500">Left</p>
+              <p className="text-[10px] text-emerald-500">Left</p>
               <p className="text-sm font-black text-emerald-600">{staffAllowance.remaining}d</p>
             </div>
           </div>
@@ -315,7 +314,7 @@ export default function SubmitPage() {
       <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="text-[8px] font-black text-slate-400 uppercase block mb-1">Category</label>
+            <label className="text-[10px] font-black text-slate-400 uppercase block mb-1">Category</label>
             <select
               value={otherForm.Category}
               onChange={e => setOtherForm(f => ({ ...f, Category: e.target.value }))}
@@ -326,7 +325,7 @@ export default function SubmitPage() {
             </select>
           </div>
           <div>
-            <label className="text-[8px] font-black text-slate-400 uppercase block mb-1">Type</label>
+            <label className="text-[10px] font-black text-slate-400 uppercase block mb-1">Type</label>
             <select
               value={otherForm.Leave_Type}
               onChange={e => setOtherForm(f => ({ ...f, Leave_Type: e.target.value }))}
@@ -338,13 +337,13 @@ export default function SubmitPage() {
         </div>
 
         <div>
-          <label className="text-[8px] font-black text-slate-400 uppercase block mb-1">Mode</label>
+          <label className="text-[10px] font-black text-slate-400 uppercase block mb-1">Mode</label>
           <div className="flex gap-1">
             {['Full Day', 'Half Day', 'Period-wise'].map(m => (
               <button
                 key={m}
                 onClick={() => setOtherForm(f => ({ ...f, Leave_Mode: m }))}
-                className={`flex-1 py-2 rounded-lg text-[9px] font-black uppercase transition-all ${
+                className={`flex-1 py-2 rounded-lg text-[11px] font-black uppercase transition-all ${
                   otherForm.Leave_Mode === m ? 'bg-slate-900 text-white shadow' : 'bg-slate-100 text-slate-500'
                 }`}
               >
@@ -360,7 +359,7 @@ export default function SubmitPage() {
             <p className="text-xs font-bold" style={{color: isBackDate ? '#ea580c' : '#64748b'}}>
               {isBackDate ? 'Back Date Mode — ဖွင့်ထားသည်' : 'Back Date Mode — ပိတ်ထားသည်'}
             </p>
-            <p className="text-[9px] text-gray-400">ခွင့်မဲ့ ဖြစ်ပြီးမှ ပြန်တိုင်ရန် — ယခင်ရက်ကို ရွေးနိုင်သည်</p>
+            <p className="text-[11px] text-gray-400">ခွင့်မဲ့ ဖြစ်ပြီးမှ ပြန်တိုင်ရန် — ယခင်ရက်ကို ရွေးနိုင်သည်</p>
           </div>
           <div className="relative w-8 h-5 rounded-full transition-colors" style={{background: isBackDate ? '#ea580c' : '#e2e8f0'}}>
             <div className="absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all shadow" style={{left: isBackDate ? '14px' : '2px'}} />
@@ -370,8 +369,8 @@ export default function SubmitPage() {
         <div className="grid grid-cols-2 gap-2">
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-[8px] font-black text-slate-400 uppercase">Start</label>
-              {isBackDate && <span className="text-[9px] text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">🕐 Back Date Mode</span>}
+              <label className="text-[10px] font-black text-slate-400 uppercase">Start</label>
+              {isBackDate && <span className="text-[11px] text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">🕐 Back Date Mode</span>}
             </div>
             <input
               type="date"
@@ -382,7 +381,7 @@ export default function SubmitPage() {
             />
           </div>
           <div>
-            <label className="text-[8px] font-black text-slate-400 uppercase block mb-1">
+            <label className="text-[10px] font-black text-slate-400 uppercase block mb-1">
               {otherForm.Leave_Mode === 'Full Day' ? 'End' : otherForm.Leave_Mode === 'Half Day' ? 'Session' : 'Time Range'}
             </label>
             {otherForm.Leave_Mode === 'Full Day' ? (
@@ -423,7 +422,7 @@ export default function SubmitPage() {
         </div>
 
         <div>
-          <label className="text-[8px] font-black text-slate-400 uppercase block mb-1">
+          <label className="text-[10px] font-black text-slate-400 uppercase block mb-1">
             Reason {isBackDate && <span className="text-orange-600 ml-1">— ခွင့်မဲ့ ပြန်တိုင်ရသည့် အကြောင်းအရင်း</span>}
           </label>
           <textarea
@@ -435,7 +434,7 @@ export default function SubmitPage() {
         </div>
 
         <div>
-          <label className="text-[8px] font-black text-slate-400 uppercase block mb-1">Documents</label>
+          <label className="text-[10px] font-black text-slate-400 uppercase block mb-1">Documents</label>
           <div className="flex gap-2">
             <button
               onClick={() => cameraInputRef.current?.click()}
@@ -467,11 +466,11 @@ export default function SubmitPage() {
 
         {otherTarget === 'STUDENT' && (
           <div className="bg-indigo-50 p-3 rounded-xl space-y-2">
-            <p className="text-[8px] font-black text-indigo-400 uppercase">Reporter</p>
+            <p className="text-[10px] font-black text-indigo-400 uppercase">Reporter</p>
             <div className="grid grid-cols-3 gap-1">
-              <input value={otherForm.Reporter_Name} onChange={e => setOtherForm(f => ({ ...f, Reporter_Name: e.target.value }))} placeholder="Name" className="bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[9px] font-bold" />
-              <input value={otherForm.Relationship} onChange={e => setOtherForm(f => ({ ...f, Relationship: e.target.value }))} placeholder="Relation" className="bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[9px] font-bold" />
-              <input value={otherForm.Phone} onChange={e => setOtherForm(f => ({ ...f, Phone: e.target.value }))} placeholder="Phone" className="bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[9px] font-bold" />
+              <input value={otherForm.Reporter_Name} onChange={e => setOtherForm(f => ({ ...f, Reporter_Name: e.target.value }))} placeholder="Name" className="bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] font-bold" />
+              <input value={otherForm.Relationship} onChange={e => setOtherForm(f => ({ ...f, Relationship: e.target.value }))} placeholder="Relation" className="bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] font-bold" />
+              <input value={otherForm.Phone} onChange={e => setOtherForm(f => ({ ...f, Phone: e.target.value }))} placeholder="Phone" className="bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] font-bold" />
             </div>
           </div>
         )}
@@ -479,8 +478,8 @@ export default function SubmitPage() {
         <div className="flex items-center gap-2 pt-2">
           <div className="flex-1">
             <div className="flex gap-1">
-              <button onClick={() => setOtherForm(f => ({ ...f, Status: 'Approved' }))} className={`flex-1 py-2 rounded-lg text-[9px] font-black uppercase ${otherForm.Status === 'Approved' ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'}`}>Approve</button>
-              <button onClick={() => setOtherForm(f => ({ ...f, Status: 'Pending' }))} className={`flex-1 py-2 rounded-lg text-[9px] font-black uppercase ${otherForm.Status === 'Pending' ? 'bg-amber-400 text-slate-900' : 'bg-slate-100 text-slate-400'}`}>Pending</button>
+              <button onClick={() => setOtherForm(f => ({ ...f, Status: 'Approved' }))} className={`flex-1 py-2 rounded-lg text-[11px] font-black uppercase ${otherForm.Status === 'Approved' ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'}`}>Approve</button>
+              <button onClick={() => setOtherForm(f => ({ ...f, Status: 'Pending' }))} className={`flex-1 py-2 rounded-lg text-[11px] font-black uppercase ${otherForm.Status === 'Pending' ? 'bg-amber-400 text-slate-900' : 'bg-slate-100 text-slate-400'}`}>Pending</button>
             </div>
           </div>
           <button

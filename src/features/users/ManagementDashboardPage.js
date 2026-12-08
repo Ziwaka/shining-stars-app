@@ -4,6 +4,11 @@ import useLeaveData from '@/hooks/useLeaveData';
 import UserDetailModal from '@/features/leave/components/UserDetailModal';
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+// Leave durations recomputed via src/lib/duration.js; student counts via src/lib/studentCounts.js (one rule, same as GAS).
+import { displayLeaveDays } from '@/lib/duration';
+import { isActiveStudent, classifySex, classifyResidence } from '@/lib/studentCounts';
+// Headline student totals come only from the GAS getStudentSnapshot action (see studentSnapshot.js).
+import { fetchStudentSnapshot } from '@/lib/studentSnapshot';
 import { WEB_APP_URL } from '@/lib/api';
 
 const fmtDate = (d) => {
@@ -162,6 +167,8 @@ export default function ManagementDashboard() {
   const [user,    setUser]   = useState(null);
   const [loading, setLoading]= useState(true);
   const [dash,    setDash]   = useState(null);
+  const [snapshotCounts, setSnapshotCounts] = useState(null);
+  const [snapshotFailed, setSnapshotFailed] = useState(false);
   const { statsList, allLeaves, allStudents, loading: leaveLoading } = useLeaveData();
   const [selectedPerson, setSelectedPerson] = useState(null);
   const [modal, setModal] = useState(null);
@@ -175,6 +182,7 @@ export default function ManagementDashboard() {
     const auth = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || 'null');
     if (!auth || auth.userRole !== 'management') { router.push('/login'); return; }
     setUser(auth);
+    fetchStudentSnapshot().then(function (c) { setSnapshotCounts(c); setSnapshotFailed(c === null); });
     fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ action:'getDashboardData' }) })
       .then(r => r.json())
       .then(res => { if (res.success) setDash(res); })
@@ -199,22 +207,31 @@ export default function ManagementDashboard() {
 
   // ACTIVE STUDENTS ONLY
   const activeStudents = useMemo(() => {
-    return allStudents?.filter(s => s.Status === true || String(s.Status).toUpperCase() === 'TRUE') || [];
+    return allStudents?.filter(isActiveStudent) || [];
   }, [allStudents]);
 
   const totalActive = activeStudents.length;
+  // Headline totals are snapshot-only; row-derived counts above feed
+  // detail breakdowns only. '—' while the snapshot loads or fails.
+  const displayActive = snapshotCounts ? snapshotCounts.active : '—';
+  const displayArchived = snapshotCounts ? snapshotCounts.archived : '—';
+  const displayTotal = snapshotCounts ? snapshotCounts.total : '—';
+  const displayMale = snapshotCounts ? snapshotCounts.male : '—';
+  const displayFemale = snapshotCounts ? snapshotCounts.female : '—';
+  const displayUnknownSex = snapshotCounts ? snapshotCounts.unknownSex : unclassifiedSexCount;
+  const displayHostel = snapshotCounts ? snapshotCounts.hostel : '—';
+  const displayDay = snapshotCounts ? snapshotCounts.day : '—';
+  const displayUnknownHostel = snapshotCounts ? snapshotCounts.unknownHostel : 0;
 
   // Grade-wise gender breakdown (ACTIVE ONLY)
   const gradeGenderStats = useMemo(() => {
     const gradeMap = new Map();
     activeStudents.forEach(s => {
       const grade = s.Grade || 'Unknown';
-      const sex = (s.Sex || '').toString().toUpperCase();
-      const isMale = sex === 'M' || sex === 'MALE' || sex === 'ကျား';
       if (!gradeMap.has(grade)) gradeMap.set(grade, { male: 0, female: 0 });
       const entry = gradeMap.get(grade);
-      if (isMale) entry.male++;
-      else entry.female++;
+      if (classifySex(s) === 'male') entry.male++;
+      else if (classifySex(s) === 'female') entry.female++;
     });
     const sortedGrades = Array.from(gradeMap.keys()).sort((a, b) => {
       if (a === 'Unknown') return 1;
@@ -231,28 +248,23 @@ export default function ManagementDashboard() {
   }, [activeStudents]);
 
   const activeMale = useMemo(() => {
-    return activeStudents.filter(s => {
-      const sex = (s.Sex || '').toString().toUpperCase();
-      return sex === 'M' || sex === 'MALE' || sex === 'ကျား';
-    }).length;
+    return activeStudents.filter(s => classifySex(s) === 'male').length;
   }, [activeStudents]);
-  const activeFemale = totalActive - activeMale;
+  const activeFemale = useMemo(() => {
+    return activeStudents.filter(s => classifySex(s) === 'female').length;
+  }, [activeStudents]);
+  const unclassifiedSexCount = totalActive - activeMale - activeFemale;
 
   // Hostel stats based on ACTIVE students only
   const hostelStats = useMemo(() => {
-    const hostelStudents = activeStudents.filter(s => {
-      const hostelVal = s['School/Hostel'] || s['School_Hostel'] || '';
-      return hostelVal.toString().toLowerCase() === 'hostel';
-    });
+    const hostelStudents = activeStudents.filter(s => classifyResidence(s) === 'hostel');
     const gradeMap = new Map();
     hostelStudents.forEach(s => {
       const grade = s.Grade || 'Unknown';
-      const sex = (s.Sex || '').toString().toUpperCase();
-      const isMale = sex === 'M' || sex === 'MALE' || sex === 'ကျား';
       if (!gradeMap.has(grade)) gradeMap.set(grade, { male: 0, female: 0 });
       const entry = gradeMap.get(grade);
-      if (isMale) entry.male++;
-      else entry.female++;
+      if (classifySex(s) === 'male') entry.male++;
+      else if (classifySex(s) === 'female') entry.female++;
     });
     const sortedGrades = Array.from(gradeMap.keys()).sort((a, b) => {
       if (a === 'Unknown') return 1;
@@ -273,20 +285,18 @@ export default function ManagementDashboard() {
     const school = new Map(); // grade -> section -> {male, female, total}
     const hostel = new Map();
     activeStudents.forEach(s => {
-      const hostelVal = s['School/Hostel'] || s['School_Hostel'] || '';
-      const isHostel = hostelVal.toString().toLowerCase() === 'hostel';
+      const res = classifyResidence(s);
+      const isHostel = res === 'hostel';
       const type = isHostel ? 'hostel' : 'school';
       const grade = s.Grade || 'Unknown';
       const section = s.Section || s.section || '-';
-      const sex = (s.Sex || '').toString().toUpperCase();
-      const isMale = sex === 'M' || sex === 'MALE' || sex === 'ကျား';
       const map = isHostel ? hostel : school;
       if (!map.has(grade)) map.set(grade, new Map());
       const secMap = map.get(grade);
       if (!secMap.has(section)) secMap.set(section, { male: 0, female: 0, total: 0 });
       const entry = secMap.get(section);
-      if (isMale) entry.male++;
-      else entry.female++;
+      if (classifySex(s) === 'male') entry.male++;
+      else if (classifySex(s) === 'female') entry.female++;
       entry.total++;
     });
 
@@ -325,7 +335,7 @@ export default function ManagementDashboard() {
     };
   }, [activeStudents]);
 
-  if (loading) return <DashboardSkeleton done={!loading} />;
+  if (loading) return <DashboardSkeleton />;
 
   const name     = user?.Name || user?.name || user?.['Name (ALL CAPITAL)'] || user?.username || 'Admin';
   const dateStr  = new Date().toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
@@ -376,7 +386,7 @@ export default function ManagementDashboard() {
     if (personLeaves.length > 0) {
       const leaveTypes = {};
       const reasons = personLeaves.map(l => {
-        const days = Number(l.Total_Days) || 1;
+        const days = displayLeaveDays(l);
         const lt = l.Leave_Type || 'Leave';
         leaveTypes[lt] = (leaveTypes[lt] || 0) + days;
         return {
@@ -390,7 +400,7 @@ export default function ManagementDashboard() {
         };
       }).sort((a, b) => (b.start > a.start ? 1 : -1));
 
-      const totalDays = personLeaves.reduce((sum, l) => sum + (Number(l.Total_Days)||1), 0);
+      const totalDays = personLeaves.reduce((sum, l) => sum + displayLeaveDays(l), 0);
 
       setSelectedPerson({
         id:            p.id || p.name,
@@ -585,7 +595,8 @@ export default function ManagementDashboard() {
                       <p style={{ fontSize:9, color:'rgba(255,255,255,0.35)', textTransform:'uppercase',
                                   letterSpacing:'0.12em', fontWeight:600, marginBottom:2 }}>Total Active Students</p>
                       <p style={{ fontFamily:"'Playfair Display',serif", fontSize:34, fontWeight:900,
-                                  color:'#D4AF37', lineHeight:1 }}>{totalActive}</p>
+                                  color:'#D4AF37', lineHeight:1 }}>{displayActive}</p>
+                      <p style={{ fontSize:9, color:'rgba(255,255,255,0.45)', marginTop:4 }}>Archived: {displayArchived} · Total: {displayTotal}</p>
                     </div>
                     <div style={{ display:'flex', flexDirection:'column', gap:5 }}>
                       <div>
@@ -593,7 +604,7 @@ export default function ManagementDashboard() {
                                     letterSpacing:'0.1em', marginBottom:2 }}>Male</p>
                         <div style={{ display:'flex', alignItems:'center', gap:8 }}>
                           <span style={{ fontFamily:"'Playfair Display',serif", fontSize:16, fontWeight:900,
-                                         color:'#93C5FD', width:32 }}>{activeMale}</span>
+                                         color:'#93C5FD', width:32 }}>{displayMale}</span>
                           <div style={{ width:80, height:4, background:'rgba(255,255,255,0.08)',
                                         borderRadius:99, overflow:'hidden' }}>
                             <div style={{ width:`${maleW}%`, height:'100%',
@@ -606,7 +617,7 @@ export default function ManagementDashboard() {
                                     letterSpacing:'0.1em', marginBottom:2 }}>Female</p>
                         <div style={{ display:'flex', alignItems:'center', gap:8 }}>
                           <span style={{ fontFamily:"'Playfair Display',serif", fontSize:16, fontWeight:900,
-                                         color:'#F9A8D4', width:32 }}>{activeFemale}</span>
+                                         color:'#F9A8D4', width:32 }}>{displayFemale}</span>
                           <div style={{ width:80, height:4, background:'rgba(255,255,255,0.08)',
                                         borderRadius:99, overflow:'hidden' }}>
                             <div style={{ width:`${femaleW}%`, height:'100%',
@@ -615,6 +626,12 @@ export default function ManagementDashboard() {
                         </div>
                       </div>
                     </div>
+                    {snapshotFailed && (
+                      <p style={{ fontSize:9, color:'rgba(255,255,255,0.45)', marginTop:6 }}>Student totals unavailable - the snapshot could not be loaded.</p>
+                    )}
+                    {displayUnknownSex > 0 && (
+                      <p style={{ fontSize:9, color:'rgba(255,255,255,0.45)', marginTop:6 }}>Unclassified sex: {displayUnknownSex} (not counted as male or female)</p>
+                    )}
                   </div>
 
                   {/* Grade-wise gender breakdown (Active only) */}
@@ -661,7 +678,8 @@ export default function ManagementDashboard() {
                     <p style={{ fontSize:9, color:'rgba(212,175,55,0.65)', textTransform:'uppercase',
                                 letterSpacing:'0.12em', fontWeight:600 }}>🏠 Hostel Students (Active)</p>
                     <p style={{ fontFamily:"'Playfair Display',serif", fontSize:14, fontWeight:700,
-                                color:'#D4AF37' }}>{hostelStats.totalHostel} total</p>
+                                color:'#D4AF37' }}>{displayHostel} total</p>
+                    <p style={{ fontSize:9, color:'rgba(255,255,255,0.45)', marginTop:2 }}>Day: {displayDay} · Unclassified: {displayUnknownHostel}</p>
                   </div>
                   <div style={{ maxHeight:200, overflowY:'auto', paddingRight:4 }}>
                     {hostelStats.sortedGrades.map(grade => {

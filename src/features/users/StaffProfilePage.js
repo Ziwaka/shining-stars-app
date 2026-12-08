@@ -4,6 +4,13 @@ import Image from "next/image";
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL, GIDS } from '@/lib/api';
+import { hasPerm } from '@/lib/permissions';
+
+// Explicit detail-field allowlist: union of Student_Directory column
+// references across src/ code. LIVE-HEADER GAP: live sheet headers were not
+// read. Any column the GAS allowlist cuts renders as "-" here; nothing is
+// fetched as a fallback and the modal never dumps a whole row.
+const STUDENT_DETAIL_FIELDS = ['Enrollment No.', 'Enrollment no.', 'Enrollment Number', 'Student_ID', 'Student ID', 'Registration No.', 'No.', 'Name', 'Name (ALL CAPITAL)', 'Name (MM)', 'Name_MM', 'Myanmar Name', 'အမည်', 'မြန်မာအမည်', 'Grade', 'Class', 'Section', 'Class_Section', 'House', 'Sex', 'Status', 'School/Hostel', 'School_Hostel', 'Steam', 'DOB', 'Date of Birth', 'Age', 'Current Age', 'Nation', 'Nationality', 'Religion', 'NRC', 'Photo', 'Photo URL', 'Photo_Link', 'Address', 'Address & Street', 'Town', 'Town/City', 'မြို့', 'တိုင်းဒေသကြီး', 'Ward/Quarter', "Father's Name", "Father's Occupation", "Father's Phone", "Mother's Name", "Mother's Occupation", "Mother's Phone", "Guardian's Name", "Guardian's Phone", "Student's Phone", "Parents' Phone", 'Email', 'Phone', 'Transferred from', 'Previous School', 'Join Date', 'မောင်နှမ အရင်းအချာ', 'ရောဂါနှင့် မတည့်သော အစားအစာ/ဆေး', 'မစားစာရင်း'];
 
 /**
  * Shining Stars - Staff Administrative Directory (v73.0)
@@ -28,7 +35,7 @@ export default function AdministrativeStudentRegistry() {
 
   useEffect(() => {
     const auth = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || "null");
-    if (!auth || auth.Can_View_Student !== true) { router.push('/staff'); return; }
+    if (!auth || !hasPerm(auth, 'Can_View_Student')) { router.push('/staff'); return; }
 
     const fetchData = async () => {
       try {
@@ -122,14 +129,15 @@ export default function AdministrativeStudentRegistry() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 font-black italic">
-                {Object.entries(inspect).map(([key, value]) => (
-                  key !== "Photo_URL" && (
+                {STUDENT_DETAIL_FIELDS.filter(function (key) { return key !== 'Photo_URL'; }).map(function (key) {
+                  const value = inspect[key];
+                  return (
                     <div key={key} className="bg-white/5 p-8 border-2 border-white/5 hover:border-gold/30 transition-all" style={{borderRadius:'2.5rem'}}>
                       <span className="text-xs uppercase tracking-widest font-black" style={{color:'#fbbf24'}}>{key}</span>
                       <p className="text-white text-2xl mt-3 truncate">{value || "-"}</p>
                     </div>
-                  )
-                ))}
+                  );
+                })}
               </div>
               <div className="mt-24 text-center">
                  <button onClick={() => setInspect(null)} className="px-24 py-8 rounded-full text-xl uppercase italic font-black hover:scale-105 transition-all shadow-3xl border-b-8 border-amber-600" style={{background:'#fbbf24', color:'#020617'}}>Close Dossier Access</button>

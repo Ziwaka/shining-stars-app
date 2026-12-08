@@ -4,14 +4,31 @@
 
 import { WEB_APP_URL } from './api';
 import { cachedFetch, CacheDB, CACHE_TTL } from './cache';
+import { clearStoredUser } from '@/features/users/auth/authStorage';
+import { normalizeGradeKey } from '@/lib/gradeKey';
 
 // ── Internal GAS caller ────────────────────────────────────────────────────
+// No token is handled here. The session lives in the HttpOnly proxy cookie
+// (ssmt_session), set and cleared only by /api/gas. Same-origin fetch sends
+// cookies by default, so gasCall only needs to react to a 401: clear the
+// local user + IndexedDB cache and throw the 'session expired' sentinel so
+// callers stop trusting stale local data.
 function gasCall(body) {
   return fetch(WEB_APP_URL, {
     method:  'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body:    JSON.stringify(body),
-  }).then(r => r.json());
+  }).then(async function (res) {
+    let data = null;
+    try { data = await res.json(); } catch (err) { data = null; }
+    if (res.status === 401 || (data && (data.code === 'SESSION_REQUIRED' || data.code === 'FORBIDDEN'))) {
+      try { clearStoredUser(); } catch (err) { /* best effort */ }
+      try { await CacheDB.clearAll(); } catch (err) { /* best effort */ }
+      throw new Error('session expired');
+    }
+    if (data === null) throw new Error('Invalid response from server');
+    return data;
+  });
 }
 
 export const apiService = {
@@ -32,13 +49,15 @@ export const apiService = {
   },
 
   async getTimetable(grade, section, teacher) {
-    const key = `timetable_${grade||'all'}_${section||'all'}`;
-    return cachedFetch(key, () => gasCall({ action: 'getTimetable', grade, section, teacher }), CACHE_TTL.timetable);
+    const g = normalizeGradeKey(grade);
+    const key = `timetable_${g||'all'}_${section||'all'}`;
+    return cachedFetch(key, () => gasCall({ action: 'getTimetable', grade: g, section, teacher }), CACHE_TTL.timetable);
   },
 
   async getEffectiveTimetable(grade, section, date) {
+    const g = normalizeGradeKey(grade);
     const d = date || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Yangon' });
-    return cachedFetch(`effectiveTT_${grade}_${section}_${d}`, () => gasCall({ action: 'getEffectiveTimetable', grade, section, date: d }), 30);
+    return cachedFetch(`effectiveTT_${g}_${section}_${d}`, () => gasCall({ action: 'getEffectiveTimetable', grade: g, section, date: d }), 30);
   },
 
   async getRegistryConfig() {
@@ -74,7 +93,7 @@ export const apiService = {
   },
 
   async getData(sheetName, targetGid) {
-    return cachedFetch(`getData_${sheetName}`, () => gasCall({ action: 'getData', sheetName, targetGid }), 5);
+    return cachedFetch('getData_' + sheetName + '_' + (targetGid === undefined || targetGid === null ? 'none' : targetGid), () => gasCall({ action: 'getData', sheetName, targetGid }), 5);
   },
 
   // ══════════════════════════════════════════════════════════════

@@ -260,19 +260,9 @@ export default function InventoryPage() {
     const checkPerm = (key) => u.userRole==='management' || u[key]===true || String(u[key]||'').toUpperCase()==='TRUE';
     if (u.userRole==='management') { setUser(u); fetchAll(); return; }
     if (checkPerm('Can_Manage_Inventory')) { setUser(u); fetchAll(); return; }
-    fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'getStaffPermissions'})})
-      .then(r=>r.json()).then(res=>{
-        const fresh = res.success && res.data && res.data.find(s =>
-          (s.Staff_ID && s.Staff_ID.toString()===(u.Staff_ID?.toString()||'')) ||
-          (s.Name && (s.Name===u['Name (ALL CAPITAL)']||s.Name===u.Name)));
-        if(fresh){
-          const up={...u,...fresh};
-          localStorage.setItem('user',JSON.stringify(up));
-          if(!(up['Can_Manage_Inventory']===true||String(up['Can_Manage_Inventory']||'').toUpperCase()==='TRUE')){router.push('/staff');return;}
-          setUser(up);fetchAll();return;
-        }
-        router.push('/staff');
-      }).catch(()=>router.push('/staff'));
+    // No whole-row permission refetch/merge here. Permissions are the
+    // validated permissions from validateSession (AuthGate/login).
+    router.push('/staff');
   },[]);
 
   // ── Fetch ──
@@ -747,7 +737,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
 
       <div style={{padding:'12px 16px 80px'}}>
         {loading ? (
-          <InventorySkeleton title="School Inventory" accent="#fbbf24" done={!loading} tabs={[0,1,2,3,4,5,6]} />
+          <InventorySkeleton title="School Inventory" accent="#fbbf24" tabs={[0,1,2,3,4,5,6]} />
         ) : (<>
 
           {tab==='dashboard'&&(

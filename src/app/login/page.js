@@ -2,7 +2,8 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
-import { getDefaultPathForRole, readStoredUser, saveStoredUser } from '@/features/users/auth';
+import { clearStoredUser, getDefaultPathForRole, readStoredUser, saveStoredUser } from '@/features/users/auth';
+import { validateLoginFields } from '@/lib/loginValidation';
 
 export default function LoginPage() {
   const [role, setRole] = useState('STUDENT');
@@ -11,21 +12,82 @@ export default function LoginPage() {
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [usernameError, setUsernameError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
   const [ready, setReady] = useState(false);
   const router = useRouter();
 
+  // Mount: validate any stored session against the server before trusting
+  // it. The role selector default is NOT a selection, so the server role is
+  // used verbatim here. On any failure: clear local state and stay on /login.
   useEffect(() => {
     setTimeout(() => setReady(true), 100);
-    const u = readStoredUser();
-    if (u) {
-      saveStoredUser(u);
-      router.push(getDefaultPathForRole(u.userRole));
-    }
+    const stored = readStoredUser();
+    if (!stored) return;
+    let cancelled = false;
+    const validateStored = async () => {
+      try {
+        const res = await fetch(WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'validateSession' }),
+        });
+        const result = await res.json();
+        if (cancelled) return;
+        const serverUser = result && (result.user || result.data || null);
+        const serverRole = String((serverUser && (serverUser.userRole || serverUser.role)) || '').toLowerCase();
+        if (result && result.success && serverUser && serverRole) {
+          if (result.mustChangePassword === true || (serverUser && serverUser.mustChangePassword === true)) {
+            router.push('/login/change-password');
+            return;
+          }
+          const validatedUser = result.user || serverUser;
+          if (result.permissions) {
+            Object.keys(result.permissions).forEach(function (k) {
+              if (k.indexOf('Can_') === 0) validatedUser[k] = result.permissions[k];
+            });
+          }
+          if (serverUser && serverUser.perms) {
+            Object.keys(serverUser.perms).forEach(function (k) {
+              if (k.indexOf('Can_') === 0) validatedUser[k] = serverUser.perms[k];
+            });
+          }
+          saveStoredUser(validatedUser);
+          router.push(getDefaultPathForRole(serverRole));
+        } else {
+          clearStoredUser();
+        }
+      } catch (err) {
+        if (!cancelled) clearStoredUser();
+      }
+    };
+    validateStored();
+    return () => { cancelled = true; };
   }, [router]);
+
+  // Discard a server session that must not be kept (role mismatch): clear
+  // the proxy cookie via the intercepted logout action, then local state.
+  const discardSession = async () => {
+    try {
+      await fetch(WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'logout' }),
+      });
+    } catch (err) { /* best effort; local clear below still runs */ }
+    clearStoredUser();
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    setLoading(true); setError('');
+    // Empty credentials are blocked before ANY fetch (the page has no
+    // <form>, so the required attributes never block). Per-field Burmese
+    // errors; the generic banner stays for server failures.
+    const fieldCheck = validateLoginFields(username, password);
+    setUsernameError(fieldCheck.usernameError);
+    setPasswordError(fieldCheck.passwordError);
+    if (!fieldCheck.valid) return;
+    setLoading(true); setError(''); setUsernameError(''); setPasswordError('');
     try {
       const res = await fetch(WEB_APP_URL, {
         method: 'POST',
@@ -33,15 +95,33 @@ export default function LoginPage() {
         body: JSON.stringify({ action: 'login', role: role.toLowerCase(), username: username.trim(), password: password.trim() }),
       });
       const result = await res.json();
-      if (result.success) {
-        const userRole = role.toLowerCase();
-        saveStoredUser({ ...result.user, userRole });
-        router.push(getDefaultPathForRole(userRole));
+      if (result.success && result.user) {
+        const serverRole = String(result.user.userRole || result.user.role || '').toLowerCase();
+        const selectedRole = role.toLowerCase();
+        // Role selector is UX only: the server role is authoritative. A
+        // mismatch is a generic failure; the selected role is never written
+        // over the server role, and the session is discarded.
+        if (serverRole && serverRole !== selectedRole) {
+          await discardSession();
+          setError('ဝင်ရောက်မှု မအောင်မြင်ပါ');
+          return;
+        }
+        if (result.mustChangePassword === true) {
+          router.push('/login/change-password');
+          return;
+        }
+        const validatedUser = result.user;
+        if (result.permissions) {
+          Object.keys(result.permissions).forEach(function (k) {
+            if (k.indexOf('Can_') === 0) validatedUser[k] = result.permissions[k];
+          });
+        }
+        saveStoredUser(validatedUser);
+        router.push(getDefaultPathForRole(serverRole || selectedRole));
       } else {
-        const msg = result.message || '';
-        if (msg.includes('မရှိ') || msg.toLowerCase().includes('user')) setError('Username မှားနေသည်');
-        else if (msg.includes('မှားယွင်း') || msg.toLowerCase().includes('password')) setError('Password မှားနေသည်');
-        else setError('ဝင်ရောက်မှု မအောင်မြင်ပါ');
+        // ONE generic error regardless of the server message: never branch
+        // on message substrings (that leaks which credential was wrong).
+        setError('ဝင်ရောက်မှု မအောင်မြင်ပါ');
       }
     } catch { setError('ကွန်ရက် ချိတ်ဆက်မှု ကျရှုံးသည်'); }
     finally { setLoading(false); }
@@ -107,7 +187,7 @@ export default function LoginPage() {
           <div style={{display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:'0.5rem', marginBottom:'1.5rem'}}>
             {ROLES.map(r => (
               <button key={r.id} type="button"
-                onClick={() => { setRole(r.id); setError(''); }}
+                onClick={() => { setRole(r.id); setError(''); setUsernameError(''); setPasswordError(''); }}
                 className="relative flex flex-col items-center justify-center py-3 px-1 rounded-xl transition-all duration-200 active:scale-95"
                 style={{
                   background: role === r.id ? 'rgba(212,175,55,0.12)' : 'rgba(255,255,255,0.03)',
@@ -137,7 +217,7 @@ export default function LoginPage() {
               <label style={{display:'block', fontFamily:'Georgia,serif', fontSize:'0.55rem', letterSpacing:'0.4em', textTransform:'uppercase', color:'rgba(212,175,55,0.5)', marginBottom:'0.5rem'}}>
                 Username
               </label>
-              <input type="text" required value={username} onChange={e => setUsername(e.target.value)}
+              <input type="text" required value={username} onChange={e => { setUsername(e.target.value); setUsernameError(''); }}
                 placeholder="Enter username"
                 className="w-full outline-none transition-all"
                 style={{
@@ -150,13 +230,14 @@ export default function LoginPage() {
                 onFocus={e => e.target.style.borderBottomColor='rgba(212,175,55,0.6)'}
                 onBlur={e => e.target.style.borderBottomColor='rgba(255,255,255,0.12)'}
               />
+              {usernameError && (<p style={{ color:'rgba(252,165,165,0.9)', fontSize:'0.65rem', marginTop:'0.4rem', fontFamily:'Georgia,serif', fontStyle:'italic' }}>{usernameError}</p>)}
             </div>
             <div>
               <label style={{display:'block', fontFamily:'Georgia,serif', fontSize:'0.55rem', letterSpacing:'0.4em', textTransform:'uppercase', color:'rgba(212,175,55,0.5)', marginBottom:'0.5rem'}}>
                 Password
               </label>
               <div style={{position:'relative'}}>
-                <input type={showPw ? 'text' : 'password'} required value={password} onChange={e => setPassword(e.target.value)}
+                <input type={showPw ? 'text' : 'password'} required value={password} onChange={e => { setPassword(e.target.value); setPasswordError(''); }}
                   placeholder="Enter password"
                   className="w-full outline-none transition-all"
                   style={{
@@ -177,6 +258,7 @@ export default function LoginPage() {
                   {showPw ? 'Hide' : 'Show'}
                 </button>
               </div>
+              {passwordError && (<p style={{ color:'rgba(252,165,165,0.9)', fontSize:'0.65rem', marginTop:'0.4rem', fontFamily:'Georgia,serif', fontStyle:'italic' }}>{passwordError}</p>)}
             </div>
           </div>
 

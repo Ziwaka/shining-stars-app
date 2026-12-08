@@ -243,7 +243,7 @@ const MaintenanceLogModal = ({ isOpen, onClose, request, onSubmit, user }) => {
 
           {/* Actual Cost */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">အကုန်အကျတန်ဖိုး (ကျပ်)</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">အားလုံးအကျတန်ဖိုး (ကျပ်)</label>
             <input
               type="number"
               value={form.actual_cost}
@@ -341,7 +341,7 @@ const MaintenanceList = ({ requests, onComplete, user }) => {
             )}
             {req.actual_cost && (
               <div>
-                <span className="text-gray-500">အကုန်အကျ</span>
+                <span className="text-gray-500">အားလုံးအကျ</span>
                 <p className="font-medium text-gray-900">{Number(req.actual_cost).toLocaleString()} ကျပ်</p>
               </div>
             )}
@@ -417,26 +417,8 @@ export default function HostelMasterDashboard() {
           return;
         }
 
-        const res = await fetch(WEB_APP_URL, { 
-          method: 'POST', 
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'getStaffPermissions' }) 
-        });
-        
-        const data = await res.json();
-        
-        if (data.success) {
-          const match = (data.data||[]).find(s =>
-            s.Staff_ID?.toString() === currentUser.Staff_ID?.toString() ||
-            s.Name === currentUser.Name
-          );
-          
-          if (match?.['Can_Manage_Hostel'] === true) {
-            localStorage.setItem('user', JSON.stringify({ ...currentUser, ...match }));
-            return;
-          }
-        }
-        
+        // No whole-row permission refetch/merge here. Permissions are the
+        // validated permissions from validateSession (AuthGate/login).
         router.push('/staff');
       } catch (error) {
         console.error('Auth check failed:', error);
@@ -594,7 +576,7 @@ export default function HostelMasterDashboard() {
   const totalEstimatedCost = maintenance.reduce((sum, m) => sum + (Number(m.estimated_cost) || 0), 0);
   const totalActualCost = maintenance.reduce((sum, m) => sum + (Number(m.actual_cost) || 0), 0);
 
-  if (loading) return <HostelSkeleton done={!loading} />;
+  if (loading) return <HostelSkeleton />;
   if (error) return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="bg-white rounded-3xl p-8 shadow-xl max-w-md text-center">

@@ -65,6 +65,15 @@ const CSS = `
   animation:shimmer 1.6s ease-in-out infinite;
   border-radius:8px;
 }
+.sk-shimmer-light {
+  background:linear-gradient(90deg,
+    #e2e8f0 25%,
+    #f1f5f9 50%,
+    #e2e8f0 75%
+  );
+  background-size:600px 100%;
+  animation:shimmer 1.6s ease-in-out infinite;
+}
 `;
 
 function useStyle() {
@@ -186,9 +195,9 @@ export function ProgressBar({ pct = 0, color = '#fbbf24', label = '' }) {
 }
 
 // ── Shimmer blocks (skeleton layout) ─────────────────────────
-export function SkBlock({ w='100%', h=16, mb=0, br=8, style={} }) {
+export function SkBlock({ w='100%', h=16, mb=0, br=8, style={}, tone='dark' }) {
   useStyle();
-  return <div className="sk-shimmer" style={{ width:w, height:h, marginBottom:mb, borderRadius:br, flexShrink:0, ...style }} />;
+  return <div className={tone === 'light' ? 'sk-shimmer-light' : 'sk-shimmer'} style={{ width:w, height:h, marginBottom:mb, borderRadius:br, flexShrink:0, ...style }} />;
 }
 export function SkStatCard() {
   return (
@@ -224,11 +233,9 @@ export function MiniSpinner({ color='#9E9ECA', size=20 }) {
 // ══════════════════════════════════════════════════════════════
 
 // ── Inventory (Amber or Violet) ───────────────────────────────
-export function InventorySkeleton({ title='Loading', accent='#fbbf24', done=false }) {
+export function InventorySkeleton({ title='Loading', accent='#fbbf24' }) {
   useStyle();
   const mounted = useMounted();
-  const pct = useProgress(done);
-
   const bg = accent === '#fbbf24'
     ? 'linear-gradient(145deg,#0f0a1e,#1a1200)'
     : 'linear-gradient(145deg,#0f0a1e,#12092a)';
@@ -238,32 +245,28 @@ export function InventorySkeleton({ title='Loading', accent='#fbbf24', done=fals
   );
 
   return (
-    <FullAnim bg={bg} accent={accent} icon={accent==='#fbbf24'?'📦':'🏠'} title={title} hint="Data fetching..." pct={pct} />
+    <FullAnim bg={bg} accent={accent} icon={accent==='#fbbf24'?'📦':'🏠'} title={title} hint="Data fetching..." />
   );
 }
 
 // ── Hostel Hub (Purple) ───────────────────────────────────────
-export function HostelSkeleton({ done=false }) {
+export function HostelSkeleton() {
   useStyle();
   const mounted = useMounted();
-  const pct = useProgress(done);
-
   if (!mounted) return (
     <div style={{ display:'flex', alignItems:'center', justifyContent:'center', minHeight:'100dvh', background:'linear-gradient(145deg,#0a0516,#12092a)' }} />
   );
-  return <HostelAnim pct={pct} />;
+  return <HostelAnim />;
 }
 
 // ── Management Dashboard (Gold) ───────────────────────────────
-export function DashboardSkeleton({ done=false }) {
+export function DashboardSkeleton() {
   useStyle();
   const mounted = useMounted();
-  const pct = useProgress(done);
-
   if (!mounted) return (
     <div style={{ display:'flex', alignItems:'center', justifyContent:'center', minHeight:'100dvh', background:'linear-gradient(150deg,#0D0C22,#1A1845,#0E1F3D)' }} />
   );
-  return <GoldAnim pct={pct} />;
+  return <GoldAnim />;
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -283,7 +286,7 @@ const makeOrbits = (r, count, offset=0) => Array.from({length:count},(_,i)=>({
   r,
 }));
 
-function FullAnim({ bg, accent, icon, title, hint, pct }) {
+function FullAnim({ bg, accent, icon, title, hint }) {
   const c1 = accent, c2 = accent+'88', c3 = accent+'33';
   const stars = makeStars(26);
   const orbit1 = makeOrbits(80, 3, 0);
@@ -329,9 +332,10 @@ function FullAnim({ bg, accent, icon, title, hint, pct }) {
 
       <WaveBars color={c1} />
 
-      {/* ── Progress Bar ── */}
-      <div style={{ marginTop:20, width:200 }}>
-        <ProgressBar pct={pct} color={c1} label="Loading" />
+      <div style={{ marginTop:20, width:280, display:'flex', flexDirection:'column', gap:10 }}>
+        <SkBlock w="70%" h={12} />
+        <SkBlock w="45%" h={12} />
+        <SkBlock w="90%" h={12} />
       </div>
 
       <p style={{ marginTop:10, fontSize:10, color:'rgba(255,255,255,0.2)', letterSpacing:'0.1em' }}>{hint}</p>
@@ -339,7 +343,7 @@ function FullAnim({ bg, accent, icon, title, hint, pct }) {
   );
 }
 
-function HostelAnim({ pct }) {
+function HostelAnim() {
   const stars = makeStars(32);
   const emojis = ['⭐','✨','💫','🌟'];
 
@@ -378,9 +382,10 @@ function HostelAnim({ pct }) {
 
       <WaveBars color="#a78bfa" />
 
-      {/* ── Progress Bar ── */}
-      <div style={{ marginTop:20, width:200 }}>
-        <ProgressBar pct={pct} color="#a78bfa" label="Loading" />
+      <div style={{ marginTop:20, width:280, display:'flex', flexDirection:'column', gap:10 }}>
+        <SkBlock w="70%" h={12} />
+        <SkBlock w="45%" h={12} />
+        <SkBlock w="90%" h={12} />
       </div>
 
       <p style={{ marginTop:10, fontSize:10, color:'rgba(255,255,255,0.2)', letterSpacing:'0.1em' }}>Initializing dashboard...</p>
@@ -388,7 +393,7 @@ function HostelAnim({ pct }) {
   );
 }
 
-function GoldAnim({ pct }) {
+function GoldAnim() {
   const stars = makeStars(22);
   const ring1 = makeOrbits(82, 4, 0);
   const ring2 = makeOrbits(60, 4, 45);
@@ -425,9 +430,10 @@ function GoldAnim({ pct }) {
 
       <WaveBars color="#D4AF37" />
 
-      {/* ── Progress Bar ── */}
-      <div style={{ marginTop:20, width:200 }}>
-        <ProgressBar pct={pct} color="#D4AF37" label="Loading" />
+      <div style={{ marginTop:20, width:280, display:'flex', flexDirection:'column', gap:10 }}>
+        <SkBlock w="70%" h={12} />
+        <SkBlock w="45%" h={12} />
+        <SkBlock w="90%" h={12} />
       </div>
 
       <p style={{ marginTop:10, fontSize:10, color:'rgba(255,255,255,0.2)', letterSpacing:'0.1em' }}>Loading dashboard...</p>

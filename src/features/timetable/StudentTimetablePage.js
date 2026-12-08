@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { normalizeGradeKey } from '@/lib/gradeKey';
 import { apiService } from '@/lib/api-service';
 
 const DAYS       = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -91,14 +92,15 @@ export default function StudentTimetablePage() {
     const rawGrade=u.Grade||u.grade||'', rawClass=u.Class||u.class||'';
     const rawSec=u.Section||u.section||'', rawID=u.Student_ID||u.student_id||'';
     if (rawGrade) {
-      g = rawGrade.toString().replace(/^grade\s*/i,'').trim();
+      g = normalizeGradeKey(rawGrade);
       sec = rawSec||(rawClass.match(/[A-Za-z]+$/)?.[0]||'');
     } else if (rawClass) {
-      const m = rawClass.toString().replace(/^grade\s*/i,'').trim().match(/^(\d+)\s*([A-Za-z]?)$/);
-      if (m) { g=m[1]; sec=m[2]||rawSec; } else { g=rawClass; }
+      g = normalizeGradeKey(rawClass);
+      const sm = rawClass.toString().match(/([A-Za-z])\s*$/);
+      sec = (sm && sm[1]) || rawSec;
     } else if (rawID) {
-      const m = rawID.toString().match(/G(\d+)([A-Za-z]?)/);
-      if (m) { g=m[1]; sec=m[2]||rawSec; }
+      const m = rawID.toString().match(/G(\d{1,2})([A-Za-z]?)/i);
+      if (m) { g = normalizeGradeKey(m[1]); sec = m[2] || rawSec; }
     }
     return { g, sec };
   };
@@ -109,7 +111,7 @@ export default function StudentTimetablePage() {
       setGrade(g); setSection(sec);
       const [cfgRes, ttRes] = await Promise.all([
         fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'getTimetableConfig'})}),
-        fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'getTimetable',grade:g,section:sec})}),
+        fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'getTimetable',grade:normalizeGradeKey(g),section:sec})}),
       ]);
       const cfgData=await cfgRes.json(), ttData=await ttRes.json();
       if (cfgData.success) setCfg(cfgData.config);

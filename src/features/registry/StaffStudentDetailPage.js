@@ -2,7 +2,10 @@
 import { getPhotoUrl } from "@/lib/cloudinary";
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
+// Leave durations are recomputed via src/lib/duration.js (never trust Total_Days).
+import { displayLeaveDays } from '@/lib/duration';
 import { WEB_APP_URL } from '@/lib/api';
+import { hasPerm } from '@/lib/permissions';
 
 // ── MMT Date Converter ──
 function toMMTDateStr(val) {
@@ -196,6 +199,8 @@ export default function StudentDetailPage() {
   const studentId = params.id ? decodeURIComponent(params.id) : "";
 
   const [student, setStudent] = useState(null);
+  const [viewerRole, setViewerRole] = useState('');
+  const canSeePII = viewerRole === 'staff' || viewerRole === 'management';
   const [allData, setAllData] = useState({ scores: [], points: [], notes: [], fees: [], leaves: [], vehicles: [] });
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("PROFILE");
@@ -227,6 +232,9 @@ export default function StudentDetailPage() {
     if (!saved) { router.push('/login'); return; }
     const _u = JSON.parse(saved || 'null');
     if (!_u || (_u.userRole !== 'staff' && _u.userRole !== 'management')) { router.push('/login'); return; }
+    setViewerRole(_u.userRole || '');
+    // UX gate only (enforcement in GAS + proxy). Management passes via hasPerm.
+    if (!hasPerm(_u, 'Can_View_Student')) { router.push('/staff'); return; }
 
     const fetchStudentData = async () => {
       try {
@@ -389,7 +397,7 @@ export default function StudentDetailPage() {
                   <h4 className="text-[10px] uppercase text-slate-400 font-bold tracking-widest border-b pb-2">ဖခင် အချက်အလက်</h4>
                   <div className="space-y-3">
                     <p className="text-lg md:text-xl font-black text-slate-900">{student["Father's Name"] || "—"}</p>
-                    <PhoneLink label="ဖုန်းနံပါတ်" phoneStr={student["Father's Phone"]} />
+                    {canSeePII && <PhoneLink label="ဖုန်းနံပါတ်" phoneStr={student["Father's Phone"]} pii />}
                     <div className="flex flex-col flex-1"><span className="text-[8px] uppercase text-slate-400 font-bold">အလုပ်အကိုင်</span><span className="text-sm md:text-base font-bold text-slate-700">{student["Father's Occupation"] || "—"}</span></div>
                   </div>
                 </div>
@@ -397,7 +405,7 @@ export default function StudentDetailPage() {
                   <h4 className="text-[10px] uppercase text-slate-400 font-bold tracking-widest border-b pb-2">မိခင် အချက်အလက်</h4>
                   <div className="space-y-3">
                     <p className="text-lg md:text-xl font-black text-slate-900">{student["Mother's Name"] || "—"}</p>
-                    <PhoneLink label="ဖုန်းနံပါတ်" phoneStr={student["Mother's Phone"]} />
+                    {canSeePII && <PhoneLink label="ဖုန်းနံပါတ်" phoneStr={student["Mother's Phone"]} pii />}
                     <div className="flex flex-col flex-1"><span className="text-[8px] uppercase text-slate-400 font-bold">အလုပ်အကိုင်</span><span className="text-sm md:text-base font-bold text-slate-700">{student["Mother's Occupation"] || "—"}</span></div>
                   </div>
                 </div>
@@ -405,8 +413,8 @@ export default function StudentDetailPage() {
 
               {/* Residential & Guardian */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-                <div className="bg-white p-6 md:p-8 rounded-[2rem] border-2 border-slate-100 flex flex-col justify-center"><h4 className="text-[10px] uppercase text-slate-400 font-bold tracking-widest border-b border-slate-100 pb-2 mb-3">အုပ်ထိန်းသူ</h4><p className="text-lg md:text-xl font-black text-slate-900 mb-3">{student["Guardian's Name"] || "—"}</p><PhoneLink label="အုပ်ထိန်းသူဖုန်း" phoneStr={student["Guardian's Phone"]} /></div>
-                <div className="lg:col-span-2 bg-slate-50 p-6 md:p-8 rounded-[2rem] border-2 border-slate-200 flex flex-col justify-center"><p className="text-[10px] uppercase text-slate-400 font-bold mb-3 italic">နေရပ်လိပ်စာ</p><p className="text-lg md:text-2xl font-black text-slate-900 italic break-words leading-relaxed">{[student["Address & Street"], student["Ward/Quarter"], student["Town"]].filter(Boolean).join(", ") || "—"}</p></div>
+                <div className="bg-white p-6 md:p-8 rounded-[2rem] border-2 border-slate-100 flex flex-col justify-center"><h4 className="text-[10px] uppercase text-slate-400 font-bold tracking-widest border-b border-slate-100 pb-2 mb-3">အုပ်ထိန်းသူ</h4><p className="text-lg md:text-xl font-black text-slate-900 mb-3">{student["Guardian's Name"] || "—"}</p>{canSeePII && <PhoneLink label="အုပ်ထိန်းသူဖုန်း" phoneStr={student["Guardian's Phone"]} pii />}</div>
+                <div className="lg:col-span-2 bg-slate-50 p-6 md:p-8 rounded-[2rem] border-2 border-slate-200 flex flex-col justify-center"><p className="text-[10px] uppercase text-slate-400 font-bold mb-3 italic">နေရပ်လိပ်စာ</p><p className="text-lg md:text-2xl font-black text-slate-900 italic break-words leading-relaxed">{canSeePII ? [student["Address & Street"], student["Ward/Quarter"], student["Town"]].filter(Boolean).join(", ") || "—" : "—"}</p></div>
                 <div className="bg-white p-6 md:p-8 rounded-[2rem] border-2 border-slate-100 flex flex-col items-center"><h4 className="text-[10px] uppercase text-slate-400 font-bold tracking-widest mb-3 w-full border-b">ကိုယ်ပိုင်ဆက်သွယ်ရန်</h4><PhoneLink label="ကျောင်းသားဖုန်း" phoneStr={student["Student's Phone"]} align="center" /></div>
                 <div className="bg-indigo-50/50 p-6 md:p-8 rounded-[2rem] border-2 border-indigo-100 text-center"><p className="text-[10px] uppercase text-indigo-400 font-bold mb-1 italic">နေထိုင်မှု</p><p className="text-xl md:text-2xl font-black text-indigo-900 uppercase">{student["School/Hostel"] || "—"}</p></div>
                 <div className="bg-sky-50/50 p-6 md:p-8 rounded-[2rem] border-2 border-sky-100 text-center"><p className="text-[10px] uppercase text-sky-400 font-bold mb-1 italic">ယခင်ကျောင်း</p><p className="text-base md:text-lg font-black text-sky-900 uppercase">{student["Transferred from"] || "—"}</p></div>
@@ -425,7 +433,7 @@ export default function StudentDetailPage() {
                       <div key={i} className="bg-orange-50/50 p-4 rounded-2xl border border-orange-100 space-y-2">
                         <div className="flex justify-between items-center text-[10px] font-black">
                           <span className="text-slate-500 italic">📅 {toMMTDateStr(lv.Start_Date)} {lv.End_Date && `→ ${toMMTDateStr(lv.End_Date)}`}</span>
-                          <span className="text-orange-600 bg-white px-2 py-0.5 rounded shadow-sm">{lv.Total_Days || 1} Days</span>
+                          <span className="text-orange-600 bg-white px-2 py-0.5 rounded shadow-sm">{displayLeaveDays(lv)} Days</span>
                         </div>
                         <p className="text-sm font-black text-slate-800 uppercase tracking-tight">{lv.Leave_Type}</p>
                         <p className="text-xs font-bold text-slate-600 italic border-t border-orange-100 pt-2 line-clamp-2">" {lv.Reason || "No reason provided" } "</p>

@@ -36,7 +36,7 @@ export default function CacheControl() {
   const clearAll = async () => {
     await CacheDB.clearAll();
     await loadStatus();
-    flash('✅ Cache အကုန် ဖျက်ပြီး — Next call GAS ကို fresh ခေါ်မယ်');
+    flash('✅ Cache အားလုံး ဖျက်ပြီး — Next call GAS ကို fresh ခေါ်မယ်');
   };
 
   const clearKey = async (key) => {
@@ -142,7 +142,7 @@ export default function CacheControl() {
                 marginBottom: 14,
               }}
             >
-              🗑️ Cache အကုန်ဖျက် (Full Refresh)
+              🗑️ Cache အားလုံးဖျက် (Full Refresh)
             </button>
 
             {/* Cache Status List */}

@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import { hasPerm } from '@/lib/permissions';
-import { clearStoredUser, readStoredUser, saveStoredUser } from '@/features/users/auth';
+import { logoutEverywhere, readStoredUser } from '@/features/users/auth';
 import {
   AbsentModal,
   AttendanceCalendar,
@@ -704,32 +704,10 @@ export default function StaffAccessHub() {
       return;
     }
 
-    // Fetch staff permissions (optional, but keeps consistency)
-    fetch(WEB_APP_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'getStaffPermissions' })
-    })
-      .then(r => r.json())
-      .then(res => {
-        if (res.success && res.data) {
-          const fresh = res.data.find(s =>
-            (s.Staff_ID && s.Staff_ID.toString() === auth.Staff_ID?.toString()) ||
-            (s.Name && s.Name === auth['Name (ALL CAPITAL)']) ||
-            (s.Name && s.Name === auth.Name)
-          );
-
-          if (fresh) {
-            const updated = { ...auth, ...fresh };
-            saveStoredUser(updated);
-            setUser(updated);
-            return;
-          }
-        }
-
-        setUser(auth);
-      })
-      .catch(() => setUser(auth));
+    // Validated permissions come from validateSession (AuthGate/login)
+    // only. No whole-row getStaffPermissions refetch/merge here: that call
+    // returns every staff member's row and re-trusts client-claimed identity.
+    setUser(auth);
 
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Yangon' });
 
@@ -857,9 +835,8 @@ export default function StaffAccessHub() {
     }
   ];
 
-  const handleLogout = () => {
-    clearStoredUser();
-    router.push('/login');
+  const handleLogout = async () => {
+    await logoutEverywhere();
   };
 
   const allAbsentPersons = [

@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+// Canonical grade key (bare token) — same rule as GAS.
+import { normalizeGradeKey } from '@/lib/gradeKey';
 import { WEB_APP_URL } from '@/lib/api';
 
 const S = {
@@ -78,7 +80,7 @@ export default function CalendarTimetablePage() {
   const fetchTimetable = useCallback(async (grade) => {
     if (!grade) return;
     try {
-      const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getTimetable', grade }) });
+      const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getTimetable', grade: normalizeGradeKey(grade) }) });
       const r = await res.json();
       if (r.success) {
         const cells = {};

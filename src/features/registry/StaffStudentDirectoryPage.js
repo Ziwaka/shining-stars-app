@@ -1,6 +1,12 @@
 "use client";
 import { getPhotoUrl } from "@/lib/cloudinary";
 import { useEffect, useState } from 'react';
+// Counting rule (one definition, same as GAS) + ID sequence helpers.
+import { isActiveStudent } from '@/lib/studentCounts';
+// Headline totals come only from the GAS getStudentSnapshot action (see studentSnapshot.js).
+import { fetchStudentSnapshot } from '@/lib/studentSnapshot';
+import { findSequenceGaps, formatSeq } from '@/lib/idSequence';
+import { normalizeGradeKey } from '@/lib/gradeKey';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 
@@ -40,6 +46,8 @@ function convertAllDates(arr) {
 
 export default function StudentDirectoryOnly() {
   const [students, setStudents]   = useState([]);
+  const [snapshotCounts, setSnapshotCounts] = useState(null);
+  const [snapshotFailed, setSnapshotFailed] = useState(false);
   const [leaveRecords, setLeaveRecords] = useState([]);
   const [studentNotes, setStudentNotes] = useState([]);
   const [loading, setLoading]     = useState(true);
@@ -91,6 +99,9 @@ export default function StudentDirectoryOnly() {
       } finally {
         setLoading(false);
       }
+      const snap = await fetchStudentSnapshot();
+      setSnapshotCounts(snap);
+      setSnapshotFailed(snap === null);
     };
     fetchData();
   }, []);
@@ -102,7 +113,9 @@ export default function StudentDirectoryOnly() {
   const getID       = (s) => s['Enrollment No.'] || s['Registration No.'] || s['No.'] || '';
   const getHouse    = (s) => s['House'] || s['Steam'] || '';
   const getType     = (s) => s['School/Hostel'] || '';
-  const isActive    = (s) => String(s.Status ?? 'TRUE').toUpperCase() === 'TRUE' || s.Status === true;
+  // Missing Status is INACTIVE (same rule as GAS getDashboardData).
+  // Rows with no Status therefore appear in the INACTIVE_ARCHIVE view.
+  const isActive    = (s) => isActiveStudent(s);
 
   // ── Leave History -> Monthly Summary (လအလိုက် အနှစ်ချုပ်) ──
   const getLeaveHistoryText = (studentId) => {
@@ -132,7 +145,7 @@ export default function StudentDirectoryOnly() {
       return `📅 ${monthName} ${year}: ${monthlyCount[month]} time(s)`;
     });
 
-    return `📋 Leave Summary\n${lines.join('\n')}`;
+    return lines.join('\n');
   };
 
   // ── Registry Note ────────────────────────────────
@@ -171,6 +184,11 @@ export default function StudentDirectoryOnly() {
 
   // ── grade folders ───────────────────────────────
   const activeAll   = students.filter(s => isActive(s));
+  // Headline totals are snapshot-only; row-derived counts feed folder
+  // lists and detail breakdowns only. '—' while the snapshot loads.
+  const displayActive = snapshotCounts ? snapshotCounts.active : '—';
+  const displayArchived = snapshotCounts ? snapshotCounts.archived : '—';
+  const displayTotal = snapshotCounts ? snapshotCounts.total : '—';
   const gradeStats  = activeAll.reduce((acc, s) => {
     const g = String(getGrade(s) || "").trim() || "Unknown";
     acc[g] = (acc[g] || 0) + 1;
@@ -178,8 +196,27 @@ export default function StudentDirectoryOnly() {
   }, {});
 
   const uniqueGrades = Object.keys(gradeStats).sort((a, b) =>
-    a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
+    a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }) // gradeStats includes archived rows
   );
+
+  // ID sequence check (archived-inclusive): gaps are shown as IDs with
+  // no record. No name or PII is ever invented for a missing ID. IDs are
+  // caller-supplied (GAS addStudent requires Enrollment No.) and deletes
+  // are soft (Status=false, row kept), so gaps stay traceable here.
+  const sequenceGaps = (gradeFilter !== 'ALL' && gradeFilter !== 'INACTIVE_ARCHIVE')
+    ? findSequenceGaps(students, normalizeGradeKey(gradeFilter))
+    : null;
+  const sequenceLabel = sequenceGaps
+    ? (sequenceGaps.capped
+      ? 'range too large to check'
+      : (sequenceGaps.present.length === 0
+        ? 'no IDs in this grade'
+        : (String(sequenceGaps.min).padStart(3, '0') + '–' + String(sequenceGaps.max).padStart(3, '0')
+          + (sequenceGaps.missing.length > 0
+            ? ' · Missing (no record): ' + sequenceGaps.missing.map(formatSeq).join(', ')
+            : ' · Complete, no gaps')
+          + (sequenceGaps.duplicates.length > 0 ? ' · Duplicates: ' + sequenceGaps.duplicates.map(formatSeq).join(', ') : ''))))
+    : '';
 
   const availableClasses = (gradeFilter !== "ALL" && gradeFilter !== "INACTIVE_ARCHIVE")
     ? [...new Set(students.filter(s => isActive(s) && String(getGrade(s)).trim() === gradeFilter).map(s => getClass(s)).filter(Boolean))].sort()
@@ -307,6 +344,8 @@ export default function StudentDirectoryOnly() {
               style={{ color: '#FFD700', letterSpacing: '0.2em', fontSize: '8px' }}>
               {gradeFilter === "ALL" ? "Master Directory" : gradeFilter === "INACTIVE_ARCHIVE" ? "Inactive Archive" : `GRADE ${gradeFilter} ${classFilter !== "ALL" ? `/ CLASS ${classFilter}` : ""}`}
             </p>
+            <p className="mt-2 text-[8px] uppercase tracking-widest text-white/70">Active {displayActive} · Archived {displayArchived} · Total {displayTotal}</p>
+            {snapshotFailed && (<p className="mt-2 text-[8px] uppercase tracking-widest text-white/70">Student totals unavailable - snapshot could not be loaded.</p>)}
           </div>
           <div className="absolute -right-10 -bottom-10 opacity-5" style={{ fontSize: '150px' }}>🎓</div>
         </div>
@@ -335,8 +374,15 @@ export default function StudentDirectoryOnly() {
             </button>
           </div>
         )}
+        {sequenceGaps && (
+          <div className="bg-white/5 border border-white/10 p-3 md:p-4 rounded-2xl mt-3">
+            <p className="text-white font-bold italic text-xs md:text-sm px-2">
+              ID sequence: {sequenceLabel}
+            </p>
+          </div>
+        )}
 
-        {/* Main folders */}
+        {/* Main folders (sequence strip above) */}
         {showGradesView && (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6 pb-20 animate-in fade-in zoom-in-95 duration-500">
             {uniqueGrades.map((g, idx) => (
@@ -351,7 +397,7 @@ export default function StudentDirectoryOnly() {
                 </div>
                 <h2 className="text-lg md:text-2xl font-black text-white italic mt-1 text-center">GRADE {g}</h2>
                 <div className="bg-black/50 px-3 py-1 rounded-full">
-                  <p className="tracking-widest uppercase font-bold" style={{ color: '#FFD700', fontSize: '8px' }}>{activeAll.filter(s => String(getGrade(s)).trim() === g).length} Active</p>
+                  <p className="tracking-widest uppercase font-bold" style={{ color: '#FFD700', fontSize: '8px' }}>{snapshotCounts ? (snapshotCounts.gradeCounts['G' + normalizeGradeKey(g)] || 0) : '—'} Active</p>
                 </div>
               </button>
             ))}
@@ -361,7 +407,7 @@ export default function StudentDirectoryOnly() {
               <div className="text-4xl filter grayscale">📂</div>
               <h2 className="text-lg md:text-2xl font-black text-rose-500 italic mt-1 text-center">ARCHIVE</h2>
               <div className="bg-rose-500/20 px-3 py-1 rounded-full">
-                <p className="tracking-widest uppercase font-bold text-rose-500" style={{ fontSize: '8px' }}>{students.filter(s => !isActive(s)).length} Inactive</p>
+                <p className="tracking-widest uppercase font-bold text-rose-500" style={{ fontSize: '8px' }}>{snapshotCounts ? snapshotCounts.archived : '—'} Inactive</p>
               </div>
             </button>
           </div>

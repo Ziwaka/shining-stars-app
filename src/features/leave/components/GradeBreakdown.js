@@ -51,12 +51,12 @@ export default function GradeBreakdown({ data, title, onPrint, onViewDetails }) 
                       onClick={() => onViewDetails && onViewDetails(u)}
                     >
                       <p className="font-black truncate">{u.name}</p>
-                      <p className="text-[8px] text-slate-400">{u.totalDays || 0} days</p>
+                      <p className="text-[10px] text-slate-400">{u.totalDays || 0} days</p>
                       {u.reason && u.reason !== '-' && (
                         <p className="text-[10px] text-slate-600 line-clamp-1">"{u.reason}"</p>
                       )}
                       {u.remark && u.remark !== '-' && u.remark !== '' && (
-                        <p className="text-amber-600 text-[8px] font-bold mt-1 flex items-start gap-1">
+                        <p className="text-amber-600 text-[10px] font-bold mt-1 flex items-start gap-1">
                           <span>✏️</span><span className="truncate">{u.remark}</span>
                         </p>
                       )}

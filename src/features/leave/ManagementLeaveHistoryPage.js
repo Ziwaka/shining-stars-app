@@ -3,6 +3,7 @@ import { useState, useMemo } from 'react';
 import { useDebounce } from 'use-debounce';
 import useLeaveData from '@/hooks/useLeaveData';
 import DurationBadge from '@/features/leave/components/DurationBadge';
+import { SkBlock } from '@/components/common/SkeletonLoader';
 import { formatDateDisplay, formatMMDate, getTodayMM } from '@/features/leave/components/DateHelpers';
 
 export default function HistoryPage() {
@@ -65,8 +66,11 @@ export default function HistoryPage() {
 
   if (loading) {
     return (
-      <div className="min-h-[400px] flex items-center justify-center">
-        <div className="text-4xl text-amber-500 animate-pulse">⌛ Loading...</div>
+      <div className="min-h-[400px] space-y-3 py-2" aria-label="Loading leave history">
+        <SkBlock tone="light" h={48} br={24} />
+        <SkBlock tone="light" h={96} br={16} />
+        <SkBlock tone="light" h={96} br={16} />
+        <SkBlock tone="light" h={96} br={16} />
       </div>
     );
   }
@@ -112,21 +116,21 @@ export default function HistoryPage() {
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className={`text-[9px] px-2 py-0.5 rounded-full font-black ${
+                      <span className={`text-[11px] px-2 py-0.5 rounded-full font-black ${
                         item.User_Type === 'STUDENT' ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-700'
                       }`}>
                         {item.User_Type}
                       </span>
                       <DurationBadge leave={item} />
                     </div>
-                    <span className={`text-[8px] px-2 py-0.5 rounded-full font-black uppercase ${
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-black uppercase ${
                       item.Status === 'Approved' ? 'bg-emerald-100 text-emerald-700' : item.Status === 'AWOL' ? 'bg-orange-100 text-orange-700' : 'bg-rose-100 text-rose-700'
                     }`}>
                       {item.Status}
                     </span>
                   </div>
                   <h4 className="font-black text-slate-900 text-base uppercase leading-tight mb-1">{item.Name}</h4>
-                  <p className="text-[9px] text-slate-400 font-bold mb-2">ID: {item.User_ID} · {item.Leave_Type}</p>
+                  <p className="text-[11px] text-slate-400 font-bold mb-2">ID: {item.User_ID} · {item.Leave_Type}</p>
                   <div className="bg-slate-50 p-2 rounded-lg text-[11px] italic text-slate-600 line-clamp-2 mb-2">
                     "{item.Reason || '—'}"
                   </div>
@@ -137,12 +141,12 @@ export default function HistoryPage() {
                     </div>
                   )}
                   {item.Attachment_Link && item.Attachment_Link !== '-' && (
-                    <a href={item.Attachment_Link} target="_blank" className="text-[9px] text-sky-500 underline font-black inline-block">
+                    <a href={item.Attachment_Link} target="_blank" className="text-[11px] text-sky-500 underline font-black inline-block">
                       📎 Attachment
                     </a>
                   )}
                   {item.originalStart !== item.originalEnd && (
-                    <p className="text-[8px] text-slate-400 mt-2 border-t border-slate-100 pt-1">
+                    <p className="text-[10px] text-slate-400 mt-2 border-t border-slate-100 pt-1">
                       📅 {formatDateDisplay(item.originalStart)} – {formatDateDisplay(item.originalEnd)}
                     </p>
                   )}

@@ -4,6 +4,7 @@ export {
   AUTH_STORAGE_KEY,
   clearStoredUser,
   getDefaultPathForRole,
+  logoutEverywhere,
   normalizeUser,
   readStoredUser,
   saveStoredUser,

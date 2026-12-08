@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { PROFILE_NOT_FOUND_MY, HOUSE_NOT_ASSIGNED_MY } from '@/lib/sessionProfile';
 
 /**
  * Shining Stars - Student School Dashboard (v53.0 Perfect Alignment)
@@ -13,6 +14,7 @@ export default function StudentSchoolDashboard() {
   const [user, setUser] = useState(null);
   const [myHouse, setMyHouse] = useState("SYNCING..."); 
   const [loading, setLoading] = useState(true);
+  const [annsFailed, setAnnsFailed] = useState(false);
 
   // States
   const [houseTotals, setHouseTotals] = useState({
@@ -87,6 +89,7 @@ export default function StudentSchoolDashboard() {
         const dirRes = await fetchSheet("Student_Directory");
         const ptsRes = await fetchSheet("House_Points");
         const annRes = await fetchSheet("Announcements");
+        if (!annRes.success) setAnnsFailed(true);
 
         // Fetch house config from System_Config via GAS
         const cfgRes = await fetch(WEB_APP_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({ action: 'getHouseConfig' }) });
@@ -99,9 +102,12 @@ export default function StudentSchoolDashboard() {
 
         // 1. Build Student Directory Lookup Map
         const studentHouseMap = {};
-        let currentHouse = "UNASSIGNED";
+        let currentHouse = (authUser && authUser.House) || '';
+        let sawMe = false;
+        let dirLoaded = false;
 
         if (dirRes.success && Array.isArray(dirRes.data)) {
+          dirLoaded = true;
           dirRes.data.forEach(student => {
             const sid1 = student['Student_ID']?.toString().trim();
             const sid2 = student['Enrollment No.']?.toString().trim();
@@ -109,10 +115,10 @@ export default function StudentSchoolDashboard() {
             
             if (sid1 && house) studentHouseMap[sid1] = house;
             if (sid2 && house) studentHouseMap[sid2] = house;
-            if ((sid1 === myID || sid2 === myID) && house) currentHouse = house;
+            if (sid1 === myID || sid2 === myID) { sawMe = true; if (house) currentHouse = house; }
           });
         }
-        setMyHouse(currentHouse);
+        setMyHouse(dirLoaded && !sawMe ? PROFILE_NOT_FOUND_MY : (currentHouse || HOUSE_NOT_ASSIGNED_MY));
 
         // 2. Process House Points
         if (ptsRes.success && Array.isArray(ptsRes.data)) {
@@ -233,7 +239,7 @@ export default function StudentSchoolDashboard() {
                      <p className="text-sm md:text-base leading-relaxed italic" style={{ color: isPriority ? '#B91C1C' : '#334155' }}>"{ann.Message}"</p>
                   </div>
                 );
-              }) : <div className="col-span-full text-center py-20 opacity-30 text-2xl uppercase italic text-[#020617]">No New Announcements</div>}
+              }) : <div className="col-span-full text-center py-20 opacity-30 text-2xl uppercase italic text-[#020617]">{annsFailed ? 'ကြေညာချက် ရယူ၍ မရပါ — ချိတ်ဆက်မှု/ခွင့်ပြုချက်ကို စစ်ဆေးပါ' : 'No New Announcements'}</div>}
            </div>
         </div>
 
