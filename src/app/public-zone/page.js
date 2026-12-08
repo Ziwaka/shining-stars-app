@@ -91,6 +91,17 @@ export default function PublicZoneMenu() {
           </div>
         </Link>
 
+        <Link href="/public-zone/version-history">
+          <div style={{...S.card,borderBottom:'6px solid #6366f1',cursor:'pointer',display:'flex',alignItems:'center',gap:'16px'}}>
+            <div style={{fontSize:'36px',flexShrink:0}}>📜</div>
+            <div>
+              <p style={{fontWeight:900,fontSize:'15px',color:'#020617',marginBottom:'3px'}}>ဗားရှင်းမှတ်တမ်း</p>
+              <p style={{fontSize:'11px',color:'#94a3b8'}}>အပ်ဒိတ်မှတ်တမ်းနှင့် ဗားရှင်းနံပါတ်ကို ကြည့်ရန်</p>
+              <p style={{fontSize:'9px',color:'#6366f1',fontWeight:900,marginTop:'4px',textTransform:'uppercase',letterSpacing:'0.1em'}}>ကြည့်ရှုရန် →</p>
+            </div>
+          </div>
+        </Link>
+
         {/* Recent announcements preview */}
         {announcements.length > 0 && (
           <div>

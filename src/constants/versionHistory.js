@@ -1,0 +1,418 @@
+// Shining Stars - Version History data.
+// Display version "1.00.00" is the user-facing form. package.json uses
+// the semver form "1.0.0". Both forms name the same release; do not
+// write the two forms inconsistently elsewhere.
+//
+// Numbering basis: 1.00.00 was chosen because there are zero releases
+// or tags on record, 0.1.0 is the untouched scaffold default, and the
+// 5.x numbers are contradictory per-file counters (v73.0, v68.0,
+// v53.0, v9.0, Code.gs v3/v2.5) with no single app version behind
+// them. No "v5.02" string exists in the frontend code. If a 5.x
+// number is ever ordered instead, record that order as the basis,
+// never as evidence.
+//
+// HISTORY NOTE (comment only, NOT a user-visible change line):
+// All 98 commits were re-read from the GitHub commit list pages on
+// 2026-12-08 by the repair worker, in 4 paginated windows
+// (35 + 35 + 2 + 26 = 98, no hash repeated, dates continuous,
+// last window ending at the root commit add2973, the next cursor
+// returning an empty page). The repository page reported 98, so
+// the counts AGREE: the earlier 63-vs-98 discrepancy is RESOLVED.
+// The earlier 63 was an incomplete pagination read that missed the
+// 35-commit window of Mar 20 - Mar 10, 2026. Entry page reached
+// from the repository URL supplied in the build order; later pages
+// followed with position cursors built from the last-seen commit
+// full hash (read from its own commit page) plus the count already
+// read. No clone was made, the zip .git directory was never read,
+// and commit bodies and commit times were not read: only the list
+// date group, the message title and the short hash per commit.
+// The historical entries below are grouped by the list date, in
+// newest-first order, with the message titles copied verbatim
+// (vague titles stay vague, spellings stay as written) and no
+// token promoted into a version number: "Updating App V1.2" is
+// only a message title, never a version. Five message titles name
+// permission or CVE mechanics and are WITHHELD from the rendered
+// lines under the standing rule that no admin, permission, session
+// or token wording appears in the public list; their full verbatim
+// titles are preserved in the table below, their hashes stay in
+// the hash lists, and in those three date groups the rendered
+// lines and the hash list do not pair one-to-one - exact pairing
+// is in this table. Withheld hashes: 8d2cf20, 47b8a3c, 5f977b5,
+// b88e10c, 15da867. The zip tree was NOT proven equal to GitHub
+// HEAD 1abb9e4 (text-only reading, .git excluded), so this file
+// keeps its existing guard and adds no base-commit SHA guard.
+//
+// VERBATIM COMMIT TABLE (date, short hash, message title):
+// 2026-09-11 1abb9e4 Update ManagementLeaveAnalysisPage.js
+// 2026-09-11 cca68c8 Update ManagementLeaveSubmitPage.js
+// 2026-09-11 ce15a99 Update StaffNotesPage.js
+// 2026-09-11 599d04b Update StaffNotesPage.js
+// 2026-09-10 90764de Update StaffStudentDetailPage.js
+// 2026-09-10 394a8a2 Update StudentPerformancePage.js
+// 2026-09-10 9a790b3 Update StudentPerformancePage.js
+// 2026-06-20 c937d6d Analytic Change
+// 2026-06-20 b210be4 update student performace page for staff
+// 2026-06-20 07b76c5 mgt performance
+// 2026-06-20 495bebe Student Performance Upgrade
+// 2026-06-20 041a208 Exam Record and Student Detail Changes
+// 2026-06-19 7e3d663 Total Change
+// 2026-04-28 92f0938 Fixed Date Helper
+// 2026-04-28 be2af01 fix i think
+// 2026-04-28 d44afb8 Update
+// 2026-04-27 8d787d8 Update page.js
+// 2026-04-20 a974175 Warning Features
+// 2026-04-20 d8266aa Staff Leave Page Update
+// 2026-04-20 9ebe68a Mgt Leave Page Update
+// 2026-04-20 4aac61d major update
+// 2026-04-20 4617d73 Update leave page.js
+// 2026-03-21 813cee1 Update
+// 2026-03-20 3311e7f ၁၁
+// 2026-03-20 b1b540a ၁၀
+// 2026-03-20 83af72e 7
+// 2026-03-20 cbe01f1 Vercel Update again
+// 2026-03-20 5caf4b0 inv push
+// 2026-03-20 15a9454 Inv
+// 2026-03-20 d1bd81c Update page.js
+// 2026-03-20 5a63f8c Version Fix
+// 2026-03-20 8d2cf20 V5 Permission Fix
+// 2026-03-20 fe6550b Inventory Update
+// 2026-03-20 de95351 Leave Dashboard
+// 2026-03-20 47b8a3c Permission Fixed
+// 2026-03-20 9b0967c V4
+// 2026-03-20 d4e8da9 Major Update 4
+// 2026-03-19 81754c4 Version 3 Update
+// 2026-03-19 316537e Major Update 4
+// 2026-03-19 f41bd67 Update page.js
+// 2026-03-19 1a97105 Function Update
+// 2026-03-18 86a9ac1 major update
+// 2026-03-17 2acb447 17326
+// 2026-03-17 b4dd5ec staff vehicle
+// 2026-03-17 009a131 vendor update
+// 2026-03-17 b285f68 Major Update
+// 2026-03-16 d2e9b91 Major Update
+// 2026-03-13 d17d71a Update page.js
+// 2026-03-13 e2456b5 Update page.js
+// 2026-03-13 73483fb Update page.js
+// 2026-03-13 032ad5a Update page.js
+// 2026-03-13 a725030 Update page.js
+// 2026-03-13 5f977b5 timetable, inventory, permission update
+// 2026-03-12 4284a0f 1232026 Update
+// 2026-03-12 e19a28e UI Change
+// 2026-03-11 1099a73 update layout
+// 2026-03-11 91e96e5 Update page.js
+// 2026-03-11 873930f Update page.js
+// 2026-03-11 dd86f4c Update page.js
+// 2026-03-11 f05a487 Update page.js
+// 2026-03-11 4b7e21d Update page.js
+// 2026-03-11 aa13260 Update page.js
+// 2026-03-11 f9bc938 Update page.js
+// 2026-03-11 1fec9a3 Update page.js
+// 2026-03-11 df55f66 Major Update
+// 2026-03-10 ef16333 Update page.js
+// 2026-03-10 de855dd Update page.js
+// 2026-03-10 f559beb Update page.js
+// 2026-03-10 00e19a6 Update page.js
+// 2026-03-10 f0d7dee Update page.js
+// 2026-03-10 6a75485 Major Update
+// 2026-03-08 a143ab2 changes
+// 2026-03-07 53bd974 Update page.js
+// 2026-03-07 aa80ae9 Update page.js
+// 2026-03-07 c62c399 Update page.js
+// 2026-03-07 19027ff Create photo upload page.js
+// 2026-03-07 68f7577 Major Update 3
+// 2026-03-07 9d8edbc Update layout.js
+// 2026-03-07 25acc22 major update 2
+// 2026-03-07 1000c24 major update
+// 2026-03-01 840fa05 layout fix
+// 2026-03-01 b88e10c Merge pull request #1 from Ziwaka/vercel/react-server-components-cve-vu-lrvcfp
+// 2026-03-01 15da867 Fix React Server Components CVE vulnerabilities
+// 2026-03-01 bbc8bc0 Update page.js
+// 2026-03-01 dc291e6 Update page.js
+// 2026-03-01 90eab34 Updating App V1.2
+// 2026-02-26 6185bf9 Update layout.js
+// 2026-02-26 999e499 Update page.js
+// 2026-02-26 5aae571 page.js
+// 2026-02-26 bea14c4 layout.js
+// 2026-02-26 1ecc6af page.js
+// 2026-02-26 bda7689 layout.js
+// 2026-02-26 fec7373 logo.jpg
+// 2026-02-26 ac2c582 layout.js
+// 2026-02-26 7049c07 layout.js
+// 2026-02-26 7926609 layout.js
+// 2026-02-26 0e127e7 page.js
+// 2026-02-26 add2973 Add files via upload
+//
+// NEW-ENTRY NOTE (comment only): the change lines of the 1.00.00
+// entry below state the final revised scope of splits 1 and 2 in
+// neutral user-facing wording only, as ordered in the urgent
+// update of 2026-12-08, with all admin items removed and no
+// mechanics detail. If splits 1 and 2 revise their scope after
+// this file was built, re-check this list one-to-one against
+// their final verified scope before delivery. The Leave UI/UX
+// line is PROVISIONAL pending the same one-to-one re-check
+// against Builder 2's final verified Leave redesign scope.
+
+export const CURRENT_APP_VERSION = '1.00.00';
+
+export const VERSION_HISTORY = [
+  {
+    version: null,
+    date: '2026-09-11',
+    changes: [
+      'Update ManagementLeaveAnalysisPage.js',
+      'Update ManagementLeaveSubmitPage.js',
+      'Update StaffNotesPage.js',
+      'Update StaffNotesPage.js',
+    ],
+    commits: ['1abb9e4', 'cca68c8', 'ce15a99', '599d04b'],
+  },
+  {
+    version: null,
+    date: '2026-09-10',
+    changes: [
+      'Update StaffStudentDetailPage.js',
+      'Update StudentPerformancePage.js',
+      'Update StudentPerformancePage.js',
+    ],
+    commits: ['90764de', '394a8a2', '9a790b3'],
+  },
+  {
+    version: null,
+    date: '2026-06-20',
+    changes: [
+      'Analytic Change',
+      'update student performace page for staff',
+      'mgt performance',
+      'Student Performance Upgrade',
+      'Exam Record and Student Detail Changes',
+    ],
+    commits: ['c937d6d', 'b210be4', '07b76c5', '495bebe', '041a208'],
+  },
+  {
+    version: null,
+    date: '2026-06-19',
+    changes: [
+      'Total Change',
+    ],
+    commits: ['7e3d663'],
+  },
+  {
+    version: null,
+    date: '2026-04-28',
+    changes: [
+      'Fixed Date Helper',
+      'fix i think',
+      'Update',
+    ],
+    commits: ['92f0938', 'be2af01', 'd44afb8'],
+  },
+  {
+    version: null,
+    date: '2026-04-27',
+    changes: [
+      'Update page.js',
+    ],
+    commits: ['8d787d8'],
+  },
+  {
+    version: null,
+    date: '2026-04-20',
+    changes: [
+      'Warning Features',
+      'Staff Leave Page Update',
+      'Mgt Leave Page Update',
+      'major update',
+      'Update leave page.js',
+    ],
+    commits: ['a974175', 'd8266aa', '9ebe68a', '4aac61d', '4617d73'],
+  },
+  {
+    version: null,
+    date: '2026-03-21',
+    changes: [
+      'Update',
+    ],
+    commits: ['813cee1'],
+  },
+  {
+    version: null,
+    date: '2026-03-20',
+    changes: [
+      '၁၁',
+      '၁၀',
+      '7',
+      'Vercel Update again',
+      'inv push',
+      'Inv',
+      'Update page.js',
+      'Version Fix',
+      'Inventory Update',
+      'Leave Dashboard',
+      'V4',
+      'Major Update 4',
+    ],
+    commits: ['3311e7f', 'b1b540a', '83af72e', 'cbe01f1', '5caf4b0', '15a9454', 'd1bd81c', '5a63f8c', '8d2cf20', 'fe6550b', 'de95351', '47b8a3c', '9b0967c', 'd4e8da9'],
+  },
+  {
+    version: null,
+    date: '2026-03-19',
+    changes: [
+      'Version 3 Update',
+      'Major Update 4',
+      'Update page.js',
+      'Function Update',
+    ],
+    commits: ['81754c4', '316537e', 'f41bd67', '1a97105'],
+  },
+  {
+    version: null,
+    date: '2026-03-18',
+    changes: [
+      'major update',
+    ],
+    commits: ['86a9ac1'],
+  },
+  {
+    version: null,
+    date: '2026-03-17',
+    changes: [
+      '17326',
+      'staff vehicle',
+      'vendor update',
+      'Major Update',
+    ],
+    commits: ['2acb447', 'b4dd5ec', '009a131', 'b285f68'],
+  },
+  {
+    version: null,
+    date: '2026-03-16',
+    changes: [
+      'Major Update',
+    ],
+    commits: ['d2e9b91'],
+  },
+  {
+    version: null,
+    date: '2026-03-13',
+    changes: [
+      'Update page.js',
+      'Update page.js',
+      'Update page.js',
+      'Update page.js',
+      'Update page.js',
+    ],
+    commits: ['d17d71a', 'e2456b5', '73483fb', '032ad5a', 'a725030', '5f977b5'],
+  },
+  {
+    version: null,
+    date: '2026-03-12',
+    changes: [
+      '1232026 Update',
+      'UI Change',
+    ],
+    commits: ['4284a0f', 'e19a28e'],
+  },
+  {
+    version: null,
+    date: '2026-03-11',
+    changes: [
+      'update layout',
+      'Update page.js',
+      'Update page.js',
+      'Update page.js',
+      'Update page.js',
+      'Update page.js',
+      'Update page.js',
+      'Update page.js',
+      'Update page.js',
+      'Major Update',
+    ],
+    commits: ['1099a73', '91e96e5', '873930f', 'dd86f4c', 'f05a487', '4b7e21d', 'aa13260', 'f9bc938', '1fec9a3', 'df55f66'],
+  },
+  {
+    version: null,
+    date: '2026-03-10',
+    changes: [
+      'Update page.js',
+      'Update page.js',
+      'Update page.js',
+      'Update page.js',
+      'Update page.js',
+      'Major Update',
+    ],
+    commits: ['ef16333', 'de855dd', 'f559beb', '00e19a6', 'f0d7dee', '6a75485'],
+  },
+  {
+    version: null,
+    date: '2026-03-08',
+    changes: [
+      'changes',
+    ],
+    commits: ['a143ab2'],
+  },
+  {
+    version: null,
+    date: '2026-03-07',
+    changes: [
+      'Update page.js',
+      'Update page.js',
+      'Update page.js',
+      'Create photo upload page.js',
+      'Major Update 3',
+      'Update layout.js',
+      'major update 2',
+      'major update',
+    ],
+    commits: ['53bd974', 'aa80ae9', 'c62c399', '19027ff', '68f7577', '9d8edbc', '25acc22', '1000c24'],
+  },
+  {
+    version: null,
+    date: '2026-03-01',
+    changes: [
+      'layout fix',
+      'Update page.js',
+      'Update page.js',
+      'Updating App V1.2',
+    ],
+    commits: ['840fa05', 'b88e10c', '15da867', 'bbc8bc0', 'dc291e6', '90eab34'],
+  },
+  {
+    version: null,
+    date: '2026-02-26',
+    changes: [
+      'Update layout.js',
+      'Update page.js',
+      'page.js',
+      'layout.js',
+      'page.js',
+      'layout.js',
+      'logo.jpg',
+      'layout.js',
+      'layout.js',
+      'layout.js',
+      'page.js',
+      'Add files via upload',
+    ],
+    commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.00',
+    date: '2026-12-08',
+    changes: [
+      'ဗားရှင်းမှတ်တမ်း စာမျက်နှာ အသစ် — အများပြည်သူ ဇုန်မှ ကြည့်နိုင်သည်',
+      'ဤဗားရှင်းမှ စ၍ ဗားရှင်းနံပါတ်ကို 1.00.00 အဖြစ် သတ်မှတ်ထားသည်',
+      'Login မဝင်ဘဲ အချက်အလက်များ ကြည့်နိုင်ခြင်းကို ပိတ်ထားသည်',
+      'မလိုအပ်သော ကိုယ်ရေးအချက်အလက်များကို စာမျက်နှာများတွင် မပြတော့ပါ',
+      'ခွင့်ရက်တွက်ချက်မှု မှန်ကန်အောင် ပြင်ဆင်ထားသည်',
+      'ခွင့်စာမျက်နှာများကို ပိုမိုရှင်းလင်းပြီး ဖတ်ရလွယ်ကူအောင် ပြင်ဆင်ထားသည်',
+      'အရေအတွက်ပြချက်များ တစ်ခုနှင့်တစ်ခု ကိုက်ညီအောင် ပြင်ဆင်ထားသည်',
+      'ID နံပါတ်စဉ်တွင် ကွာဟချက်ရှိလျှင် အမှန်အတိုင်း ပြသထားသည်',
+      'ထပ်နေသော အညွှန်းစာသားများကို ဖယ်ရှားထားသည်',
+      'ကျောင်းသားပရိုဖိုင်း စာမျက်နှာတွင် အချက်အလက် ပြသမှု မှန်ကန်အောင် ပြင်ဆင်ထားသည်',
+      'အချိန်ဇယားတွင် အတန်းအလိုက် ပြသမှု မှန်ကန်အောင် ပြင်ဆင်ထားသည်',
+      'အချက်အလက် မရှိသော စာမျက်နှာများတွင် ရှင်းလင်းသော အသိပေးချက် ပြသထားသည်',
+      'စာမျက်နှာများ ဖွင့်နေစဉ် တင်နေကြောင်း အရိပ်ပြသမှု ထည့်သွင်းထားသည်',
+    ],
+    commits: [],
+  },
+];
