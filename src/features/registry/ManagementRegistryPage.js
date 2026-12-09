@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { clearStoredUser } from '@/features/users/auth';
 import { getTodayMM } from '@/lib/dateUtils';
 import { uploadToCloudinary, getPhotoUrl } from '@/lib/cloudinary';
 
@@ -85,6 +86,13 @@ export default function RegistryPage() {
   const [modal, setModal]       = useState(null);
   const [form, setForm]         = useState({});
   const [uploading, setUploading] = useState(false);
+  const [resetPw, setResetPw] = useState('');
+  const [resetConfirm, setResetConfirm] = useState('');
+  const [resetShowPw, setResetShowPw] = useState(false);
+  const [resetShowConfirm, setResetShowConfirm] = useState(false);
+  const [resetError, setResetError] = useState('');
+  const [resetDone, setResetDone] = useState('');
+  const [resetting, setResetting] = useState(false);
 
   const showMsg = (text, type = 'ok') => { setMsg({ text, type }); setTimeout(() => setMsg(null), 3500); };
   const setF = (k, v) => setForm(f => ({ ...f, [k]: v }));
@@ -103,6 +111,8 @@ export default function RegistryPage() {
     } catch(e) { showMsg('Load မအောင်မြင်ပါ', 'err'); }
     finally { setLoading(false); }
   }, []);
+
+  useEffect(() => { setResetPw(''); setResetConfirm(''); setResetError(''); setResetDone(''); setResetShowPw(false); setResetShowConfirm(false); }, [modal]);
 
   useEffect(() => {
     const raw = localStorage.getItem('user') || sessionStorage.getItem('user');
@@ -177,6 +187,25 @@ export default function RegistryPage() {
       else showMsg(res.message || 'မအောင်မြင်ပါ', 'err');
     } catch(e) { showMsg(e.toString(), 'err'); }
     finally { setSaving(false); }
+  };
+
+  const resetPassword = async () => {
+    setResetError(''); setResetDone('');
+    const isEdit = modal === 'editStu' || modal === 'editStaff';
+    if (!isEdit) return;
+    const isStu = modal === 'editStu';
+    const targetUsername = isStu ? (form['Enrollment No.'] || form.Student_ID || '') : (form.Staff_ID || form.Username || '');
+    if (!resetPw || !resetConfirm) { setResetError('Please fill in all fields.'); return; }
+    if (resetPw.trim().length < 6) { setResetError('Password အသစ် အနည်းဆုံး ၆ လုံး ရှိရမည်'); return; }
+    if (resetPw !== resetConfirm) { setResetError('Password အသစ်များ တူညီမှုမရှိပါ'); return; }
+    setResetting(true);
+    try {
+      const res = await gas('changePassword', { targetUsername, targetRole: isStu ? 'student' : 'staff', newPassword: resetPw.trim() });
+      if (res && (res.code === 'SESSION_REQUIRED' || res.code === 'FORBIDDEN')) { clearStoredUser(); router.push('/login'); return; }
+      if (res && res.success) { setResetDone(res.message || 'Password ပြောင်းပြီးပါပြီ'); setResetPw(''); setResetConfirm(''); }
+      else setResetError((res && res.message) || 'မအောင်မြင်ပါ');
+    } catch (e) { setResetError('မအောင်မြင်ပါ'); }
+    finally { setResetting(false); }
   };
 
   const toggleStatus = async (item, setActive) => {
@@ -262,6 +291,30 @@ export default function RegistryPage() {
                 <div style={g2}><Field label="Phone" fkey="Phone" /><Field label="Email" fkey="Email" type="email" /></div>
                 <div><label style={S.label}>Status</label><select style={S.select} value={String(form.Status)} onChange={e => setF('Status', e.target.value === 'true')}><option value="true">Active</option><option value="false">Inactive</option></select></div>
               </>
+            )}
+            {isEdit && isMgt && (
+              <div style={{ borderTop:'1px solid rgba(255,255,255,0.1)', paddingTop:16, marginTop:4, display:'flex', flexDirection:'column', gap:12 }}>
+                <h3 style={{ fontSize:14, fontWeight:900, margin:0 }}>🔑 Password ပြန်သတ်မှတ်ခြင်း</h3>
+                <p style={{ fontSize:11, color:'rgba(255,255,255,0.7)', margin:0 }}>Password အသစ်ဖြင့် တိုက်ရိုက် ဝင်ရောက်နိုင်ပါသည် — Password ပြောင်းရန် မလိုအပ်ပါ။ အသုံးပြုသူ၏ လက်ရှိ ဝင်ရောက်မှုများ ထွက်သွားမည်။</p>
+                <p style={{ fontSize:11, color:'rgba(255,255,255,0.7)', margin:0 }}>Save နှိပ်စရာ မလိုပါ — အောက်ပါခလုတ်နှိပ်လိုက်တာနှင့် ချက်ချင်း ပြောင်းလဲမည်။</p>
+                <div>
+                  <label style={S.label}>Password အသစ်</label>
+                  <div style={{ position:'relative' }}>
+                    <input style={{ ...S.input, paddingRight:'4rem' }} type={resetShowPw ? 'text' : 'password'} value={resetPw} onChange={e => setResetPw(e.target.value)} placeholder="Password အသစ်" />
+                    <button type="button" aria-label={resetShowPw ? 'Hide password' : 'Show password'} onClick={() => setResetShowPw(!resetShowPw)} style={{ position:'absolute', right:0, top:'50%', transform:'translateY(-50%)', fontSize:'10px', color:'rgba(251,191,36,0.85)', background:'none', border:'none', cursor:'pointer', padding:'0.25rem' }}>{resetShowPw ? 'Hide' : 'Show'}</button>
+                  </div>
+                </div>
+                <div>
+                  <label style={S.label}>Password အသစ် အတည်ပြုပါ</label>
+                  <div style={{ position:'relative' }}>
+                    <input style={{ ...S.input, paddingRight:'4rem' }} type={resetShowConfirm ? 'text' : 'password'} value={resetConfirm} onChange={e => setResetConfirm(e.target.value)} placeholder="Password အသစ် အတည်ပြုပါ" />
+                    <button type="button" aria-label={resetShowConfirm ? 'Hide password' : 'Show password'} onClick={() => setResetShowConfirm(!resetShowConfirm)} style={{ position:'absolute', right:0, top:'50%', transform:'translateY(-50%)', fontSize:'10px', color:'rgba(251,191,36,0.85)', background:'none', border:'none', cursor:'pointer', padding:'0.25rem' }}>{resetShowConfirm ? 'Hide' : 'Show'}</button>
+                  </div>
+                </div>
+                {resetError && (<div style={{ padding:'10px 14px', borderRadius:12, background:'rgba(239,68,68,0.15)', border:'1px solid rgba(239,68,68,0.25)', color:'#f87171', fontSize:11, fontWeight:700, textAlign:'center' }}>{resetError}</div>)}
+                {resetDone && (<div style={{ padding:'10px 14px', borderRadius:12, background:'rgba(52,211,153,0.15)', border:'1px solid rgba(52,211,153,0.25)', color:'#34d399', fontSize:11, fontWeight:700, textAlign:'center' }}>{resetDone}</div>)}
+                <button style={{ ...S.btn }} onClick={resetPassword} disabled={resetting}>{resetting ? 'Saving...' : 'Password ပြန်သတ်မှတ်မည်'}</button>
+              </div>
             )}
             <button style={{ ...S.btn, marginTop:8 }} onClick={isStu ? saveStudent : saveStaff} disabled={saving || uploading}>
               {saving ? 'Saving...' : (isEdit ? '💾 Update' : '➕ Add')}

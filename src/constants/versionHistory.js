@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.04';
+export const CURRENT_APP_VERSION = '1.00.05';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,19 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.05',
+    date: '2026-12-09',
+    changes: [
+      'အကောင့်ဝင်ပြီးနောက် Password ပြောင်းရန် အတင်းအကျပ် တောင်းဆိုခြင်း ဖြုတ်လိုက်ပါပြီ',
+      'မှတ်ပုံတင်စာရင်းမှ Password ပြန်သတ်မှတ်နိုင်ပါပြီ',
+      'Password ပြောင်းသည့် စာမျက်နှာတွင် ပြောင်းလဲရန် မလိုအပ်တော့ကြောင်း ပြသထားသည်',
+      'Removed the forced password-change step after sign-in',
+      'Added password reset in the registry',
+      'The change-password page no longer presents the change as required',
+    ],
+    commits: [],
   },
   {
     version: '1.00.04',

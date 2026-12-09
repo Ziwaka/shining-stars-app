@@ -73,7 +73,7 @@ export default function ChangePasswordPage() {
       <div className="w-full" style={{ maxWidth: '340px' }}>
         <h1 style={{ fontFamily: 'Georgia,serif', fontSize: '1.8rem', fontWeight: 700, color: '#fff', textAlign: 'center', marginBottom: '0.5rem' }}>Change Password</h1>
         <p style={{ fontFamily: 'Georgia,serif', fontSize: '0.7rem', color: 'rgba(255,255,255,0.6)', textAlign: 'center', marginBottom: '1.5rem' }}>
-          {displayName ? ('Signed in as ' + displayName + ' — please set a new password.') : 'Please set a new password before continuing.'}
+          {displayName ? ('Signed in as ' + displayName + ' — you can change your password here.') : 'You can change your password here.'}
         </p>
         <form onSubmit={handleChange}>
           <div style={{ marginBottom: '1.25rem' }}>

@@ -56,10 +56,6 @@ export default function AuthGate({
             if (k.indexOf('Can_') === 0) serverUser[k] = serverUser.perms[k];
           });
         }
-        if (result.mustChangePassword === true || serverUser.mustChangePassword === true) {
-          router.replace('/login/change-password');
-          return;
-        }
         const roles = allowedRoleKey ? allowedRoleKey.split('|') : [];
         const allowed = roles.length === 0 || roles.includes(serverRole);
         const pageAllowed = !checkPagePermission || hasPageAccess(serverUser, pathname);

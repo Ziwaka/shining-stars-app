@@ -44,10 +44,6 @@ export default function LoginPage() {
         const serverUser = result && (result.user || result.data || null);
         const serverRole = String((serverUser && (serverUser.userRole || serverUser.role)) || '').toLowerCase();
         if (result && result.success && serverUser && serverRole) {
-          if (result.mustChangePassword === true || (serverUser && serverUser.mustChangePassword === true)) {
-            router.push('/login/change-password');
-            return;
-          }
           const validatedUser = result.user || serverUser;
           if (result.permissions) {
             Object.keys(result.permissions).forEach(function (k) {
@@ -111,10 +107,6 @@ export default function LoginPage() {
         if (serverRole && serverRole !== selectedRole) {
           await discardSession();
           setError('ဝင်ရောက်မှု မအောင်မြင်ပါ');
-          return;
-        }
-        if (result.mustChangePassword === true) {
-          router.push('/login/change-password');
           return;
         }
         const validatedUser = result.user;
