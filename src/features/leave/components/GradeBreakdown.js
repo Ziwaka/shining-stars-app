@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { formatDateDisplay } from './DateHelpers';
 
-export default function GradeBreakdown({ data, title, onPrint, onViewDetails }) {
+export default function GradeBreakdown({ data, title, onPrint, onViewDetails, unitLabel = 'ဦး' }) {
   const [modalGrade, setModalGrade] = useState(null);
   const [modalUsers, setModalUsers] = useState([]);
 
@@ -40,7 +40,7 @@ export default function GradeBreakdown({ data, title, onPrint, onViewDetails }) 
                     {grade === 'Unknown' ? 'အတန်းမသတ်မှတ်ရသေး' : `Grade ${grade}`}
                   </span>
                   <span className="text-sm bg-slate-100 px-3 py-1 rounded-full font-black">
-                    {users.length} ဦး
+                    {users.length} {unitLabel}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -90,7 +90,7 @@ export default function GradeBreakdown({ data, title, onPrint, onViewDetails }) 
             <div className="flex justify-between items-center p-5 border-b border-slate-200 shrink-0">
               <h4 className="text-lg font-black text-slate-900">
                 {modalGrade === 'Unknown' ? 'အတန်းမသတ်မှတ်ရသေး' : `Grade ${modalGrade}`}
-                <span className="ml-2 text-sm font-normal text-slate-500">({modalUsers.length} ဦး)</span>
+                <span className="ml-2 text-sm font-normal text-slate-500">({modalUsers.length} {unitLabel})</span>
               </h4>
               <button onClick={closeModal} className="text-slate-400 hover:text-slate-600 text-xl w-11 h-11 flex items-center justify-center shrink-0">✕</button>
             </div>

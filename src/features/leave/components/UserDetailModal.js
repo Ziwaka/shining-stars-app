@@ -14,7 +14,7 @@ export default function UserDetailModal({ user, onClose }) {
   const [tab, setTab] = useState('history');
   if (!user) return null;
 
-  const reasons = (user.reasons || []).slice().sort((a,b) => (b.start > a.start ? 1 : -1));
+  const reasons = ((user.allReasons || user.reasons) || []).slice().sort((a,b) => (b.start > a.start ? 1 : -1));
   const approved = reasons.filter(r => r.status === 'Approved');
   const awol     = reasons.filter(r => r.status === 'AWOL');
   const rejected = reasons.filter(r => r.status === 'Rejected');

@@ -44,7 +44,7 @@ export default function StudentHome() {
     if (u.userRole !== 'student') { router.push('/login'); return; }
     setUser(u);
     fetchData(u);
-  }, []);
+  }, [router]);
 
   const fetchData = async (u) => {
     const myID = (u.Student_ID || u['Enrollment No.'] || '').toString().trim();
@@ -255,7 +255,7 @@ export default function StudentHome() {
                 <div style={{ flex:1 }}>
                   <p style={{ fontWeight:800, fontSize:'13px', color:C.ink,
                                margin:'0 0 2px' }}>{c.label}</p>
-                  <p style={{ fontSize:'10px', color:C.muted, margin:0 }}>{c.sublabel}</p>
+                  <p style={{ fontSize:'10px', color:C.mid, margin:0 }}>{c.sublabel}</p>
                 </div>
                 <span style={{ color:C.faint, fontSize:'18px', fontWeight:300 }}>›</span>
               </button>

@@ -209,7 +209,7 @@ export default function AnalyticsPage() {
     const u = JSON.parse(saved);
     if (u.userRole !== 'management') { router.push('/login'); return; }
     fetchData();
-  }, []);
+  }, [router]);
 
   const fetchData = async () => {
     setLoading(true);
@@ -266,7 +266,7 @@ export default function AnalyticsPage() {
         </button>
         <div style={{textAlign:'center'}}>
           <p style={{fontWeight:900,fontSize:'14px',textTransform:'uppercase',letterSpacing:'0.2em',margin:0,color:C.gold}}>Intelligence</p>
-          {updated && <p style={{fontSize:'9px',color:C.muted,margin:'2px 0 0',letterSpacing:'0.05em'}}>Synced {updated}</p>}
+          {updated && <p style={{fontSize:'10px',color:C.muted,margin:'2px 0 0',letterSpacing:'0.05em'}}>Synced {updated}</p>}
         </div>
         <button onClick={fetchData} style={{background:C.surf2,border:`1px solid ${C.border}`,color:C.text,borderRadius:'10px',cursor:'pointer',fontSize:'14px',width:'36px',height:'36px',display:'flex',alignItems:'center',justifyContent:'center'}}>
           ↻
@@ -274,7 +274,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Tabs */}
-      <div style={{flexShrink:0,display:'flex',gap:'8px',padding:'12px 16px',overflowX:'auto',background:`linear-gradient(to bottom, ${C.bg}, transparent)`}}>
+      <div style={{flexShrink:0,display:'flex',flexWrap:'wrap',gap:'8px',padding:'12px 16px',background:`linear-gradient(to bottom, ${C.bg}, transparent)`}}>
         {TABS.map(t => (
           <button key={t.id} onClick={()=>setTab(t.id)} className="tab-btn"
             style={tab===t.id

@@ -60,7 +60,7 @@ export default function CalendarTimetablePage() {
     setUser(u);
     setIsMgt(u.userRole === 'management');
     fetchAll(u);
-  }, []);
+  }, [router]);
 
   const fetchAll = async (u) => {
     setLoading(true);
@@ -91,7 +91,7 @@ export default function CalendarTimetablePage() {
     } catch {}
   }, []);
 
-  useEffect(() => { if (selGrade && tab === 'timetable') fetchTimetable(selGrade); }, [selGrade, tab]);
+  useEffect(() => { if (selGrade && tab === 'timetable') fetchTimetable(selGrade); }, [selGrade, tab, fetchTimetable]);
 
   const showMsg = (text, type='success') => { setMsg({text,type}); setTimeout(()=>setMsg(null),3500); };
 

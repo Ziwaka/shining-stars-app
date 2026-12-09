@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 
@@ -229,7 +229,7 @@ function HistoricalTrend() {
     setFetching(false);
   }, []);
 
-  useEffect(() => { fetchHistory(range); }, [range]);
+  useEffect(() => { fetchHistory(range); }, [range, fetchHistory]);
 
   const validRecords = records.filter(r => r.ok && r.schoolTotal > 0);
   // Sort oldest → newest for the chart
@@ -466,11 +466,12 @@ export default function AttendancePage() {
   const router  = useRouter();
   const [tab,     setTab]     = useState('TODAY');
   const [date,    setDate]    = useState(toMyanmarDate());
+  const initialDateRef = useRef(date);
   const [data,    setData]    = useState(null);
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState(null);
 
-  const normalizeGrade = (obj) => {
+  const normalizeGrade = useCallback((obj) => {
     const g =
       obj?.grade ??
       obj?.Grade ??
@@ -487,9 +488,9 @@ export default function AttendancePage() {
     if (!s || s === '-' || s.toLowerCase() === 'unknown') return undefined;
     const m = s.match(/\d+/);
     return m ? m[0] : s;
-  };
+  }, []);
 
-  const normalizeAttendancePayload = (res) => {
+  const normalizeAttendancePayload = useCallback((res) => {
     if (!res || typeof res !== 'object') return res;
     const normPersons = (arr) =>
       (Array.isArray(arr) ? arr : []).map((p) => {
@@ -509,7 +510,7 @@ export default function AttendancePage() {
       absentStaff:     normPersons(res.absentStaff),
       pendingStaff:    normPersons(res.pendingStaff),
     };
-  };
+  }, [normalizeGrade]);
 
   const fetchData = useCallback(async (targetDate) => {
     setLoading(true); setError(null);
@@ -520,15 +521,15 @@ export default function AttendancePage() {
       else setError(r.message || 'Error fetching data');
     } catch (e) { setError(e.message); }
     setLoading(false);
-  }, []);
+  }, [normalizeAttendancePayload]);
 
   useEffect(() => {
     const saved = localStorage.getItem('user');
     if (!saved) { router.push('/login'); return; }
     const u = JSON.parse(saved);
     if (u.userRole !== 'management') { router.push('/login'); return; }
-    fetchData(date);
-  }, []);
+    fetchData(initialDateRef.current);
+  }, [fetchData, router]);
 
   const handleDateChange = (e) => { const d = e.target.value; setDate(d); fetchData(d); };
   const today = toMyanmarDate();

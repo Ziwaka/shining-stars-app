@@ -188,7 +188,7 @@ export default function ManagementDashboard() {
       .then(res => { if (res.success) setDash(res); })
       .catch(e => console.error('getDashboardData error:', e))
       .finally(() => setLoading(false));
-  }, []);
+  }, [router]);
 
   const [att,        setAtt]        = useState(null);
   const [attLoading, setAttLoading] = useState(true);

@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import { uploadToCloudinary } from '@/lib/cloudinary';
@@ -30,7 +31,7 @@ export default function StudentLostFoundPage() {
     if (!saved) { router.push('/login'); return; }
     setUser(JSON.parse(saved));
     fetchItems();
-  }, []);
+  }, [router]);
 
   const fetchItems = async () => {
     setLoading(true);
@@ -133,7 +134,7 @@ export default function StudentLostFoundPage() {
                 onClick={() => setSelected(item)}>
                 <div className="flex gap-3 items-start">
                   {item.Photo_URL ? (
-                    <img src={item.Photo_URL} alt={item.Item_Name}
+                    <Image src={item.Photo_URL} alt={item.Item_Name} width={56} height={56} unoptimized
                       className="w-14 h-14 rounded-xl object-cover flex-shrink-0 border border-white/10" />
                   ) : (
                     <div className="w-14 h-14 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center flex-shrink-0">
@@ -188,7 +189,7 @@ export default function StudentLostFoundPage() {
               <p className="text-white/50 uppercase tracking-widest mb-3" style={{fontSize:'9px'}}>Photo (Optional)</p>
               {form.Photo_URL ? (
                 <div className="relative">
-                  <img src={form.Photo_URL} alt="preview" className="w-full h-40 object-cover rounded-xl" />
+                  <div className="relative w-full h-40 rounded-xl overflow-hidden"><Image src={form.Photo_URL} alt={form.Item_Name || 'Uploaded photo'} fill unoptimized className="object-cover" /></div>
                   <button onClick={() => setForm(f => ({...f, Photo_URL:''}))}
                     className="absolute top-2 right-2 w-7 h-7 bg-black/60 rounded-full flex items-center justify-center text-white text-xs">✕</button>
                 </div>
@@ -221,7 +222,7 @@ export default function StudentLostFoundPage() {
               {selected.Status}
             </span>
             {selected.Photo_URL && (
-              <img src={selected.Photo_URL} alt="item" className="w-full h-44 object-cover rounded-2xl" />
+              <div className="relative w-full h-44 rounded-2xl overflow-hidden"><Image src={selected.Photo_URL} alt={selected.Item_Name || 'Uploaded photo'} fill unoptimized className="object-cover" /></div>
             )}
             <div className="space-y-2" style={{fontSize:'10px'}}>
               {[

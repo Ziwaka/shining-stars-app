@@ -66,7 +66,7 @@ export default function StaffMyLeavePage() {
     const can = perm === true || String(perm).toUpperCase() === 'TRUE';
     setCanSubmit(can);
     fetchData(auth, can);
-  }, []);
+  }, [router]);
 
   const fetchData = async (auth, can) => {
     setLoading(true);

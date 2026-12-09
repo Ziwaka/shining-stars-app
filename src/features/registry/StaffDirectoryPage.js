@@ -1,6 +1,7 @@
 "use client";
 import { getPhotoUrl } from "@/lib/cloudinary";
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 
@@ -31,7 +32,7 @@ export default function MasterStaffDirectory() {
     // No whole-row permission refetch/merge here. Permissions are the
     // validated permissions from validateSession (AuthGate/login).
     router.push('/staff');
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     const fetchStaffData = async () => {
@@ -82,12 +83,12 @@ export default function MasterStaffDirectory() {
           ? { background: '#e0e0e0', borderColor: '#bbb' }
           : { background: '#f3e8ff', borderColor: '#4c1d95' }}>
         {s.Photo_URL
-          ? <img src={getPhotoUrl(s.Photo_URL)} className="w-full h-full object-cover"
+          ? <Image src={getPhotoUrl(s.Photo_URL) || '/logo.png'} alt={s.Name} width={64} height={64} unoptimized className="w-full h-full object-cover"
               onError={(e) => { e.target.style.display = 'none'; }} />
           : getFallbackIcon(s.Sex)}
       </div>
       <div className="min-w-0 flex-1">
-        <h3 className="font-black text-lg uppercase truncate"
+        <h3 className="font-black text-lg uppercase"
           style={{ color: inactive ? '#666' : '#1e1b4b' }}>
           {s.Name}
         </h3>
@@ -208,7 +209,7 @@ export default function MasterStaffDirectory() {
                 style={{ borderColor: isActive(selectedStaff) ? '#FFD700' : '#aaa' }}>
                 <span className="absolute z-0 opacity-20">{getFallbackIcon(selectedStaff.Sex)}</span>
                 {getPhotoUrl(selectedStaff.Photo_URL) &&
-                  <img src={getPhotoUrl(selectedStaff.Photo_URL)} className="w-full h-full object-cover relative z-10 bg-white"
+                  <Image src={getPhotoUrl(selectedStaff.Photo_URL)} alt={selectedStaff.Name} width={128} height={128} unoptimized className="w-full h-full object-cover relative z-10 bg-white"
                     onError={(e) => { e.target.style.display = 'none'; }} />}
               </div>
 

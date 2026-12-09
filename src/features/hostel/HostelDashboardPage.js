@@ -633,7 +633,7 @@ export default function HostelMasterDashboard() {
           </div>
 
           {/* Action Bar - Top Navigation (Facilities button removed) */}
-          <div className="flex gap-2 mt-4 pb-2 overflow-x-auto">
+          <div className="flex flex-wrap gap-2 mt-4 pb-2">
             <button
               onClick={() => setActiveTab('overview')}
               className={`px-6 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${

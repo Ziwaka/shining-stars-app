@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import { getTodayMM } from '@/lib/dateUtils';
@@ -51,10 +52,10 @@ const PersonCard = ({ item, type, onEdit, onToggle, isMgt }) => {
   return (
     <div style={{ ...S.card, display:'flex', alignItems:'center', gap:'12px', opacity: active ? 1 : 0.5 }}>
       <div style={{ width:44, height:44, borderRadius:'50%', background:'rgba(255,255,255,0.08)', overflow:'hidden', flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center', fontSize:20 }}>
-        {photo ? <img src={photo} style={{ width:'100%', height:'100%', objectFit:'cover' }} onError={e => e.target.style.display='none'} /> : '👤'}
+        {photo ? <Image src={photo} alt={name} width={44} height={44} unoptimized style={{ width:'100%', height:'100%', objectFit:'cover' }} onError={e => e.target.style.display='none'} /> : '👤'}
       </div>
       <div style={{ flex:1, minWidth:0 }}>
-        <div style={{ fontSize:13, fontWeight:900, color:'#fff', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{name}</div>
+        <div style={{ fontSize:13, fontWeight:900, color:'#fff', whiteSpace:'normal', overflow:'visible', textOverflow:'clip', wordBreak:'break-word', lineHeight:1.25 }}>{name}</div>
         {myanmarName && <div style={{ fontSize:9, color:'rgba(255,255,255,0.35)', marginTop:2 }}>{myanmarName}</div>}
         <div style={{ fontSize:9, color:'rgba(255,255,255,0.4)', marginTop:2 }}>{id} · {sub}</div>
       </div>
@@ -96,7 +97,7 @@ export default function RegistryPage() {
     setUser(u);
     setIsMgt(u.userRole === 'management');
     loadAll();
-  }, []);
+  }, [loadAll, router]);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -231,7 +232,7 @@ export default function RegistryPage() {
           </div>
           <div style={{ display:'flex', alignItems:'center', gap:12, marginBottom:16 }}>
             <div style={{ width:64, height:64, borderRadius:'50%', background:'rgba(255,255,255,0.08)', overflow:'hidden', display:'flex', alignItems:'center', justifyContent:'center', fontSize:28, flexShrink:0 }}>
-              {form.Photo_URL ? <img src={getPhotoUrl(form.Photo_URL)} style={{width:'100%',height:'100%',objectFit:'cover'}} onError={e => e.target.style.display='none'} /> : '👤'}
+              {form.Photo_URL ? <Image src={getPhotoUrl(form.Photo_URL) || '/logo.png'} alt={form['Name (ALL CAPITAL)'] || form.Name || 'Photo'} width={64} height={64} unoptimized style={{width:'100%',height:'100%',objectFit:'cover'}} onError={e => e.target.style.display='none'} /> : '👤'}
             </div>
             <div>
               <label style={S.label}>ဓာတ်ပုံ</label>

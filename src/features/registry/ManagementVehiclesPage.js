@@ -27,7 +27,7 @@ export default function ManagementVehiclesDashboard() {
     if (!u || u.userRole !== 'management') { router.push('/login'); return; }
     setUser(u);
     fetchData();
-  }, []);
+  }, [router]);
 
   const fetchData = async () => {
     setLoading(true);

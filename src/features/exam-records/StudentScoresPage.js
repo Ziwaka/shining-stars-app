@@ -30,7 +30,7 @@ export default function StudentHome() {
     if (u.userRole !== 'student') { router.push('/login'); return; }
     setUser(u);
     fetchData(u);
-  }, []);
+  }, [router]);
 
   const fetchData = async (u) => {
     const myID = (u.Student_ID || u['Enrollment No.'] || '').toString().trim();

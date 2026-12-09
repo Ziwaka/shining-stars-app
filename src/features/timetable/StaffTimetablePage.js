@@ -86,7 +86,7 @@ export default function StaffTimetablePage() {
         Object.keys(raw.periods_by_grade).forEach(k=>{raw.periods_by_grade[k]=normPeriods(raw.periods_by_grade[k]);});
         cfgRef.current=raw; setCfg(raw);
       }).catch(()=>{});
-  },[]);
+  }, [router]);
 
   // NEW: Fetch effective timetable when date changes
   useEffect(() => {

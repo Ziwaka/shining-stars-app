@@ -135,11 +135,12 @@ export default function UltimateMaThweProfile() {
               <div className="relative shrink-0 z-10">
                 <div className="w-48 h-48 md:w-72 md:h-72 rounded-[3.5rem] overflow-hidden border-8 border-white/10 shadow-2xl bg-white flex items-center justify-center">
                    {/* 🌟 FIX: Multi-key photo check and auto-fallback logo if image is broken */}
-                   <img 
-                      src={getImageUrl(selectedStudent['Photo URL'] || selectedStudent['Photo_URL'] || selectedStudent['Photo'] || selectedStudent['Photo_Link'])} 
-                      className="w-full h-full object-cover" 
-                      alt="Student Photo" 
-                      onError={(e) => { e.target.src = '/logo.png'; }} 
+                   <Image
+                      src={getImageUrl(selectedStudent['Photo URL'] || selectedStudent['Photo_URL'] || selectedStudent['Photo'] || selectedStudent['Photo_Link'])}
+                      width={192} height={192} unoptimized
+                      className="w-full h-full object-cover"
+                      alt="Student Photo"
+                      onError={(e) => { e.target.src = '/logo.png'; }}
                    />
                 </div>
                 <div className="absolute -bottom-3 -right-3 bg-[#fbbf24] w-14 h-14 md:w-20 md:h-20 rounded-full flex items-center justify-center border-4 border-slate-950 text-slate-950 text-2xl md:text-4xl shadow-lg">⭐</div>

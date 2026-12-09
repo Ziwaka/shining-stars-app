@@ -40,7 +40,7 @@ export default function CommunicationPage() {
     // No whole-row permission refetch/merge here. Permissions are the
     // validated permissions from validateSession (AuthGate/login).
     router.push('/login');
-  }, []);
+  }, [router]);
 
   const fetchAnn = async () => {
     setLoading(true);

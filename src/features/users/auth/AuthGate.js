@@ -60,7 +60,8 @@ export default function AuthGate({
           router.replace('/login/change-password');
           return;
         }
-        const allowed = allowedRoles.length === 0 || allowedRoles.includes(serverRole);
+        const roles = allowedRoleKey ? allowedRoleKey.split('|') : [];
+        const allowed = roles.length === 0 || roles.includes(serverRole);
         const pageAllowed = !checkPagePermission || hasPageAccess(serverUser, pathname);
         if (!allowed) {
           clearStoredUser();

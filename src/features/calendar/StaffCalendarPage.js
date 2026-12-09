@@ -63,7 +63,7 @@ export default function CalendarTimetablePage() {
     // No whole-row permission refetch/merge here. Permissions are the
     // validated permissions from validateSession (AuthGate/login).
     router.push('/staff');
-  }, []);
+  }, [router]);
 
   const fetchAll = async (u) => {
     setLoading(true);
@@ -94,7 +94,7 @@ export default function CalendarTimetablePage() {
     } catch {}
   }, []);
 
-  useEffect(() => { if (selGrade && tab === 'timetable') fetchTimetable(selGrade); }, [selGrade, tab]);
+  useEffect(() => { if (selGrade && tab === 'timetable') fetchTimetable(selGrade); }, [selGrade, tab, fetchTimetable]);
 
   const showMsg = (text, type='success') => { setMsg({text,type}); setTimeout(()=>setMsg(null),3500); };
 
@@ -333,10 +333,10 @@ export default function CalendarTimetablePage() {
 
                 {/* Timetable grid */}
                 <div style={{overflowX:'auto'}}>
-                  <table style={{width:'100%',borderCollapse:'collapse',minWidth:'600px'}}>
+                  <table style={{overflowX:'visible',width:'100%',borderCollapse:'collapse',minWidth:'600px'}}>
                     <thead>
                       <tr>
-                        <th style={{padding:'8px',fontSize:'9px',color:'rgba(255,255,255,0.35)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:'left',minWidth:'80px',borderBottom:'1px solid rgba(255,255,255,0.08)'}}>Period</th>
+                        <th style={{position:'sticky',left:0,background:'#0f0a1e',zIndex:2,padding:'8px',fontSize:'9px',color:'rgba(255,255,255,0.35)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:'left',minWidth:'80px',borderBottom:'1px solid rgba(255,255,255,0.08)'}}>Period</th>
                         {(cfg.days||[]).map(d=>(
                           <th key={d} style={{padding:'8px',fontSize:'9px',color:'rgba(255,255,255,0.5)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:'center',borderBottom:'1px solid rgba(255,255,255,0.08)',fontWeight:900}}>
                             {DAYS_SHORT[['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(d)]||d.slice(0,3)}
@@ -347,7 +347,7 @@ export default function CalendarTimetablePage() {
                     <tbody>
                       {(cfg.periods||[]).map((p,pi)=>(
                         <tr key={pi} style={{background:pi%2===0?'rgba(255,255,255,0.02)':'transparent'}}>
-                          <td style={{padding:'8px 6px',borderBottom:'1px solid rgba(255,255,255,0.04)',verticalAlign:'middle'}}>
+                          <td style={{position:'sticky',left:0,background:'#0f0a1e',zIndex:1,padding:'8px 6px',borderBottom:'1px solid rgba(255,255,255,0.04)',verticalAlign:'middle'}}>
                             <div style={{fontSize:'10px',fontWeight:900,color:p.isBreak?'rgba(255,255,255,0.2)':'rgba(255,255,255,0.6)'}}>{p.label}</div>
                             <div style={{fontSize:'8px',color:'rgba(255,255,255,0.2)'}}>{p.start}–{p.end}</div>
                           </td>
@@ -408,7 +408,7 @@ export default function CalendarTimetablePage() {
             {/* ══════════════ CONFIG (Management only) ══════════════ */}
             {tab==='config' && isMgt && editCfg && (
               <div style={{display:'flex',flexDirection:'column',gap:'12px',marginTop:'8px'}}>
-                <div style={{display:'flex',gap:'6px',overflowX:'auto'}}>
+                <div style={{display:'flex',flexWrap:'wrap',gap:'6px'}}>
                   {['periods','days','grades','subjects'].map(t=>(
                     <button key={t} onClick={()=>setCfgTab(t)}
                       style={cfgTab===t?S.tabOn:{...S.tabOff}}>

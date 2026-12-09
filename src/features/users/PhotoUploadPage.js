@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import { CLOUDINARY_CLOUD } from '@/lib/cloudinary';
@@ -217,8 +218,7 @@ export default function PhotoUploadPage() {
                 <button onClick={() => removeFile(item.id)}
                   className="absolute top-2 right-2 w-5 h-5 rounded-full text-xs flex items-center justify-center"
                   style={{ background: '#ef4444', color: '#fff', border: 'none', cursor: 'pointer' }}>✕</button>
-                <img src={item.preview} alt="" className="w-full rounded-xl mb-2"
-                  style={{ height: '80px', objectFit: 'cover' }} />
+                <div className="relative w-full rounded-xl mb-2 overflow-hidden" style={{ height: '80px' }}><Image src={item.preview} alt={item.publicId || 'Uploaded photo'} fill unoptimized style={{ objectFit: 'cover' }} /></div>
                 <div className="text-xs truncate" style={{ color: '#fbbf24' }}>{item.publicId}</div>
                 <div className="text-xs mt-1" style={{ color: STATUS_COLOR[item.status] || '#94a3b8' }}>
                   {STATUS_ICON[item.status] || '⏳'} {item.status}

@@ -29,7 +29,7 @@ export default function MaintenancePage() {
     const saved = localStorage.getItem('user') || sessionStorage.getItem('user');
     if (!saved) { router.push('/login'); return; }
     setUser(JSON.parse(saved));
-  }, []);
+  }, [router]);
 
   const handleSubmit = (e) => {
     e.preventDefault();

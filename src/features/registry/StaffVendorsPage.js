@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 
@@ -28,7 +29,7 @@ export default function StaffVendorsDirectory() {
     if (!u) { router.push('/login'); return; }
     setUser(u);
     fetchData();
-  }, []);
+  }, [router]);
 
   const fetchData = async () => {
     setLoading(true);
@@ -163,7 +164,7 @@ export default function StaffVendorsDirectory() {
                            </div>
                            <div className="flex items-start gap-4 mb-5 pr-20">
                              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 border border-slate-300 flex items-center justify-center text-xl text-slate-500 shrink-0 shadow-inner uppercase overflow-hidden">
-                               {v.Photo_URL && v.Photo_URL !== '-' ? <img src={v.Photo_URL} alt="Logo" className="w-full h-full object-cover" /> : v.Name.charAt(0)}
+                               {v.Photo_URL && v.Photo_URL !== '-' ? <Image src={v.Photo_URL} alt="Logo" width={56} height={56} unoptimized className="w-full h-full object-cover" /> : v.Name.charAt(0)}
                              </div>
                              <div>
                                <h3 className="text-lg font-black text-slate-900 leading-tight mb-1">{v.Name}</h3>
@@ -237,7 +238,7 @@ export default function StaffVendorsDirectory() {
                <div className="flex gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-100">
                  <div className="shrink-0 relative">
                    <div className="w-20 h-20 bg-white border-2 border-dashed border-slate-300 rounded-2xl flex flex-col items-center justify-center overflow-hidden relative">
-                     {form.Photo_URL ? <img src={form.Photo_URL} className="w-full h-full object-cover" alt="Logo" /> : <span className="text-2xl text-slate-300">🏢</span>}
+                     {form.Photo_URL ? <Image src={form.Photo_URL} width={80} height={80} unoptimized className="w-full h-full object-cover" alt="Logo" /> : <span className="text-2xl text-slate-300">🏢</span>}
                      <input type="file" accept="image/*" onChange={handleFileUpload} disabled={uploading} className="absolute inset-0 opacity-0 cursor-pointer" />
                    </div>
                    {uploading && <div className="absolute inset-0 bg-white/80 flex items-center justify-center text-[10px] font-bold text-sky-600">Up...</div>}

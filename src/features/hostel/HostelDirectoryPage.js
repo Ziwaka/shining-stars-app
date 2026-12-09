@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL, GIDS } from '@/lib/api';
 import { canViewStudentPII } from '@/lib/pii';
@@ -261,7 +262,7 @@ export default function HostelResidentRegistryV2() {
       {/* Header */}
       <div className="sticky top-0 z-50 backdrop-blur-xl bg-black/30 border-b border-white/5">
         <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-4">
               <button 
                 onClick={() => router.push('/staff/hostel')}
@@ -476,9 +477,10 @@ function ResidentCard({ student, isMale, onClick }) {
             : 'bg-pink-500/10 border-pink-500/30 group-hover:border-pink-500'
         }`}>
           {photoUrl ? (
-            <img 
-              src={photoUrl} 
+            <Image
+              src={photoUrl}
               alt={student['Name (ALL CAPITAL)'] || ''}
+              width={64} height={64} unoptimized
               className="w-full h-full object-cover"
               onError={() => setImageError(true)}
               loading="lazy"
@@ -598,9 +600,10 @@ function StudentDetailModal({
                   isMale ? 'border-blue-500/30' : 'border-pink-500/30'
                 }`}>
                   {photoUrl ? (
-                    <img 
-                      src={photoUrl} 
+                    <Image
+                      src={photoUrl}
                       alt={student?.['Name (ALL CAPITAL)'] || ''}
+                      width={96} height={96} unoptimized
                       className="w-full h-full object-cover"
                       onError={() => setImageError(true)}
                     />

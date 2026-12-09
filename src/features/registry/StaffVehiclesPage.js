@@ -27,7 +27,7 @@ export default function StaffVehiclesDashboard() {
     if (!u) { router.push('/login'); return; }
     setUser(u);
     fetchData();
-  }, []);
+  }, [router]);
 
   const fetchData = async () => {
     setLoading(true);

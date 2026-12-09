@@ -1,5 +1,5 @@
 "use client";
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useCallback } from 'react';
 import { useDebounce } from 'use-debounce';
 import useLeaveData from '@/hooks/useLeaveData';
 import StatCard from '@/features/leave/components/StatCard';
@@ -8,6 +8,7 @@ import CompactAdvancedFilter from '@/features/leave/components/CompactAdvancedFi
 import UserDetailModal from '@/features/leave/components/UserDetailModal';
 import PrintableView from '@/features/leave/components/PrintableView';
 import DurationBadge from '@/features/leave/components/DurationBadge';
+import { displayLeaveDays } from '@/lib/duration';
 import { getTodayMM, formatMMDate, formatDateDisplay } from '@/features/leave/components/DateHelpers';
 
 // ═══════════════════════════════════════════════════════════
@@ -145,7 +146,7 @@ export default function AnalysisPage() {
   const printRef = useRef();
 
   // ── Helper: Myanmar name ကို ID/Name နဲ့ ရှာ ──────────────────────
-  const getMyanmarName = (userId, userName) => {
+  const getMyanmarName = useCallback((userId, userName) => {
     if (!userId && !userName) return '';
     // Student ထဲ ရှာ
     const student = allStudents?.find(s => 
@@ -165,10 +166,10 @@ export default function AnalysisPage() {
     );
     if (staff) return staff['အမည်'] || staff.Name_MM || '';
     return '';
-  };
+  }, [allStudents, allStaff]);
 
   // Helper: get student grade from allStudents by ID or name
-  const getStudentGrade = (userId, userName) => {
+  const getStudentGrade = useCallback((userId, userName) => {
     if (!userId && !userName) return null;
     const student = allStudents?.find(s => 
       s.Student_ID === userId || 
@@ -178,7 +179,7 @@ export default function AnalysisPage() {
       s['အမည်'] === userName
     );
     return student?.Grade || null;
-  };
+  }, [allStudents]);
 
   // Grade-wise breakdowns (using student lookup for accurate grade)
   const getTodayAbsentByGrade = useMemo(() => {
@@ -190,7 +191,7 @@ export default function AnalysisPage() {
       byGrade[gradeKey].push(u);
     });
     return byGrade;
-  }, [getTodayAbsentUsers, allStudents]);
+  }, [getTodayAbsentUsers, getStudentGrade]);
 
   const pendingByGrade = useMemo(() => {
     const byGrade = {};
@@ -200,12 +201,17 @@ export default function AnalysisPage() {
       if (!byGrade[gradeKey]) byGrade[gradeKey] = [];
       byGrade[gradeKey].push({
         ...l,
+        id: l.User_ID,
+        name: l.Name,
+        totalDays: displayLeaveDays(l),
+        reason: l.Reason,
+        remark: l.Remark,
         studentGrade: grade,
         studentSection: null
       });
     });
     return byGrade;
-  }, [pending, allStudents]);
+  }, [pending, getStudentGrade]);
 
   const highRiskByGrade = useMemo(() => {
     const byGrade = {};
@@ -216,18 +222,18 @@ export default function AnalysisPage() {
       byGrade[gradeKey].push(u);
     });
     return byGrade;
-  }, [highRiskUsers, allStudents]);
+  }, [highRiskUsers, getStudentGrade]);
 
   const topAbsenteesByGrade = useMemo(() => {
     const byGrade = {};
-    topAbsentees.forEach(u => {
+    topAbsentees.filter(u => u.type === 'STUDENT').forEach(u => {
       const grade = u.grade || getStudentGrade(u.id, u.name);
       const gradeKey = grade && grade !== '' && grade !== 'undefined' ? String(grade) : 'Unknown';
       if (!byGrade[gradeKey]) byGrade[gradeKey] = [];
       byGrade[gradeKey].push(u);
     });
     return byGrade;
-  }, [topAbsentees, allStudents]);
+  }, [topAbsentees, getStudentGrade]);
 
   // Filtered stats
   const filteredStats = useMemo(() => {
@@ -240,6 +246,7 @@ export default function AnalysisPage() {
         if (advancedFilters.timePeriod === 'WEEK' && u.weekCount === 0) return false;
         if (advancedFilters.timePeriod === 'MONTH' && u.monthCount === 0) return false;
         if (advancedFilters.timePeriod === 'QUARTER' && u.quarterCount === 0) return false;
+        if (advancedFilters.timePeriod === 'YEAR' && u.yearCount === 0) return false;
       }
       if (advancedFilters.leaveType !== 'ALL') {
         if (!u.leaveTypes[advancedFilters.leaveType]) return false;
@@ -300,6 +307,38 @@ export default function AnalysisPage() {
     { id: 'QUARTER_5PLUS', label: '၃ လ ≥၅' }
   ];
 
+  // Resolve a grade-card / watchlist entry to the full stats user for
+  // the detail modal. Grade groups hold rows (today/pending) as well
+  // as stats users (high-risk/top); the modal needs the stats shape.
+  // Fallback: a person with no Approved/AWOL history gets a modal
+  // user built from allLeaves (their Pending/Rejected history), with
+  // an honest 0 approved-days total.
+  const resolveUserForModal = (u) => {
+    if (!u) return u;
+    const key = u.id || u.User_ID;
+    const nm = u.name || u.Name;
+    const full = statsList.find(s => (key && s.id === key) || (nm && s.name === nm));
+    if (full) return full;
+    const rows = allLeaves.filter(l => (key && l.User_ID === key) || (nm && l.Name === nm));
+    if (!rows.length) return u;
+    const reasons = rows.map(l => ({
+      start: l.Start_Date, end: l.End_Date, text: l.Reason,
+      type: l.Leave_Type, status: l.Status || 'Pending',
+      remark: l.Remark || '', notes: l.Notes || '',
+      attachment: l.Attachment_Link
+    }));
+    reasons.sort((a, b) => (b.start > a.start ? 1 : -1));
+    return {
+      ...u,
+      id: key, name: nm,
+      type: u.type || u.User_Type || 'STUDENT',
+      grade: u.grade || getStudentGrade(key, nm) || '',
+      totalDays: 0, consecutiveMax: 0,
+      weekCount: 0, monthCount: 0, quarterCount: 0,
+      leaveTypes: {}, reasons, allReasons: reasons
+    };
+  };
+
   // ── Calendar cells – useMemo (critical) ───────────────────────────
   const calCells = useMemo(() => {
     const cYear = calDate.getFullYear();
@@ -344,7 +383,7 @@ export default function AnalysisPage() {
 
       return false;
     });
-  }, [statsList, historySearchQuery, allStudents, allStaff]);
+  }, [statsList, historySearchQuery, getMyanmarName]);
 
   const handlePrint = (title, data) => {
     setPrintView({ title, data });
@@ -467,7 +506,7 @@ export default function AnalysisPage() {
         <StatCard
           title="စောင့်ဆိုင်း"
           value={pending.length}
-          subtitle="ခွင့်တင်ထားသူ"
+          subtitle="စောင့်ဆိုင်းနေသော ခွင့်မှတ်တမ်း"
           icon="⏳"
           color="amber"
           trend="Action Needed"
@@ -641,7 +680,7 @@ export default function AnalysisPage() {
         {watchGroups[watchFilter] && (
           <EnhancedWatchlistGroup
             {...watchGroups[watchFilter]}
-            onViewDetails={setSelectedUser}
+            onViewDetails={resolveUserForModal}
             getMyanmarName={getMyanmarName}
           />
         )}
@@ -679,6 +718,7 @@ export default function AnalysisPage() {
             );
           })}
         </div>
+        <p className="text-[10px] text-slate-400 font-bold mt-4 text-center">နံပါတ် = ထိုနေ့၏ အတည်ပြု ခွင့်မှတ်တမ်း အရေအတွက် · နံပါတ်ပါသောနေ့ကို နှိပ်ပါ</p>
       </div>
 
       {/* Grade-wise Breakdowns */}
@@ -688,16 +728,17 @@ export default function AnalysisPage() {
             data={getTodayAbsentByGrade}
             title="📌 ယနေ့ပျက်ကွက်သူများ (အတန်းအလိုက်)"
             onPrint={() => handlePrint('ယနေ့ပျက်ကွက်သူများ', getTodayAbsentByGrade)}
-            onViewDetails={setSelectedUser}
+            onViewDetails={resolveUserForModal}
           />
         )}
 
         {Object.keys(pendingByGrade).length > 0 && (
           <GradeBreakdown
             data={pendingByGrade}
+            unitLabel="မှတ်တမ်း"
             title="⏳ ခွင့်တင်ထားသူများ (အတန်းအလိုက်)"
             onPrint={() => handlePrint('ခွင့်တင်ထားသူများ', pendingByGrade)}
-            onViewDetails={setSelectedUser}
+            onViewDetails={resolveUserForModal}
           />
         )}
 
@@ -706,7 +747,7 @@ export default function AnalysisPage() {
             data={highRiskByGrade}
             title="⚠️ ၃ရက်ဆက်တိုက်ပျက်သူများ (အတန်းအလိုက်)"
             onPrint={() => handlePrint('၃ရက်ဆက်တိုက်ပျက်သူများ', highRiskByGrade)}
-            onViewDetails={setSelectedUser}
+            onViewDetails={resolveUserForModal}
           />
         )}
 
@@ -715,7 +756,7 @@ export default function AnalysisPage() {
             data={topAbsenteesByGrade}
             title="🔥 အပျက်အများဆုံး ကျောင်းသားများ (အတန်းအလိုက်)"
             onPrint={() => handlePrint('အပျက်အများဆုံးကျောင်းသားများ', topAbsenteesByGrade)}
-            onViewDetails={setSelectedUser}
+            onViewDetails={resolveUserForModal}
           />
         )}
       </div>

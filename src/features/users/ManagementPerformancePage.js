@@ -81,7 +81,7 @@ export default function MgtPerformanceHub() {
     
     // အထက်ပါအခြေအနေများနှင့် မကိုက်ညီပါက login သို့ ပြန်ညွှန်သည်။
     router.push('/login');
-  }, []);
+  }, [router]);
 
   const loadData = async () => {
     setLoading(true);

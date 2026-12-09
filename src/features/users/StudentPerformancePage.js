@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import { PROFILE_NOT_FOUND_MY, HOUSE_NOT_ASSIGNED_MY } from '@/lib/sessionProfile';
@@ -382,9 +383,10 @@ export default function MyPerformanceRegistry() {
           <div className="flex items-center gap-6 md:gap-10 z-10">
             <div className="w-24 h-24 md:w-32 md:h-32 bg-white flex items-center justify-center text-5xl md:text-7xl shadow-2xl border-4 overflow-hidden" style={{borderRadius:'2.5rem', borderColor:'#fbbf24'}}>
               {photoUrl ? (
-                <img
+                <Image
                   src={photoUrl}
                   alt={auth?.Name || "Student"}
+                  width={96} height={96} unoptimized
                   className="w-full h-full object-cover"
                   referrerPolicy="no-referrer"
                   onError={(e) => {

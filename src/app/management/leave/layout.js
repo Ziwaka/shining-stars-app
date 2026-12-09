@@ -21,7 +21,7 @@ export default function LeaveLayout({ children }) {
     }
     setUser(auth);
     fetchPendingCount();
-  }, []);
+  }, [router]);
 
   const fetchPendingCount = async () => {
     try {

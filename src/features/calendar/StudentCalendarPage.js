@@ -34,7 +34,7 @@ export default function StudentTimetablePage() {
     const todayDay = DAYS[(() => { const d=new Date(); const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Yangon',weekday:'short'}).format(d); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p); })()];
     setSelDay(todayDay);
     fetchAll(u);
-  }, []);
+  }, [router]);
 
   const fetchAll = async (u) => {
     try {

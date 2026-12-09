@@ -110,7 +110,7 @@ export default function ExamRecordsPage() {
     // validated permissions from validateSession (AuthGate/login), held in
     // the stored user state. Without them, this page is not entered.
     router.push('/management/mgt-dashboard');
-  }, []);
+  }, [router]);
 
   const fetchConfig = async (u) => {
     setLoading(true);
@@ -130,8 +130,7 @@ export default function ExamRecordsPage() {
   const showMsg = (text, type='success') => { setMsg({text,type}); setTimeout(()=>setMsg(null),4000); };
 
   const gradeKey = selGrade === 'KG' ? 'KG' : `Grade ${selGrade}`;
-  const rawConfigSubjects = (config?.subjectsByGrade?.[gradeKey]) || [];
-  const configSubjects = useMemo(() => rawConfigSubjects.map(sub => normalizeSubject(sub)), [rawConfigSubjects]);
+  const configSubjects = useMemo(() => ((config?.subjectsByGrade?.[gradeKey]) || []).map(sub => normalizeSubject(sub)), [config?.subjectsByGrade, gradeKey]);
 
   const classStudents = useMemo(() => {
     return students.filter(s => {
@@ -440,9 +439,7 @@ export default function ExamRecordsPage() {
 
     if (Object.keys(bulkData).length === 0) {
       // Only set to empty if not already empty to avoid unnecessary rerenders
-      if (Object.keys(rankData).length > 0) {
-        setRankData({});
-      }
+      setRankData(prev => (Object.keys(prev).length > 0 ? {} : prev));
       return;
     }
     const passMark = config?.passMark || 40;
@@ -633,7 +630,7 @@ export default function ExamRecordsPage() {
       <div><label style={S.label}>Academic Year</label><input value={selYear} onChange={e => setSelYear(e.target.value)} placeholder="2024-2025" style={{ ...S.input, textAlign: 'left', padding: '10px 14px' }} /></div>
       <div><label style={S.label}>Grade</label><select value={selGrade} onChange={e => setSelGrade(e.target.value)} style={S.select}><option value="">— Grade —</option>{GRADES.map(g => <option key={g} style={{ background: '#0a0f1e' }}>{g}</option>)}</select></div>
       <div><label style={S.label}>Section</label><select value={selSection} onChange={e => setSelSection(e.target.value)} style={S.select}><option value="">All</option>{SECTIONS.map(s => <option key={s} style={{ background: '#0a0f1e' }}>{s}</option>)}</select></div>
-      <div><label style={S.label}>Exam Type</label>
+      <div style={{gridColumn:'span 2'}}><label style={S.label}>Exam Type</label>
         <select value={examType} onChange={e => setExamType(e.target.value)} style={S.select}>
           {EXAM_TYPES.map(t => <option key={t} style={{ background: '#0a0f1e' }}>{t}</option>)}
         </select>
@@ -661,7 +658,7 @@ export default function ExamRecordsPage() {
       <div style={{ flex: 1, overflowY: 'auto', WebkitOverflowScrolling: 'touch', paddingBottom: '80px' }}>
         {msg && <div style={{ position: 'fixed', top: '64px', left: '50%', transform: 'translateX(-50%)', zIndex: 50, padding: '8px 20px', borderRadius: '999px', fontSize: '12px', fontWeight: 900, color: '#fff', background: msg.type === 'error' ? '#ef4444' : '#10b981', boxShadow: '0 4px 20px rgba(0,0,0,0.4)', whiteSpace: 'nowrap' }}>{msg.text}</div>}
 
-        <div style={{ display: 'flex', gap: '6px', padding: '12px 16px 0', overflowX: 'auto' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', padding: '12px 16px 0' }}>
           {[{ id: 'entry', label: '📝 Bulk Entry' }, { id: 'single', label: '➕ Single Entry' }, { id: 'results', label: '📊 Results' }, { id: 'ranking', label: '🏆 Ranking' }, ...(canEdit ? [{ id: 'edit', label: '✏️ Edit' }] : [])].map(t => <button key={t.id} onClick={() => setTab(t.id)} style={tab === t.id ? S.tabOn : S.tabOff}>{t.label}</button>)}
         </div>
 
@@ -677,7 +674,7 @@ export default function ExamRecordsPage() {
                   <div style={{ ...S.card, marginBottom: '12px', border: '1px dashed rgba(251,191,36,0.3)' }}>
                     <label style={{ ...S.label, color: '#fbbf24' }}>📂 Upload Excel (.xlsx)</label>
                     <input type="file" accept=".xlsx,.xls" onChange={handleExcelUpload} style={{ ...S.input, padding: '6px', textAlign: 'left' }} />
-                    <p style={{ fontSize: '9px', color: 'rgba(255,255,255,0.25)', marginTop: '4px' }}>
+                    <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.55)', marginTop: '4px' }}>
                       ✅ Excel ထဲကအတိုင်း အားလုံးဖတ်ပါမယ် (ဘာသာရပ်အားလုံး အလိုအလျောက် ဖော်ထုတ်မယ်)<br />
                       ✅ Total ကော်လံမှာ ဂဏန်းသီးသန့်ပြမယ်<br />
                       ✅ Excel ထဲက Rank ကို သူ့အတိုင်း သိမ်းမယ် (မပါရင် ပြန်တွက်ပေးမယ်)<br />

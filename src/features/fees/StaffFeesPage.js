@@ -1,11 +1,14 @@
 "use client";
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 
 const GRADES = ['KG','1','2','3','4','5','6','7','8','9','10','11','12'];
 const SECTIONS = ['','A','B','C','D','E'];
 const MONTHS = ['ဇန်နဝါရီ','ဖေဖော်ဝါရီ','မတ်','ဧပြီ','မေ','ဇွန်','ဇူလိုင်','သြဂုတ်','စက်တင်ဘာ','အောက်တိုဘာ','နိုဝင်ဘာ','ဒီဇင်ဘာ'];
+
+const getStudentGrade   = (s) => String(s['Grade']||s['Class']||s['grade']||s['class']||'').replace(/grade\s*/i,'').trim();
+const getStudentSection = (s) => String(s['Section']||s['section']||s['Class_Section']||'').trim();
 
 export default function FeesManagementHub() {
   const router   = useRouter();
@@ -66,7 +69,7 @@ export default function FeesManagementHub() {
     // No whole-row permission refetch/merge here. Permissions are the
     // validated permissions from validateSession (AuthGate/login).
     router.push('/staff');
-  }, []);
+  }, [router]);
 
   const fetchAll = async () => {
     setLoading(true);
@@ -169,16 +172,14 @@ export default function FeesManagementHub() {
     } catch { setBtnState('idle'); showMsg('Network error','error'); }
   };
 
-  const getStudentGrade   = (s) => String(s['Grade']||s['Class']||s['grade']||s['class']||'').replace(/grade\s*/i,'').trim();
-  const getStudentSection = (s) => String(s['Section']||s['section']||s['Class_Section']||'').trim();
-  const bulkStudents = students.filter(s => {
+  const bulkStudents = useMemo(() => students.filter(s => {
     if (!bulkGrade) return false;
     const g   = getStudentGrade(s);
     const sec = getStudentSection(s);
     if (g !== String(bulkGrade)) return false;
     if (bulkSection && sec && sec !== bulkSection) return false;
     return true;
-  });
+  }), [students, bulkGrade, bulkSection]);
 
   // Initialize bulk data when filters change
   useEffect(() => {
@@ -191,7 +192,7 @@ export default function FeesManagementHub() {
     setBulkData(init);
     setApplyAll({ amount: cat?.amount ? String(cat.amount):'', remark:'' });
     setBulkInstallments([]); // reset installments on filter change
-  }, [bulkGrade, bulkSection, bulkCat]);
+  }, [bulkGrade, bulkSection, bulkCat, bulkStudents, categories]);
 
   // ---------- Bulk Installment Plan handlers ----------
   const addBulkInstallment = () => {
@@ -406,7 +407,7 @@ export default function FeesManagementHub() {
                   ))}
                 </div>
               )}
-              <div style={{display:'flex',gap:'8px',overflowX:'auto',paddingBottom:'4px'}}>
+              <div style={{display:'flex',flexWrap:'wrap',gap:'8px',paddingBottom:'4px'}}>
                 {filteredStudents.map((s,i)=>{
                   const sid=s['Enrollment No.']||s.Student_ID||'';
                   const active=String(currentId)===String(sid);
@@ -686,7 +687,7 @@ export default function FeesManagementHub() {
           <div style={{display:'flex',flexDirection:'column',gap:'12px'}}>
             <div style={{background:'white',borderRadius:'20px',padding:'16px',boxShadow:'0 2px 8px rgba(0,0,0,0.05)'}}>
               <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="SEARCH NAME OR ID..." style={inp({marginBottom:'10px'})}/>
-              <div style={{display:'flex',gap:'8px',overflowX:'auto',paddingBottom:'4px'}}>
+              <div style={{display:'flex',flexWrap:'wrap',gap:'8px',paddingBottom:'4px'}}>
                 {filteredStudents.map((s,i)=>{
                   const sid=s['Enrollment No.']||s.Student_ID||'';
                   const active=String(currentId)===String(sid);

@@ -44,7 +44,7 @@ export default function StaffPermissionsPage() {
     const u = JSON.parse(saved);
     if (u.userRole !== 'management') { router.push('/login'); return; }
     fetchStaff();
-  }, []);
+  }, [router]);
 
   const fetchStaff = async () => {
     setLoading(true);

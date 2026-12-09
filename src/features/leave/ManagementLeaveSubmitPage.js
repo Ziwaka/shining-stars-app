@@ -56,7 +56,7 @@ const getEngName = (s) => s['Name (ALL CAPITAL)'] || s['Name'] || s['name'] || s
 
 export default function SubmitPage() {
   // C1: configs defaults to {} - useLeaveData() never returns configs (no config source exists); without this, selecting a staff member throws reading configs['Staff_Leave_Allowance']. The existing || 12 fallback then applies.
-  const { allStaff, allStudents, configs = {}, allLeaves, fetchLeaves } = useLeaveData();
+  const { allStaff, allStudents, configs = {}, allLeaves, fetchLeaves, staffDenied } = useLeaveData();
   const [user, setUser] = useState(() => {
     if (typeof window !== 'undefined') {
       return JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || 'null');
@@ -243,6 +243,12 @@ export default function SubmitPage() {
           </button>
         ))}
       </div>
+
+      {staffDenied && otherTarget === 'STAFF' && (
+        <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+          <p className="text-[11px] text-amber-900 text-center font-bold">ဝန်ထမ်းစာရင်း ရယူ၍ မရပါ — ခွင့်ပြုချက် မရှိပါ။ ရုံးခန်းသို့ ဆက်သွယ်ပါ</p>
+        </div>
+      )}
 
       <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
         <label className="text-[11px] font-black uppercase text-slate-400 tracking-wider mb-2 block">

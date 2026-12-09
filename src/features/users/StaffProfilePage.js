@@ -91,7 +91,7 @@ export default function AdministrativeStudentRegistry() {
                 <div className="absolute top-6 right-8 px-4 py-1 rounded-full font-black uppercase italic shadow-md" style={{background:'#fbbf24', color:'#020617', fontSize:'10px'}}>ID: {s['Enrollment No.']}</div>
                 
                 <div className="w-44 h-44 overflow-hidden border-8 border-white/5 shadow-2xl transition-transform group-hover:scale-105" style={{borderRadius:'3rem'}}>
-                  <img src={getImageUrl(s.Photo_URL)} className="w-full h-full object-cover" alt="Student" />
+                  <Image src={getImageUrl(s.Photo_URL)} width={176} height={176} unoptimized className="w-full h-full object-cover" alt={s['Name (ALL CAPITAL)'] || 'Student'} />
                 </div>
 
                 <div className="text-center space-y-2">
@@ -121,7 +121,7 @@ export default function AdministrativeStudentRegistry() {
               <button onClick={() => setInspect(null)} className="absolute top-12 right-12 text-white hover:text-red-500 text-5xl font-black">✕</button>
               
               <div className="flex flex-col md:flex-row gap-16 items-center mb-20 border-b-4 border-white/5 pb-20">
-                <img src={getImageUrl(inspect.Photo_URL)} className="w-64 h-64 md:w-80 md:h-80 object-cover border-[12px] border-white/5 shadow-2xl" style={{borderRadius:'5rem'}} alt="Ledger" />
+                <Image src={getImageUrl(inspect.Photo_URL)} width={256} height={256} unoptimized className="w-64 h-64 md:w-80 md:h-80 object-cover border-[12px] border-white/5 shadow-2xl" style={{borderRadius:'5rem'}} alt={inspect['Name (ALL CAPITAL)'] || 'Ledger'} />
                 <div className="text-center md:text-left space-y-6">
                   <h2 className="text-6xl md:text-[8rem] italic uppercase font-black text-white leading-none tracking-tighter">{inspect['Name (ALL CAPITAL)']}</h2>
                   <p className="text-3xl uppercase italic font-black" style={{color:'#fbbf24', letterSpacing:'0.5em'}}>Archive Record: {inspect['Enrollment No.']}</p>

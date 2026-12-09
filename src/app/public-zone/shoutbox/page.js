@@ -110,10 +110,10 @@ export default function PublicShoutbox() {
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px'}}>
             <input value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))}
               placeholder="နာမည် *" maxLength={30}
-              style={{background:'#f8fafc',border:'1.5px solid #e2e8f0',borderRadius:'10px',padding:'9px 12px',fontSize:'12px',outline:'none',color:'#020617'}}/>
+              style={{minWidth:0,width:'100%',boxSizing:'border-box',background:'#f8fafc',border:'1.5px solid #e2e8f0',borderRadius:'10px',padding:'9px 12px',fontSize:'12px',outline:'none',color:'#020617'}}/>
             <input value={form.phone} onChange={e=>setForm(f=>({...f,phone:e.target.value}))}
               placeholder="ဖုန်း (optional)"
-              style={{background:'#f8fafc',border:'1.5px solid #e2e8f0',borderRadius:'10px',padding:'9px 12px',fontSize:'12px',outline:'none',color:'#020617'}}/>
+              style={{minWidth:0,width:'100%',boxSizing:'border-box',background:'#f8fafc',border:'1.5px solid #e2e8f0',borderRadius:'10px',padding:'9px 12px',fontSize:'12px',outline:'none',color:'#020617'}}/>
           </div>
           <div style={{display:'flex',gap:'8px'}}>
             <textarea value={form.message} onChange={e=>setForm(f=>({...f,message:e.target.value}))}

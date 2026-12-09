@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.02';
+export const CURRENT_APP_VERSION = '1.00.03';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,23 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.03',
+    date: '2026-12-08',
+    changes: [
+      'ကုဒ်စစ်ဆေးမှု သတိပေးချက် အများစုကို ပြင်ဆင်ထားသည် (ဓာတ်ပုံပြသမှု နှစ်ခုသာ ကျန်သည်)',
+      'အချိန်ဇယား မရှိသေးသည့်အခါ အသိပေးစာကို ပြသထားသည်',
+      'ဝန်ထမ်းစာရင်း ရယူ၍ မရသည့်အခါ အကြောင်းရင်းကို ပြသထားသည်',
+      'ခွင့်ခွဲခြမ်းစိတ်ဖြာမှုတွင် ခွင့်ရက်အရေအတွက်နှင့် အမည်များကို ပိုမိုတိကျစွာ ပြသထားသည်',
+      'ခွင့်မဟုတ်သော စာမျက်နှာများ၏ အပြင်အဆင်ကို ဖုန်းတွင် ကြည့်ရလွယ်အောင် ပြင်ဆင်ထားသည်',
+      'Fixed most lint warnings (two photo-preview warnings remain).',
+      'Added a message when no timetable has been published yet.',
+      'Added a message explaining when the staff list cannot be loaded.',
+      'Made the leave analysis counts and names more accurate and clearer.',
+      'Tidied up the non-leave screens so they are easier to read on phones.',
+    ],
+    commits: [],
   },
   {
     version: '1.00.02',

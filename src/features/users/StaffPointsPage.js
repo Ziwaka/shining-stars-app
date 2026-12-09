@@ -51,7 +51,7 @@ export default function StaffHousePointsPage() {
     if (u.userRole !== 'staff' && u.userRole !== 'management') { router.push('/login'); return; }
     setUser(u);
     fetchAll(u);
-  }, []);
+  }, [router]);
 
   const fetchAll = async (u) => {
     setLoading(true);

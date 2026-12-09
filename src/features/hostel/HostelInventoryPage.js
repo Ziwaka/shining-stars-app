@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useMemo, useRef } from 'react';
+import Image from 'next/image';
 import { InventorySkeleton } from '@/components/common/SkeletonLoader';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
@@ -289,7 +290,7 @@ const ItemCard = ({ asset, onUpdate, onEdit }) => {
     <div style={{...styles.card, cursor:'default', padding:'14px'}}>
       <div style={{display:'flex', gap:'12px'}}>
         {asset.Photo_URL && (
-          <img src={asset.Photo_URL} alt="" style={{width:'56px',height:'56px',objectFit:'cover',borderRadius:'12px',border:'1px solid rgba(255,255,255,0.1)'}} />
+          <Image src={asset.Photo_URL} alt="" width={56} height={56} unoptimized style={{width:'56px',height:'56px',objectFit:'cover',borderRadius:'12px',border:'1px solid rgba(255,255,255,0.1)'}} />
         )}
         <div style={{flex:1}}>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
@@ -526,7 +527,7 @@ export default function HostelInventoryPage() {
       fetchAll();
       fetchConfig();
     } catch { router.push('/login'); }
-  }, []);
+  }, [router]);
 
   const fetchAll = async () => {
     setLoading(true);
@@ -979,7 +980,7 @@ export default function HostelInventoryPage() {
       )}
 
       {/* Tabs */}
-      <div style={{display:'flex',gap:'8px',padding:'12px 16px 0',overflowX:'auto'}}>
+      <div style={{display:'flex',flexWrap:'wrap',gap:'8px',padding:'12px 16px 0'}}>
         {TABS.map(t => (
           <button key={t.id} onClick={() => { 
             setTab(t.id); 

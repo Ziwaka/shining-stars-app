@@ -1,6 +1,7 @@
 "use client";
 import { getPhotoUrl } from "@/lib/cloudinary";
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 
@@ -106,7 +107,7 @@ export default function StaffContacts() {
                       {/* Avatar */}
                       <div className="w-24 h-24 mx-auto rounded-2xl bg-slate-50 border-4 border-slate-100 shadow-inner overflow-hidden mb-4 flex items-center justify-center text-5xl shrink-0">
                         {s.Photo_URL ? (
-                          <img src={getPhotoUrl(s.Photo_URL)} className="w-full h-full object-cover" referrerPolicy="no-referrer" onError={(e) => { e.target.style.display = 'none'; }} />
+                          <Image src={getPhotoUrl(s.Photo_URL) || '/logo.png'} alt={s.Name} width={96} height={96} unoptimized className="w-full h-full object-cover" referrerPolicy="no-referrer" onError={(e) => { e.target.style.display = 'none'; }} />
                         ) : getFallbackIcon(s.Sex)}
                       </div>
                       

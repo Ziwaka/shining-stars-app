@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import { normalizeGradeKey } from '@/lib/gradeKey';
@@ -85,9 +85,9 @@ export default function StudentTimetablePage() {
     setSelectedDate(today);
     setSelDay(DAYS[(() => { const d=new Date(); const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Yangon',weekday:'short'}).format(d); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p); })()]);
     fetchAll(u);
-  }, []);
+  }, [fetchAll, router]);
 
-  const extractGradeSection = (u) => {
+  const extractGradeSection = useCallback((u) => {
     let g='', sec='';
     const rawGrade=u.Grade||u.grade||'', rawClass=u.Class||u.class||'';
     const rawSec=u.Section||u.section||'', rawID=u.Student_ID||u.student_id||'';
@@ -103,9 +103,9 @@ export default function StudentTimetablePage() {
       if (m) { g = normalizeGradeKey(m[1]); sec = m[2] || rawSec; }
     }
     return { g, sec };
-  };
+  }, []);
 
-  const fetchAll = async (u) => {
+  const fetchAll = useCallback(async (u) => {
     try {
       const { g, sec } = extractGradeSection(u);
       setGrade(g); setSection(sec);
@@ -125,7 +125,7 @@ export default function StudentTimetablePage() {
       }
     } catch(e) { console.error(e); }
     setLoading(false);
-  };
+  }, [extractGradeSection]);
 
   // NEW: Fetch effective timetable when date changes
   useEffect(() => {
@@ -178,9 +178,9 @@ export default function StudentTimetablePage() {
     return map;
   }, [rawRows, periods]);
 
-  const getCell = (day, p) =>
+  const getCell = useCallback((day, p) =>
     p.start ? (cellMap[`${day}__${p.start}`]||null)
-            : (cellMap[`${day}__pno${String(p.no)}`]||null);
+            : (cellMap[`${day}__pno${String(p.no)}`]||null), [cellMap]);
 
   const nowMins = new Date().getHours()*60+new Date().getMinutes();
   const currentPeriod = selDay===todayDay
@@ -202,7 +202,7 @@ export default function StudentTimetablePage() {
       // else: skip empty periods silently
     }
     return result;
-  }, [periods, selDay, rawRows, currentPeriod]);
+  }, [periods, selDay, currentPeriod, getCell]);
 
   const gradeLabel = grade
     ? `Grade ${grade}${section?' '+section.toUpperCase():''}`
@@ -274,8 +274,11 @@ export default function StudentTimetablePage() {
             </div>
           ) : !isHoliday && (
             <>
+              {rawRows.length === 0 && (
+                <div style={{ textAlign:'center', padding:'24px 0', color:C.textSoft, fontSize:'12px', fontWeight:700 }}>အချိန်ဇယား ထုတ်ပြန်ထားခြင်း မရှိသေးပါ</div>
+              )}
               {/* ── Day Selector ── */}
-              <div style={{ display:'flex', gap:'8px', overflowX:'auto', paddingBottom:'4px' }}>
+              <div style={{ display:'flex', flexWrap:'wrap', gap:'8px', paddingBottom:'4px' }}>
                 {activeDays.map(day => {
                   const isToday=day===todayDay, isSel=day===selDay;
                   const idx=DAYS.indexOf(day);
@@ -296,7 +299,7 @@ export default function StudentTimetablePage() {
                                  ? `2px solid ${C.bgMid}` : 'none' }}>
                       {DAYS_SHORT[idx]||day.slice(0,3)}
                       {isToday && (
-                        <div style={{ fontSize:'6px', marginTop:'2px', fontWeight:700,
+                        <div style={{ fontSize:'10px', marginTop:'2px', fontWeight:700,
                                       letterSpacing:'0.05em',
                                       color: isSel ? 'rgba(255,255,255,0.8)' : C.bgDark }}>
                           TODAY

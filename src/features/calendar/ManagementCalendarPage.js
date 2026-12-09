@@ -105,7 +105,7 @@ export default function CalendarTimetablePage() {
     setUser(u);
     setIsMgt(u.userRole === 'management');
     fetchAll(u);
-  }, []);
+  }, [router]);
 
   const fetchAll = async (u) => {
     setLoading(true);
@@ -1056,10 +1056,10 @@ export default function CalendarTimetablePage() {
                       );
                     })()}
 
-                    <table id="tt-main-grid" style={{width:'100%',borderCollapse:'collapse',minWidth:'600px'}}>
+                    <table id="tt-main-grid" style={{overflowX:'visible',width:'100%',borderCollapse:'collapse',minWidth:'600px'}}>
                       <thead>
                         <tr>
-                          <th style={{padding:'8px',fontSize:'9px',color:'rgba(255,255,255,0.35)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:'left',minWidth:'80px',borderBottom:'1px solid rgba(255,255,255,0.08)'}}>Period</th>
+                          <th style={{position:'sticky',left:0,background:'#0f0a1e',zIndex:2,padding:'8px',fontSize:'9px',color:'rgba(255,255,255,0.35)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:'left',minWidth:'80px',borderBottom:'1px solid rgba(255,255,255,0.08)'}}>Period</th>
                           {(cfg.days||[]).map(d=>(
                             <th key={d} style={{padding:'8px',fontSize:'9px',color:WEEKEND_DAYS.has(d)?'rgba(251,191,36,0.5)':'rgba(255,255,255,0.5)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:'center',borderBottom:'1px solid rgba(255,255,255,0.08)',fontWeight:900,background:WEEKEND_DAYS.has(d)?'rgba(251,191,36,0.04)':'transparent'}}>
                               {DAYS_SHORT[['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(d)]||d.slice(0,3)}
@@ -1072,7 +1072,7 @@ export default function CalendarTimetablePage() {
                           const pKey = p.no ?? (pi + 1);
                           return (
                             <tr key={`row-${pi}`} style={{background:p.isBreak?'rgba(251,191,36,0.07)':pi%2===0?'rgba(255,255,255,0.02)':'transparent'}}>
-                              <td style={{padding:'8px 6px',borderBottom:'1px solid rgba(255,255,255,0.04)',verticalAlign:'middle',borderLeft:p.isBreak?'3px solid rgba(251,191,36,0.4)':'3px solid transparent'}}>
+                              <td style={{position:'sticky',left:0,background:'#0f0a1e',zIndex:1,padding:'8px 6px',borderBottom:'1px solid rgba(255,255,255,0.04)',verticalAlign:'middle',borderLeft:p.isBreak?'3px solid rgba(251,191,36,0.4)':'3px solid transparent'}}>
                                 <div style={{fontSize:'10px',fontWeight:900,color:p.isBreak?'rgba(251,191,36,0.7)':'rgba(255,255,255,0.6)'}}>{p.label}</div>
                                 <div style={{fontSize:'8px',color:p.isBreak?'rgba(251,191,36,0.35)':'rgba(255,255,255,0.2)'}}>{p.start}–{p.end}</div>
                               </td>
@@ -1162,7 +1162,7 @@ export default function CalendarTimetablePage() {
               {/* ══════════════ CONFIG ══════════════ */}
               {tab==='config' && isMgt && editCfg && (
                 <div style={{display:'flex',flexDirection:'column',gap:'12px',marginTop:'8px'}}>
-                  <div style={{display:'flex',gap:'6px',overflowX:'auto'}}>
+                  <div style={{display:'flex',flexWrap:'wrap',gap:'6px'}}>
                     {['school','periods','days','grades','subjects'].map(t=>(
                       <button key={t} onClick={()=>setCfgTab(t)} style={cfgTab===t?S.tabOn:{...S.tabOff}}>
                         {t==='school'?'🏫 School':t.charAt(0).toUpperCase()+t.slice(1)}
@@ -1257,11 +1257,11 @@ export default function CalendarTimetablePage() {
                               style={{...S.card,display:'flex',flexDirection:'column',gap:'8px',opacity:dragIdx===i?0.5:1,
                                 border:dragIdx===i?'1px solid rgba(251,191,36,0.5)':isBreakNow?'1px solid rgba(251,191,36,0.3)':'1px solid rgba(255,255,255,0.1)',
                                 background:isBreakNow?'rgba(251,191,36,0.04)':'rgba(255,255,255,0.05)',cursor:'grab',userSelect:'none'}}>
-                              <div style={{display:'grid',gridTemplateColumns:'24px 1fr 1fr 1fr auto',gap:'8px',alignItems:'center'}}>
+                              <div style={{display:'grid',gridTemplateColumns:'24px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto',gap:'8px',alignItems:'center'}}>
                                 <div style={{fontSize:'14px',color:'rgba(255,255,255,0.2)',textAlign:'center',cursor:'grab'}}>☰</div>
-                                <div><label style={S.label}>Label</label><input value={p.label} onChange={e=>{const a=[...activePeriods];a[i]={...a[i],label:e.target.value};updatePeriods(a);}} style={S.input}/></div>
-                                <div><label style={S.label}>Start</label><input type="time" value={p.start||''} onChange={e=>{const a=[...activePeriods];a[i]={...a[i],start:e.target.value};updatePeriods(a);}} style={S.input}/></div>
-                                <div><label style={S.label}>End</label><input type="time" value={p.end||''} onChange={e=>{const a=[...activePeriods];a[i]={...a[i],end:e.target.value};updatePeriods(a);}} style={S.input}/></div>
+                                <div style={{minWidth:0}}><label style={S.label}>Label</label><input value={p.label} onChange={e=>{const a=[...activePeriods];a[i]={...a[i],label:e.target.value};updatePeriods(a);}} style={S.input}/></div>
+                                <div style={{minWidth:0}}><label style={S.label}>Start</label><input type="time" value={p.start||''} onChange={e=>{const a=[...activePeriods];a[i]={...a[i],start:e.target.value};updatePeriods(a);}} style={S.input}/></div>
+                                <div style={{minWidth:0}}><label style={S.label}>End</label><input type="time" value={p.end||''} onChange={e=>{const a=[...activePeriods];a[i]={...a[i],end:e.target.value};updatePeriods(a);}} style={S.input}/></div>
                                 <div style={{display:'flex',flexDirection:'column',gap:'4px',paddingTop:'14px'}}>
                                   <button onClick={()=>{const a=[...activePeriods];a[i]={...a[i],isBreak:!a[i].isBreak};updatePeriods(a);}}
                                     style={{...S.btnSm,padding:'4px 8px',fontSize:'8px',background:isBreakNow?'rgba(251,191,36,0.2)':'rgba(255,255,255,0.06)',color:isBreakNow?'#fbbf24':'rgba(255,255,255,0.4)'}}>

@@ -29,12 +29,16 @@ function projectLeaveRow(l) {
     Approved_By: l.Approved_By, Status: l.Status, Remark: l.Remark,
     Role: l.Role, Grade: l.Grade, Section: l.Section, Class: l.Class,
     Notes: l.Notes, Attachment_Link: l.Attachment_Link,
+    Leave_Mode: l.Leave_Mode, Duration_Type: l.Duration_Type,
+    Half_Day_Part: l.Half_Day_Part, Period_Range: l.Period_Range,
+    Leave_Detail: l.Leave_Detail,
   };
 }
 function projectStudentRow(s) {
   return {
     Student_ID: s.Student_ID, 'Enrollment No.': s['Enrollment No.'],
     Name: s.Name, 'Name (ALL CAPITAL)': s['Name (ALL CAPITAL)'],
+    'အမည်': s['အမည်'],
     Grade: s.Grade, Section: s.Section, Class: s.Class,
     Status: s.Status, Phone: s.Phone, Email: s.Email,
   };
@@ -43,6 +47,7 @@ function projectStaffRow(s) {
   return {
     Staff_ID: s.Staff_ID, Name: s.Name,
     'Name (ALL CAPITAL)': s['Name (ALL CAPITAL)'],
+    'အမည်': s['အမည်'], Name_MM: s.Name_MM,
     Position: s.Position, Department: s.Department,
     Phone: s.Phone, Email: s.Email, Status: s.Status,
   };
@@ -149,7 +154,13 @@ export default function useLeaveData() {
       isDateInRange(today, l.Start_Date, l.End_Date)
     );
 
-    return todayLeaves.map(l => {
+    const seenToday = new Set();
+    return todayLeaves.filter(l => {
+      const todayKey = `${l.User_Type || ''}_${l.User_ID || l.Name}`;
+      if (seenToday.has(todayKey)) return false;
+      seenToday.add(todayKey);
+      return true;
+    }).map(l => {
       const student = allStudents.find(s => s.Student_ID === l.User_ID || s.Name === l.Name);
       const staff = allStaff.find(s => s.Staff_ID === l.User_ID || s.Name === l.Name);
       const userInfo = student || staff || {};
@@ -164,7 +175,14 @@ export default function useLeaveData() {
           text: l.Reason,
           type: l.Leave_Type,
           attachment: l.Attachment_Link,
-          remark: l.Remark || ''  // Include remark
+          remark: l.Remark || '',  // Include remark
+          Start_Date: l.Start_Date,
+          End_Date: l.End_Date,
+          Leave_Mode: l.Leave_Mode,
+          Duration_Type: l.Duration_Type,
+          Half_Day_Part: l.Half_Day_Part,
+          Period_Range: l.Period_Range,
+          Leave_Detail: l.Leave_Detail
         },
         // For detailed view
         reasons: [{
@@ -211,8 +229,10 @@ export default function useLeaveData() {
           weekCount: 0,
           monthCount: 0,
           quarterCount: 0,
+          yearCount: 0,
           leaveTypes: {},
           reasons: [],
+          allReasons: [],
           leaveDates: []
         });
       }
@@ -233,7 +253,8 @@ export default function useLeaveData() {
         status:     l.Status,
         remark:     l.Remark   || '',
         notes:      l.Notes    || '',
-        attachment: l.Attachment_Link
+        attachment: l.Attachment_Link,
+        days: days
       });
 
       // Track individual dates for consecutive calculation
@@ -257,6 +278,24 @@ export default function useLeaveData() {
           }
         }
       }
+    });
+
+    // All-status history for the detail modal (display only; the stats
+    // above stay Approved/AWOL-only). Keyed the same way as userMap.
+    allLeaves.forEach(l => {
+      const aKey = `${l.User_Type}_${l.User_ID || l.Name}`;
+      const aUser = userMap.get(aKey);
+      if (!aUser) return;
+      aUser.allReasons.push({
+        start: l.Start_Date,
+        end: l.End_Date,
+        text: l.Reason,
+        type: l.Leave_Type,
+        status: l.Status || 'Pending',
+        remark: l.Remark || '',
+        notes: l.Notes || '',
+        attachment: l.Attachment_Link
+      });
     });
 
     // Calculate additional stats for each user
@@ -294,22 +333,30 @@ export default function useLeaveData() {
       // Convert to YYYY-MM-DD for comparison
       const weekAgoStr = oneWeekAgo.toLocaleDateString('en-CA',{timeZone:'Asia/Yangon'});
       const monthAgoStr = oneMonthAgo.toLocaleDateString('en-CA',{timeZone:'Asia/Yangon'});
+      const oneYearAgo = new Date(todayObj);
+      oneYearAgo.setMonth(todayObj.getMonth() - 12);
       const quarterAgoStr = threeMonthsAgo.toLocaleDateString('en-CA',{timeZone:'Asia/Yangon'});
+      const yearAgoStr = oneYearAgo.toLocaleDateString('en-CA',{timeZone:'Asia/Yangon'});
 
       user.weekCount = user.reasons.filter(r => 
         compareMMDates(r.start, weekAgoStr) >= 0
-      ).length;
+      ).reduce((sum, r) => sum + (r.days || 0), 0);
 
       user.monthCount = user.reasons.filter(r => 
         compareMMDates(r.start, monthAgoStr) >= 0
-      ).length;
+      ).reduce((sum, r) => sum + (r.days || 0), 0);
 
       user.quarterCount = user.reasons.filter(r => 
         compareMMDates(r.start, quarterAgoStr) >= 0
-      ).length;
+      ).reduce((sum, r) => sum + (r.days || 0), 0);
+
+      user.yearCount = user.reasons.filter(r =>
+        compareMMDates(r.start, yearAgoStr) >= 0
+      ).reduce((sum, r) => sum + (r.days || 0), 0);
 
       // Sort reasons by date (newest first)
       user.reasons.sort((a, b) => compareMMDates(b.start, a.start));
+      user.allReasons.sort((a, b) => compareMMDates(b.start, a.start));
     });
 
     return Array.from(userMap.values());

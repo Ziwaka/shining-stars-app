@@ -1,6 +1,7 @@
 "use client";
 import { getPhotoUrl } from "@/lib/cloudinary";
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { useRouter, useParams } from 'next/navigation';
 // Leave durations are recomputed via src/lib/duration.js (never trust Total_Days).
 import { displayLeaveDays } from '@/lib/duration';
@@ -289,7 +290,7 @@ export default function StudentDetailPage() {
       } catch (err) { console.error(err); } finally { setLoading(false); }
     };
     if (studentId) fetchStudentData();
-  }, [studentId]);
+  }, [studentId, router]);
 
   // ── Compute Annual Distinction & Fail Counts ──
   useEffect(() => {
@@ -365,7 +366,7 @@ export default function StudentDetailPage() {
           <button onClick={() => router.push('/staff/student-dir')} className="absolute top-4 left-4 md:top-8 md:left-8 text-white bg-white/10 hover:bg-white hover:text-black w-10 h-10 rounded-full flex items-center justify-center transition-all z-20 backdrop-blur-md">←</button>
           <div className="z-10 mt-10 md:mt-0 flex-shrink-0 relative">
             <div className={`w-32 h-32 md:w-40 md:h-40 bg-white rounded-[1.5rem] md:rounded-[2rem] p-1.5 shadow-2xl overflow-hidden border-4 border-white/20 relative`}>
-              {previewImg && <img src={previewImg} referrerPolicy="no-referrer" className="w-full h-full object-cover rounded-[1.2rem] md:rounded-[1.7rem] relative z-10" onError={(e) => { e.target.style.display = 'none'; }} />}
+              {previewImg && <Image src={previewImg} alt={student['Name (ALL CAPITAL)'] || 'Student'} width={128} height={128} unoptimized referrerPolicy="no-referrer" className="w-full h-full object-cover rounded-[1.2rem] md:rounded-[1.7rem] relative z-10" onError={(e) => { e.target.style.display = 'none'; }} />}
               <span className="absolute inset-0 flex items-center justify-center text-5xl md:text-6xl text-slate-300 z-0 bg-slate-100">👤</span>
             </div>
           </div>

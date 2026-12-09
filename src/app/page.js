@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 
@@ -36,7 +37,7 @@ export default function LandingPage() {
             <div className="absolute inset-0 rounded-full opacity-20"
               style={{background:'radial-gradient(circle, #c9a84c 0%, transparent 70%)'}} />
             <div className="w-20 h-20 rounded-2xl overflow-hidden border shadow-lg" style={{borderColor:'#c9a84c', background:'rgba(201,168,76,0.08)'}}>
-              <img src="/logo.png" alt="Shining Stars - Ma Thwe"
+              <Image src="/logo.png" alt="Shining Stars - Ma Thwe" width={80} height={80} unoptimized
                 className="w-full h-full object-contain p-1"
                 onError={e => { e.target.style.display='none'; e.target.parentNode.innerHTML='<span style="font-size:2.5rem;display:flex;align-items:center;justify-content:center;height:100%">⭐</span>'; }} />
             </div>

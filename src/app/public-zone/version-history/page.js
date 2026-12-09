@@ -1,5 +1,6 @@
 "use client";
 import Link from 'next/link';
+import Image from 'next/image';
 import { CURRENT_APP_VERSION, VERSION_HISTORY } from '@/constants/versionHistory';
 
 export default function VersionHistoryPage() {
@@ -14,7 +15,7 @@ export default function VersionHistoryPage() {
 
       <div style={{ background: '#020617', borderBottom: '8px solid #fbbf24', padding: '20px 20px 16px' }}>
         <div style={{ maxWidth: '480px', margin: '0 auto', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <img src="/logo.png" alt="Logo" style={{ width: '52px', height: '52px', borderRadius: '12px', border: '3px solid #fbbf24' }} onError={e => e.target.style.display = 'none'} />
+          <Image src="/logo.png" alt="Logo" width={52} height={52} unoptimized style={{ width: '52px', height: '52px', borderRadius: '12px', border: '3px solid #fbbf24' }} onError={e => e.target.style.display = 'none'} />
           <div>
             <p style={{ fontWeight: 900, fontSize: '16px', color: '#fff', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Shining Stars - Ma Thwe</p>
             <p style={{ fontSize: '10px', color: '#fbbf24', textTransform: 'uppercase', letterSpacing: '0.2em', marginTop: '2px' }}>Version History</p>

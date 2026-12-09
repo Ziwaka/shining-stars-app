@@ -70,7 +70,7 @@ export default function MgtUniversalLayout({ children }) {
                         letterSpacing:'0.04em' }}>
               SSMT
             </p>
-            <p style={{ color:'#9E9ECA', fontSize:'8px', margin:'2px 0 0',
+            <p style={{ color:'#9E9ECA', fontSize:'10px', margin:'2px 0 0',
                         textTransform:'uppercase', letterSpacing:'0.25em', fontWeight:700 }}>
               Management Hub
             </p>
@@ -79,7 +79,7 @@ export default function MgtUniversalLayout({ children }) {
 
         <div style={{ display:'flex', alignItems:'center', gap:'10px' }}>
           <div style={{ display:'flex', flexDirection:'column', alignItems:'flex-end', lineHeight:1 }}>
-            <span style={{ fontSize:'8px', color:'rgba(226,226,240,0.35)',
+            <span style={{ fontSize:'10px', color:'rgba(226,226,240,0.35)',
                            textTransform:'uppercase', letterSpacing:'0.1em' }}>
               Logged in
             </span>
@@ -91,7 +91,7 @@ export default function MgtUniversalLayout({ children }) {
             padding:'7px 13px',
             background:'rgba(158,158,202,0.12)',
             border:'1px solid rgba(158,158,202,0.30)',
-            color:'#9E9ECA', fontSize:'9px', fontWeight:700,
+            color:'#9E9ECA', fontSize:'10px', fontWeight:700,
             textTransform:'uppercase', letterSpacing:'0.06em',
             borderRadius:'10px', cursor:'pointer',
             transition:'background 0.15s',
@@ -124,7 +124,7 @@ export default function MgtUniversalLayout({ children }) {
           return (
             <Link key={item.path} href={item.path} style={{
               textDecoration:'none', display:'flex', flexDirection:'column',
-              alignItems:'center', gap:'3px', padding:'4px 6px',
+              alignItems:'center', gap:'3px', padding:'4px 2px',
               opacity: isActive ? 1 : 0.40,
               transform: isActive ? 'translateY(-2px)' : 'none',
               transition:'all 0.15s',
@@ -134,7 +134,7 @@ export default function MgtUniversalLayout({ children }) {
                 {item.icon}
               </span>
               <span style={{
-                fontSize:'7px', textTransform:'uppercase', letterSpacing:'0.06em',
+                fontSize:'10px', textTransform:'uppercase', letterSpacing:'0.06em',
                 fontWeight:800, color: isActive ? '#9E9ECA' : '#6B6BA8',
               }}>
                 {item.name}

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 
@@ -80,7 +80,7 @@ export default function ExamRecordsPage() {
     // validated permissions from validateSession (AuthGate/login), held in
     // the stored user state. Without them, this page is not entered.
     router.push('/staff');
-  }, []);
+  }, [router]);
 
   const fetchConfig = async (u) => {
     setLoading(true);
@@ -105,18 +105,18 @@ export default function ExamRecordsPage() {
 
   // Get subjects for selected grade
   const gradeKey = selGrade === 'KG' ? 'KG' : `Grade ${selGrade}`;
-  const subjects = (config?.subjectsByGrade?.[gradeKey]) || [];
+  const subjects = useMemo(() => (config?.subjectsByGrade?.[gradeKey]) || [], [config?.subjectsByGrade, gradeKey]);
   // Use grade-specific terms if available, else fallback to default
   const termOptions = (config?.termsByGrade?.[gradeKey]) || (config?.terms) || [];
 
   // Students filtered by grade+section
-  const classStudents = students.filter(s => {
+  const classStudents = useMemo(() => students.filter(s => {
     const g = (s.Grade || s['Grade'] || '').toString().replace('Grade ','').trim();
     const sec = (s.Section || s['Section'] || '').toString().trim();
     if (String(g) !== String(selGrade)) return false;
     if (selSection && sec && sec !== selSection) return false;
     return true;
-  });
+  }), [students, selGrade, selSection]);
 
   // Init bulk data when grade/section changes
   useEffect(() => {
@@ -133,7 +133,7 @@ export default function ExamRecordsPage() {
     const mx = {};
     subjects.forEach(sub => { mx[sub] = '100'; });
     setMaxScores(mx);
-  }, [selGrade, selSection, students]);
+  }, [selGrade, selSection, classStudents, config?.terms, config?.termsByGrade, subjects]);
 
   const handleBulkChange = (sid, subject, val) => {
     setBulkData(prev => ({ ...prev, [sid]: { ...(prev[sid]||{}), [subject]: val } }));
@@ -273,7 +273,7 @@ export default function ExamRecordsPage() {
         </div>
       )}
 
-      <div style={{display:'flex',gap:'6px',padding:'12px 16px 0',overflowX:'auto'}}>
+      <div style={{display:'flex',flexWrap:'wrap',gap:'6px',padding:'12px 16px 0'}}>
         {[
           {id:'entry',   label:'📝 Bulk Entry'},
           {id:'results', label:'📊 Results'},

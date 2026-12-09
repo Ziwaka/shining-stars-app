@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import { getTodayMM } from '@/lib/dateUtils';
@@ -87,7 +87,7 @@ export default function TimetableExceptionsPage() {
     }),
   ] : [{ value:'all', label:'အတန်းအားလုံး' }];
 
-  const periods  = cfg?.periods?.filter(p=>!p.isBreak) || [];
+  const periods  = useMemo(() => cfg?.periods?.filter(p=>!p.isBreak) || [], [cfg?.periods]);
   const allPeriods = cfg?.periods || [];
   const subjects = cfg?.subjects || [];
   const dayNames = cfg?.days || ['Monday','Tuesday','Wednesday','Thursday','Friday'];
@@ -109,7 +109,7 @@ export default function TimetableExceptionsPage() {
       periods.forEach(p => { init[p.no] = { subject:'', teacher:'', room:'' }; });
       setCustomSlots(init);
     }
-  },[form.Type, periods]);
+  }, [form.Type, periods, customSlots]);
 
   // ── Save ──────────────────────────────────────────────────
   const handleSave = async () => {

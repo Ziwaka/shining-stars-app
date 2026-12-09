@@ -108,7 +108,7 @@ export default function RegistryNotes() {
     if (!u) { router.push('/login'); return; }
     setUser(u);
     fetchData();
-  }, []);
+  }, [router]);
 
   const fetchData = async () => {
     setLoading(true);
@@ -271,8 +271,8 @@ export default function RegistryNotes() {
                         <button key={c.id} onClick={() => setForm({...form, Category: c.id})} className={`p-4 rounded-2xl border flex items-center gap-3 transition-all ${form.Category === c.id ? `border-transparent shadow-md ${c.bg}` : 'bg-white border-slate-200 hover:border-slate-300'}`}>
                           <div className={`w-10 h-10 rounded-full flex items-center justify-center text-xl shrink-0 ${form.Category === c.id ? 'bg-white shadow-sm' : c.bg}`}>{c.icon}</div>
                           <div className="text-left flex-1 min-w-0">
-                            <p className={`text-[11px] font-black uppercase tracking-wider truncate ${form.Category === c.id ? c.color : 'text-slate-700'}`}>{c.nameEn}</p>
-                            <p className={`text-[9px] font-bold mt-0.5 truncate ${form.Category === c.id ? c.color : 'text-slate-400'}`}>{c.nameMm}</p>
+                            <p className={`text-[11px] font-black uppercase tracking-wider leading-tight ${form.Category === c.id ? c.color : 'text-slate-700'}`}>{c.nameEn}</p>
+                            <p className={`text-[10px] font-bold mt-0.5 leading-tight ${form.Category === c.id ? c.color : 'text-slate-400'}`}>{c.nameMm}</p>
                           </div>
                           {form.Category === c.id && <div className={`text-lg ${c.color}`}>✓</div>}
                         </button>

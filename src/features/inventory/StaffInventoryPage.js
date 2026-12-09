@@ -1,6 +1,7 @@
 "use client";
 import { InventorySkeleton } from '@/components/common/SkeletonLoader';
 import { useState, useEffect, useMemo, useRef } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 
@@ -138,7 +139,7 @@ const ItemCard = ({ item, onDetail, onEdit, onUsage, onTransfer, onRequest }) =>
           <p style={{fontWeight:900,fontSize:'14px',margin:'0 0 2px',lineHeight:1.2}}>{item.Item_Name}</p>
           <p style={{fontSize:'10px',color:'rgba(255,255,255,0.35)',margin:0}}>{item.Category||'—'} · {item.Location||'No location'}</p>
         </div>
-        {item.Photo_URL && <img src={item.Photo_URL} alt="" style={{width:'48px',height:'48px',borderRadius:'10px',objectFit:'cover',flexShrink:0}}/>}
+        {item.Photo_URL && <Image src={item.Photo_URL} alt="" width={48} height={48} unoptimized style={{width:'48px',height:'48px',borderRadius:'10px',objectFit:'cover',flexShrink:0}}/>}
       </div>
 
       <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'6px',marginTop:'12px'}}>
@@ -263,7 +264,7 @@ export default function InventoryPage() {
     // No whole-row permission refetch/merge here. Permissions are the
     // validated permissions from validateSession (AuthGate/login).
     router.push('/staff');
-  },[]);
+  }, [router]);
 
   // ── Fetch ──
   const fetchAll = async () => {
@@ -327,7 +328,7 @@ export default function InventoryPage() {
         cameraStream.getTracks().forEach(track => track.stop());
       }
     };
-  }, [showCamera]);
+  }, [showCamera, cameraStream]);
 
   const startCamera = () => {
     setShowCamera(true);
@@ -726,7 +727,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
         </div>
       )}
 
-      <div style={{display:'flex',gap:'6px',padding:'10px 16px 6px',overflowX:'auto',borderBottom:'1px solid rgba(255,255,255,0.05)',flexShrink:0}}>
+      <div style={{display:'flex',flexWrap:'wrap',gap:'6px',padding:'10px 16px 6px',borderBottom:'1px solid rgba(255,255,255,0.05)',flexShrink:0}}>
         {TABS.map(t=>(
           <button key={t.id} onClick={()=>{setTab(t.id);if(t.id!=='add'){setEditItem(null);setForm(EMPTY_FORM);setPhotoPreview(null);}}}
             style={{background:tab===t.id?'#fbbf24':'rgba(255,255,255,0.05)',color:tab===t.id?'#09080f':'rgba(255,255,255,0.4)',border:'none',borderRadius:'10px',padding:'7px 13px',fontSize:'10px',fontWeight:900,cursor:'pointer',whiteSpace:'nowrap',flexShrink:0}}>
@@ -1245,7 +1246,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
               <div style={{marginBottom:'16px'}}>
                 <label style={S.label}>Photo</label>
                 {photoPreview && !showCamera && (
-                  <img src={photoPreview} alt="" style={{width:'100%',height:'140px',objectFit:'cover',borderRadius:'12px',marginBottom:'8px'}}/>
+                  <div style={{position:'relative',width:'100%',height:'140px',borderRadius:'12px',overflow:'hidden',marginBottom:'8px'}}><Image src={photoPreview} alt={form.Item_Name || ''} fill unoptimized style={{objectFit:'cover'}} /></div>
                 )}
 
                 {showCamera && (
@@ -1361,7 +1362,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
       {/* MODALS (unchanged) */}
       {detailModal&&(
         <Modal title="Item Details" onClose={()=>setDetailModal(null)}>
-          {detailModal.Photo_URL&&<img src={detailModal.Photo_URL} alt="" style={{width:'100%',borderRadius:'14px',aspectRatio:'16/9',objectFit:'cover',marginBottom:'14px'}}/>}
+          {detailModal.Photo_URL&&<div style={{position:'relative',width:'100%',aspectRatio:'16/9',borderRadius:'14px',overflow:'hidden',marginBottom:'14px'}}><Image src={detailModal.Photo_URL} alt={detailModal.Item_Name || ''} fill unoptimized style={{objectFit:'cover'}} /></div>}
           <div style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'10px'}}>
             <span style={S.pill(TYPE_COLOR[detailModal.Item_Type]||'#fff')}>{TYPE_ICON[detailModal.Item_Type]} {detailModal.Item_Type}</span>
             <span style={S.pill(detailModal.Condition==='Good'?'#34d399':detailModal.Condition==='Fair'?'#fbbf24':'#f87171')}>{detailModal.Condition}</span>

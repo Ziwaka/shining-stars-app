@@ -1,6 +1,7 @@
 "use client";
 import { getPhotoUrl } from "@/lib/cloudinary";
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 // Counting rule (one definition, same as GAS) + ID sequence helpers.
 import { isActiveStudent } from '@/lib/studentCounts';
 // Headline totals come only from the GAS getStudentSnapshot action (see studentSnapshot.js).
@@ -248,7 +249,7 @@ export default function StudentDirectoryOnly() {
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 md:w-20 md:h-20 bg-white/10 rounded-xl md:rounded-[1rem] overflow-hidden flex items-center justify-center shadow-inner border-2 md:border-[3px] border-white/20 flex-shrink-0 relative">
             {previewImg
-              ? <img src={previewImg} referrerPolicy="no-referrer" className="w-full h-full object-cover"
+              ? <Image src={previewImg} alt={getName(s)} width={64} height={64} unoptimized referrerPolicy="no-referrer" className="w-full h-full object-cover"
                   onError={(e) => { e.target.style.display = 'none'; }} />
               : null}
             <span className="absolute inset-0 flex items-center justify-center text-3xl opacity-20 text-white z-[-1]">👤</span>

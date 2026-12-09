@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import { clearStoredUser, getDefaultPathForRole, readStoredUser, saveStoredUser } from '@/features/users/auth';
@@ -166,7 +167,7 @@ export default function LoginPage() {
           <div className="flex justify-center mb-6">
             <div className="w-16 h-16 rounded-2xl overflow-hidden flex items-center justify-center"
               style={{background:'rgba(212,175,55,0.08)', border:'1px solid rgba(212,175,55,0.2)'}}>
-              <img src="/logo.png" alt="Logo" className="w-full h-full object-contain p-1.5"
+              <Image src="/logo.png" alt="Logo" width={64} height={64} unoptimized className="w-full h-full object-contain p-1.5"
                 onError={e => { e.target.style.display='none'; e.target.parentNode.innerHTML='<span style="color:#d4af37;font-size:2rem">⭐</span>'; }} />
             </div>
           </div>
