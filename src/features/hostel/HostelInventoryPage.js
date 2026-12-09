@@ -214,7 +214,7 @@ const Modal = ({ onClose, children, title }) => (
     <div style={{background:'linear-gradient(145deg, #1a1030 0%, #22183a 100%)',border:'1px solid rgba(255,255,255,0.1)',borderRadius:'28px 28px 0 0',padding:'24px 24px 36px',width:'100%',maxWidth:'480px',maxHeight:'85vh',overflowY:'auto',boxShadow:'0 -10px 30px rgba(0,0,0,0.5)'}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'16px'}}>
         <p style={{fontWeight:900,fontSize:'16px',margin:0,color:'#fbbf24'}}>{title}</p>
-        <button onClick={onClose} style={{background:'none',border:'none',color:'rgba(255,255,255,0.5)',fontSize:'22px',cursor:'pointer',padding:'0 4px'}}>✕</button>
+        <button onClick={onClose} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.5)',fontSize:'22px',cursor:'pointer',padding:'0 4px'}}>✕</button>
       </div>
       {children}
     </div>
@@ -299,7 +299,7 @@ const ItemCard = ({ asset, onUpdate, onEdit }) => {
               <p style={{fontSize:'10px',color:'rgba(255,255,255,0.4)',margin:'2px 0'}}>
                 {asset.Hostel_Name} · {asset.Location || 'No location'}
               </p>
-              <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:'2px 0'}}>
+              <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:'2px 0'}}>
                 📅 Added: {formatDate(asset.Last_Updated || asset.Created_At)} · 👤 {asset.Updated_By || asset.Created_By || 'System'}
               </p>
             </div>
@@ -965,11 +965,11 @@ export default function HostelInventoryPage() {
 
       {/* Header */}
       <div style={styles.header}>
-        <button onClick={() => router.back()} style={{background:'none',border:'none',color:'rgba(255,255,255,0.6)',cursor:'pointer',fontSize:'16px'}}>← Back</button>
+        <button onClick={() => router.back()} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.6)',cursor:'pointer',fontSize:'16px'}}>← Back</button>
         <div style={{textAlign:'center'}}>
           <p style={{fontWeight:900,fontSize:'14px',textTransform:'uppercase',letterSpacing:'0.1em',margin:0,color:'#fbbf24'}}>📦 Hostel Inventory</p>
         </div>
-        <button onClick={fetchAll} style={{background:'none',border:'none',color:'rgba(255,255,255,0.6)',cursor:'pointer',fontSize:'18px'}}>↻</button>
+        <button onClick={fetchAll} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.6)',cursor:'pointer',fontSize:'18px'}}>↻</button>
       </div>
 
       {/* Toast */}
@@ -1157,7 +1157,7 @@ export default function HostelInventoryPage() {
                   {itemSuggestions.map((s,i) => (
                     <div key={i} onMouseDown={() => selectSuggestion(s)} style={{padding:'10px 14px',borderBottom:i < itemSuggestions.length-1 ? '1px solid rgba(255,255,255,0.05)' : 'none',cursor:'pointer'}} onMouseOver={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'} onMouseOut={e => e.currentTarget.style.background = 'transparent'}>
                       <div style={{fontWeight:900,fontSize:'13px'}}>{s.name}</div>
-                      <div style={{fontSize:'9px',color:'rgba(255,255,255,0.4)'}}>{s.category} · {s.unit}</div>
+                      <div style={{fontSize:'10px',color:'rgba(255,255,255,0.4)'}}>{s.category} · {s.unit}</div>
                     </div>
                   ))}
                 </div>
@@ -1237,7 +1237,7 @@ export default function HostelInventoryPage() {
               <div style={styles.card}>
                 <label style={styles.label}>Quantity (Bulk Add)</label>
                 <input type="number" min="1" value={form.Bulk_Quantity} onChange={e => setForm({ ...form, Bulk_Quantity: parseInt(e.target.value) || 1 })} style={styles.input} />
-                <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',marginTop:'4px'}}>Enter &gt;1 to add multiple identical items</p>
+                <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',marginTop:'4px'}}>Enter &gt;1 to add multiple identical items</p>
               </div>
             )}
 
@@ -1325,7 +1325,7 @@ export default function HostelInventoryPage() {
               <div style={{display:'flex',flexWrap:'wrap',gap:'8px'}}>
                 {invCategories.map(cat => (
                   <div key={cat} style={{display:'flex',alignItems:'center',gap:'4px',background:'rgba(255,255,255,0.06)',border:'1px solid rgba(255,255,255,0.1)',borderRadius:'99px',padding:'4px 10px'}}>
-                    <span style={{fontSize:'11px',fontWeight:900}}>{cat}</span>
+                    <span style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,fontSize:'11px',fontWeight:900}}>{cat}</span>
                     <button onClick={()=>handleRemoveConfig('category',cat)} style={{background:'none',border:'none',color:'rgba(255,255,255,0.3)',cursor:'pointer',fontSize:'12px',padding:'0 2px'}}>✕</button>
                   </div>
                 ))}
@@ -1340,7 +1340,7 @@ export default function HostelInventoryPage() {
               <div style={{display:'flex',flexWrap:'wrap',gap:'8px'}}>
                 {invLocations.map(loc => (
                   <div key={loc} style={{display:'flex',alignItems:'center',gap:'4px',background:'rgba(255,255,255,0.06)',border:'1px solid rgba(255,255,255,0.1)',borderRadius:'99px',padding:'4px 10px'}}>
-                    <span style={{fontSize:'11px',fontWeight:900}}>{loc}</span>
+                    <span style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,fontSize:'11px',fontWeight:900}}>{loc}</span>
                     <button onClick={()=>handleRemoveConfig('location',loc)} style={{background:'none',border:'none',color:'rgba(255,255,255,0.3)',cursor:'pointer',fontSize:'12px',padding:'0 2px'}}>✕</button>
                   </div>
                 ))}

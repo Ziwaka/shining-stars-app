@@ -266,7 +266,7 @@ export default function HostelResidentRegistryV2() {
             <div className="flex items-center gap-4">
               <button 
                 onClick={() => router.push('/staff/hostel')}
-                className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition-all border border-white/10"
+                className="w-11 h-11 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition-all border border-white/10"
               >
                 ←
               </button>
@@ -506,7 +506,7 @@ function ResidentCard({ student, isMale, onClick }) {
         </p>
         {/* Show Class if available */}
         {student['Class'] && (
-          <p className="text-white/20 text-[8px]">
+          <p className="text-white/20 text-[10px]">
             Class {student['Class']}
           </p>
         )}
@@ -581,7 +581,7 @@ function StudentDetailModal({
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="sticky top-4 z-10 float-right mr-4 w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition-all border border-white/10"
+          className="sticky top-4 z-10 float-right mr-4 w-11 h-11 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition-all border border-white/10"
         >
           ✕
         </button>

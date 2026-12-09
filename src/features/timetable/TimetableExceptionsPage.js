@@ -12,7 +12,7 @@ const S = {
   card:   { background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.08)', borderRadius:'16px', padding:'16px', marginBottom:'14px' },
   input:  { width:'100%', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)', borderRadius:'10px', padding:'10px 14px', color:'#fff', fontSize:'13px', outline:'none', boxSizing:'border-box' },
   select: { width:'100%', background:'#1A1830', border:'1px solid rgba(255,255,255,0.12)', borderRadius:'10px', padding:'10px 14px', color:'#fff', fontSize:'13px', outline:'none', boxSizing:'border-box' },
-  label:  { display:'block', fontSize:'9px', color:'rgba(255,255,255,0.35)', textTransform:'uppercase', letterSpacing:'0.12em', marginBottom:'5px', fontWeight:900 },
+  label:  { display:'block', fontSize:'10px', color:'rgba(255,255,255,0.35)', textTransform:'uppercase', letterSpacing:'0.12em', marginBottom:'5px', fontWeight:900 },
   btn:    { background:'#9E9ECA', color:'#0F0E1A', border:'none', borderRadius:'12px', padding:'11px 20px', fontSize:'12px', fontWeight:900, cursor:'pointer', textTransform:'uppercase', letterSpacing:'0.06em' },
   btnSm:  { background:'rgba(158,158,202,0.15)', color:'#9E9ECA', border:'1px solid rgba(158,158,202,0.3)', borderRadius:'8px', padding:'6px 14px', fontSize:'10px', fontWeight:900, cursor:'pointer' },
   btnDel: { background:'rgba(239,68,68,0.15)', color:'#f87171', border:'1px solid rgba(239,68,68,0.3)', borderRadius:'8px', padding:'5px 12px', fontSize:'10px', fontWeight:900, cursor:'pointer' },
@@ -157,7 +157,7 @@ export default function TimetableExceptionsPage() {
       {/* ── Header ─────────────────────────────────────────── */}
       <div style={S.header}>
         <button onClick={()=>router.push('/management/mgt-dashboard')}
-          style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'18px',padding:'4px'}}>←</button>
+          style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'18px',padding:'4px'}}>←</button>
         <div style={{fontSize:'14px',fontWeight:900,letterSpacing:'0.04em'}}>🗓️ Timetable Exceptions</div>
         {msg && <div style={{marginLeft:'auto',fontSize:'11px',fontWeight:700,color:msg.type==='err'?'#f87171':'#34d399'}}>{msg.text}</div>}
       </div>
@@ -249,7 +249,7 @@ export default function TimetableExceptionsPage() {
                         {/* Period header */}
                         <div style={{display:'flex',alignItems:'center',gap:'8px',marginBottom: p.isBreak?0:8}}>
                           <span style={{
-                            fontSize:'9px',fontWeight:900,
+                            fontSize:'10px',fontWeight:900,
                             background: p.isBreak?'rgba(255,255,255,0.06)':'rgba(167,139,250,0.15)',
                             color: p.isBreak?'rgba(255,255,255,0.3)':'#a78bfa',
                             padding:'2px 8px',borderRadius:'20px',
@@ -350,7 +350,7 @@ export default function TimetableExceptionsPage() {
                 {/* Custom schedule preview */}
                 {customData && (
                   <div style={{marginTop:'8px'}}>
-                    <p style={{fontSize:'9px',fontWeight:900,color:'rgba(167,139,250,0.6)',textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:'6px'}}>Custom Schedule</p>
+                    <p style={{fontSize:'10px',fontWeight:900,color:'rgba(167,139,250,0.6)',textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:'6px'}}>Custom Schedule</p>
                     <div style={{display:'flex',flexWrap:'wrap',gap:'4px'}}>
                       {Object.entries(customData).map(([no,slot])=>(
                         slot.subject ? (

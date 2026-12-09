@@ -147,7 +147,7 @@ export function ProgressBar({ pct = 0, color = '#fbbf24', label = '' }) {
       }}>
         {label && (
           <span style={{
-            fontSize: 9, fontWeight: 700, letterSpacing: '0.12em',
+            fontSize: 10, fontWeight: 700, letterSpacing: '0.12em',
             textTransform: 'uppercase', color: `${color}99`,
           }}>
             {isDone ? '✓ Ready' : label}

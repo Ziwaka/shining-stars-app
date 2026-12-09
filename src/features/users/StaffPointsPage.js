@@ -8,7 +8,7 @@ const S = {
   header: { zIndex:40, background:'rgba(15,10,30,0.97)', backdropFilter:'blur(12px)', borderBottom:'1px solid rgba(255,255,255,0.07)', padding:'12px 16px', display:'flex', alignItems:'center', justifyContent:'space-between' },
   card:   { background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'16px', padding:'16px' },
   input:  { width:'100%', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)', borderRadius:'12px', padding:'10px 14px', color:'#fff', fontSize:'13px', outline:'none', boxSizing:'border-box' },
-  label:  { display:'block', fontSize:'9px', color:'rgba(255,255,255,0.35)', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:'6px' },
+  label:  { display:'block', fontSize:'10px', color:'rgba(255,255,255,0.35)', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:'6px' },
   tabOn:  { background:'#fbbf24', color:'#0f172a', border:'none', borderRadius:'10px', padding:'7px 16px', fontSize:'10px', fontWeight:900, textTransform:'uppercase', cursor:'pointer', whiteSpace:'nowrap' },
   tabOff: { background:'rgba(255,255,255,0.06)', color:'rgba(255,255,255,0.4)', border:'none', borderRadius:'10px', padding:'7px 16px', fontSize:'10px', fontWeight:900, textTransform:'uppercase', cursor:'pointer', whiteSpace:'nowrap' },
 };
@@ -131,12 +131,12 @@ export default function StaffHousePointsPage() {
     <div style={S.page}>
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}*{box-sizing:border-box}`}</style>
       <div style={S.header}>
-        <button onClick={()=>router.back()} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'14px'}}>← Back</button>
+        <button onClick={()=>router.back()} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'14px'}}>← Back</button>
         <div style={{textAlign:'center'}}>
           <p style={{fontWeight:900,fontSize:'13px',textTransform:'uppercase',letterSpacing:'0.1em',margin:0}}>House Points</p>
-          <p style={{fontSize:'9px',color:'rgba(255,255,255,0.25)',textTransform:'uppercase',letterSpacing:'0.12em',margin:0}}>Shining Stars</p>
+          <p style={{fontSize:'10px',color:'rgba(255,255,255,0.25)',textTransform:'uppercase',letterSpacing:'0.12em',margin:0}}>Shining Stars</p>
         </div>
-        <button onClick={()=>fetchAll(user)} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'18px'}}>↻</button>
+        <button onClick={()=>fetchAll(user)} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'18px'}}>↻</button>
       </div>
       {msg && (
         <div style={{position:'fixed',top:'64px',left:'50%',transform:'translateX(-50%)',zIndex:50,padding:'8px 20px',borderRadius:'999px',fontSize:'12px',fontWeight:900,color:'#fff',background:msg.type==='error'?'#ef4444':'#10b981',boxShadow:'0 4px 20px rgba(0,0,0,0.4)',whiteSpace:'nowrap'}}>
@@ -179,9 +179,9 @@ export default function StaffHousePointsPage() {
                       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',background:'rgba(251,191,36,0.08)',border:'1px solid rgba(251,191,36,0.3)',borderRadius:'12px',padding:'10px 14px'}}>
                         <div>
                           <p style={{fontWeight:900,fontSize:'13px',color:'#fbbf24',margin:0}}>{getStudentName(selStudent)}</p>
-                          <p style={{fontSize:'9px',color:'rgba(255,255,255,0.4)',margin:'2px 0 0'}}>{selStudent['Enrollment No.']} · {selStudent.House}</p>
+                          <p style={{fontSize:'10px',color:'rgba(255,255,255,0.4)',margin:'2px 0 0'}}>{selStudent['Enrollment No.']} · {selStudent.House}</p>
                         </div>
-                        <button onClick={()=>{setSelStudent(null);setSearch('');}} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'16px'}}>✕</button>
+                        <button onClick={()=>{setSelStudent(null);setSearch('');}} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'16px'}}>✕</button>
                       </div>
                     ) : (
                       <div style={{position:'relative'}}>
@@ -198,7 +198,7 @@ export default function StaffHousePointsPage() {
                                     <div style={{fontSize:'12px',fontWeight:700}}>{s['Name (ALL CAPITAL)']||s['Name']}</div>
                                     {s['အမည်'] && <div style={{fontSize:'10px',color:'rgba(255,255,255,0.4)'}}>{s['အမည်']}</div>}
                                   </div>
-                                  <span style={{fontSize:'9px',color:'rgba(255,255,255,0.35)',flexShrink:0}}>{s['Enrollment No.']} · {s.House}</span>
+                                  <span style={{fontSize:'10px',color:'rgba(255,255,255,0.35)',flexShrink:0}}>{s['Enrollment No.']} · {s.House}</span>
                                 </div>
                               </button>
                             ))}
@@ -284,7 +284,7 @@ export default function StaffHousePointsPage() {
                 {selCategory && (
                   <div style={{background:isDeduct?'rgba(239,68,68,0.07)':'rgba(251,191,36,0.07)',border:`1px solid ${isDeduct?'rgba(239,68,68,0.2)':'rgba(251,191,36,0.2)'}`,borderRadius:'12px',padding:'12px 16px',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
                     <div>
-                      <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase',margin:'0 0 2px'}}>Preview</p>
+                      <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase',margin:'0 0 2px'}}>Preview</p>
                       <p style={{fontWeight:900,fontSize:'13px',color:'#fff',margin:'0 0 1px'}}>
                         {mode==='house'?(selHouse?`🏠 ${selHouse} House`:'House မရွေးရသေး'):(selStudent?getStudentName(selStudent):'Student မရွေးရသေး')}
                       </p>
@@ -315,7 +315,7 @@ export default function StaffHousePointsPage() {
                       </div>
                       <div style={{textAlign:'right',flexShrink:0}}>
                         <p style={{fontWeight:900,fontSize:'22px',color:col.text,margin:0}}>{h.total}</p>
-                        <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:0}}>pts</p>
+                        <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:0}}>pts</p>
                       </div>
                     </div>
                   );
@@ -334,13 +334,13 @@ export default function StaffHousePointsPage() {
                       <div style={{flex:1,minWidth:0}}>
                         <div style={{display:'flex',alignItems:'center',gap:'6px',marginBottom:'3px',flexWrap:'wrap'}}>
                           <span style={{fontWeight:900,fontSize:'13px',color:'#fff'}}>{houseAward?`🏠 ${p.House_Name} House`:p.Name}</span>
-                          <span style={{padding:'1px 8px',borderRadius:'99px',fontSize:'8px',fontWeight:900,background:col.bg,color:col.text}}>{p.House_Name}</span>
+                          <span style={{padding:'1px 8px',borderRadius:'99px',fontSize:'10px',fontWeight:900,background:col.bg,color:col.text}}>{p.House_Name}</span>
                         </div>
-                        <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:0}}>{p.Category} · {p.Event_Name}</p>
-                        <p style={{fontSize:'9px',color:'rgba(255,255,255,0.2)',margin:'2px 0 0'}}>
+                        <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:0}}>{p.Category} · {p.Event_Name}</p>
+                        <p style={{fontSize:'10px',color:'rgba(255,255,255,0.2)',margin:'2px 0 0'}}>
                           🕐 {p.DateTime||p.Date} {p.Time||''} {p.Recorded_By ? `· ✍ ${p.Recorded_By}` : ''}
                         </p>
-                        {p.Remark&&<p style={{fontSize:'9px',color:'rgba(255,255,255,0.2)',fontStyle:'italic',margin:'2px 0 0'}}>{p.Remark}</p>}
+                        {p.Remark&&<p style={{fontSize:'10px',color:'rgba(255,255,255,0.2)',fontStyle:'italic',margin:'2px 0 0'}}>{p.Remark}</p>}
                       </div>
                       <p style={{fontWeight:900,fontSize:'18px',color:pts<0?'#f87171':'#fbbf24',margin:0,flexShrink:0}}>{pts>0?'+':''}{pts}</p>
                     </div>

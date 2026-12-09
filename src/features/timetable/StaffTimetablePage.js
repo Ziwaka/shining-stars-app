@@ -270,7 +270,7 @@ export default function StaffTimetablePage() {
                   outline:isT&&!isS?'2px solid rgba(251,191,36,0.35)':'none', outlineOffset:2,
                 }}>
                   {DAYS_SHORT[VDAYS.indexOf(day)]||day.slice(0,3)}
-                  {isT&&<div style={{fontSize:8,marginTop:2,fontWeight:900,opacity:0.7}}>TODAY</div>}
+                  {isT&&<div style={{fontSize:10,marginTop:2,fontWeight:900,opacity:0.7}}>TODAY</div>}
                 </button>
               );
             })}
@@ -410,13 +410,13 @@ export default function StaffTimetablePage() {
                                 {myR&&(
                                   <div style={{background:sc?.bg||'#1e40af',borderRadius:7,padding:'5px 4px',marginBottom:cmpR?3:0}}>
                                     <div style={{fontSize:11,fontWeight:800,color:sc?.text||'#bfdbfe',lineHeight:1.2}}>{myR.Subject}</div>
-                                    <div style={{fontSize:9,color:sc?.accent||'#93c5fd',opacity:0.8,marginTop:1}}>G{myR.Grade}{myR.Section}</div>
+                                    <div style={{fontSize:10,color:sc?.accent||'#93c5fd',opacity:0.8,marginTop:1}}>G{myR.Grade}{myR.Section}</div>
                                   </div>
                                 )}
                                 {cmpR&&(
                                   <div style={{background:both?'rgba(239,68,68,0.25)':'rgba(129,140,248,0.15)',border:`1px solid ${both?'rgba(239,68,68,0.4)':'rgba(129,140,248,0.3)'}`,borderRadius:7,padding:'5px 4px'}}>
                                     <div style={{fontSize:11,fontWeight:800,color:both?'#fca5a5':'#a5b4fc',lineHeight:1.2}}>{cmpR.Subject}</div>
-                                    <div style={{fontSize:9,color:both?'rgba(252,165,165,0.7)':'rgba(165,180,252,0.7)',marginTop:1}}>G{cmpR.Grade}{cmpR.Section}</div>
+                                    <div style={{fontSize:10,color:both?'rgba(252,165,165,0.7)':'rgba(165,180,252,0.7)',marginTop:1}}>G{cmpR.Grade}{cmpR.Section}</div>
                                   </div>
                                 )}
                                 {!myR&&!cmpR&&<span style={{fontSize:10,color:'rgba(255,255,255,0.07)'}}>—</span>}

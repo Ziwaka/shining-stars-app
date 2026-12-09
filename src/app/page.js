@@ -47,7 +47,7 @@ export default function LandingPage() {
         {/* SCHOOL NAME — always "Shining Stars - Ma Thwe" */}
         <div className="text-center mb-1 transition-all duration-1000 delay-200 w-full"
           style={{opacity: ready ? 1 : 0, transform: ready ? 'translateY(0)' : 'translateY(16px)'}}>
-          <p className="uppercase mb-5" style={{color:'#c9a84c', fontSize:'8px', letterSpacing:'0.5em', fontFamily:'Georgia, serif', letterSpacing:'0.5em'}}>
+          <p className="uppercase mb-5" style={{color:'#c9a84c', fontSize:'10px', letterSpacing:'0.5em', fontFamily:'Georgia, serif', letterSpacing:'0.5em'}}>
             Official Portal
           </p>
           <h1 className="text-white leading-tight mb-3"
@@ -62,7 +62,7 @@ export default function LandingPage() {
           </h1>
           <div className="flex items-center justify-center gap-3 my-4">
             <div className="h-px flex-1" style={{background:'linear-gradient(to right, transparent, rgba(201,168,76,0.4))'}} />
-            <span className="uppercase" style={{color:'#c9a84c', fontSize:'7px', letterSpacing:'0.6em', fontFamily:'Georgia, serif'}}>
+            <span className="uppercase" style={{color:'#c9a84c', fontSize:'10px', letterSpacing:'0.6em', fontFamily:'Georgia, serif'}}>
               Private High School
             </span>
             <div className="h-px flex-1" style={{background:'linear-gradient(to left, transparent, rgba(201,168,76,0.4))'}} />
@@ -82,7 +82,7 @@ export default function LandingPage() {
             }}>
             <div className="px-6 py-4 flex items-center justify-between">
               <div>
-                <p className="uppercase mb-0.5" style={{color:'#1a0f2e', fontSize:'8px', letterSpacing:'0.4em', fontFamily:'Georgia, serif'}}>Secure Entry</p>
+                <p className="uppercase mb-0.5" style={{color:'#1a0f2e', fontSize:'10px', letterSpacing:'0.4em', fontFamily:'Georgia, serif'}}>Secure Entry</p>
                 <p className="font-bold text-base tracking-wide uppercase" style={{color:'#1a0f2e', fontFamily:'Georgia, serif'}}>Sign In to Portal</p>
               </div>
               <span className="text-lg group-hover:translate-x-1 transition-transform" style={{color:'#1a0f2e'}}>→</span>
@@ -111,16 +111,16 @@ export default function LandingPage() {
             style={{background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.06)'}}>
             <div className="flex justify-between items-center mb-3 pb-3"
               style={{borderBottom:'1px solid rgba(255,255,255,0.05)'}}>
-              <span className="uppercase text-white/25" style={{fontSize:'7px', letterSpacing:'0.4em', fontFamily:'Georgia, serif'}}>System Status</span>
-              <span className="text-emerald-400/70 flex items-center gap-1.5 uppercase tracking-wider" style={{fontSize:'7px'}}>
+              <span className="uppercase text-white/25" style={{fontSize:'10px', letterSpacing:'0.4em', fontFamily:'Georgia, serif'}}>System Status</span>
+              <span className="text-emerald-400/70 flex items-center gap-1.5 uppercase tracking-wider" style={{fontSize:'10px'}}>
                 <span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse inline-block" />
                 Online
               </span>
             </div>
             {['Student Zone','Staff Zone','Management','Cloud Database'].map((z,i) => (
               <div key={i} className="flex justify-between items-center py-1">
-                <span className="text-white/25 tracking-wider uppercase" style={{fontSize:'8px', fontFamily:'Georgia, serif'}}>{z}</span>
-                <span className="text-emerald-400/60 uppercase tracking-wider" style={{fontSize:'7px'}}>Ready</span>
+                <span className="text-white/25 tracking-wider uppercase" style={{fontSize:'10px', fontFamily:'Georgia, serif'}}>{z}</span>
+                <span className="text-emerald-400/60 uppercase tracking-wider" style={{fontSize:'10px'}}>Ready</span>
               </div>
             ))}
           </div>
@@ -128,10 +128,10 @@ export default function LandingPage() {
 
         {/* FOOTER */}
         <div className="mt-8 text-center space-y-1.5">
-          <p className="text-white/20 uppercase" style={{fontSize:'7px', letterSpacing:'0.5em', fontFamily:'Georgia, serif'}}>
+          <p className="text-white/20 uppercase" style={{fontSize:'10px', letterSpacing:'0.5em', fontFamily:'Georgia, serif'}}>
             Est. 2019 · Taunggyi, Southern Shan State
           </p>
-          <p className="uppercase" style={{color:'#c9a84c', fontSize:'7px', letterSpacing:'0.4em', fontFamily:'Georgia, serif'}}>
+          <p className="uppercase" style={{color:'#c9a84c', fontSize:'10px', letterSpacing:'0.4em', fontFamily:'Georgia, serif'}}>
             Developed by Shine Thit
           </p>
         </div>

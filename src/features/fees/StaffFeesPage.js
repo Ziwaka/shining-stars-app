@@ -335,7 +335,7 @@ export default function FeesManagementHub() {
   const tabBtn = (id, label) => (
     <button onClick={()=>setTab(id)} style={{
       background: tab===id ? '#4c1d95' : 'white',
-      color: tab===id ? '#fbbf24' : '#94a3b8',
+      color: tab===id ? '#fbbf24' : '#64748b',
       border: tab===id ? 'none' : '2px solid #f1f5f9',
       borderRadius:'16px', padding:'8px 18px', fontSize:'10px',
       fontWeight:900, textTransform:'uppercase', cursor:'pointer', whiteSpace:'nowrap',
@@ -352,7 +352,7 @@ export default function FeesManagementHub() {
           <button onClick={()=>router.back()} style={{width:'44px',height:'44px',background:'#fbbf24',borderRadius:'14px',border:'none',fontSize:'20px',cursor:'pointer',flexShrink:0}}>←</button>
           <div>
             <p style={{color:'white',fontWeight:900,fontSize:'22px',fontStyle:'italic',textTransform:'uppercase',letterSpacing:'-0.02em',margin:0}}>Fees Hub</p>
-            <p style={{color:'rgba(255,255,255,0.4)',fontSize:'9px',textTransform:'uppercase',fontWeight:900,margin:0}}>Shining Stars</p>
+            <p style={{color:'rgba(255,255,255,0.4)',fontSize:'10px',textTransform:'uppercase',fontWeight:900,margin:0}}>Shining Stars</p>
           </div>
         </div>
       </div>
@@ -375,29 +375,29 @@ export default function FeesManagementHub() {
         {tab==='single' && (
           <div style={{display:'flex',flexDirection:'column',gap:'12px'}}>
             <div style={{background:'white',borderRadius:'28px',padding:'20px',boxShadow:'0 2px 12px rgba(0,0,0,0.05)',borderBottom:'4px solid #f1f5f9'}}>
-              <p style={{fontSize:'9px',fontWeight:900,textTransform:'uppercase',color:'#94a3b8',fontStyle:'italic',marginBottom:'10px'}}>1. Select Student</p>
+              <p style={{fontSize:'10px',fontWeight:900,textTransform:'uppercase',color:'#64748b',fontStyle:'italic',marginBottom:'10px'}}>1. Select Student</p>
               <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="SEARCH NAME OR ID..." style={inp({marginBottom:'10px'})}/>
               {selectedStudent && (
                 <div style={{background:'#fbbf24',borderRadius:'16px',padding:'10px 14px',marginBottom:'10px',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
                   <div>
                     <p style={{fontWeight:900,fontSize:'13px',fontStyle:'italic',margin:0}}>{selectedStudent['Name (ALL CAPITAL)']||selectedStudent.Name}</p>
-                    <p style={{fontSize:'9px',opacity:0.7,fontWeight:900,margin:0}}>ID: {currentId} · Grade {selectedStudent.Grade}</p>
+                    <p style={{fontSize:'10px',opacity:0.7,fontWeight:900,margin:0}}>ID: {currentId} · Grade {selectedStudent.Grade}</p>
                   </div>
                   <div style={{textAlign:'right'}}>
-                    <p style={{fontSize:'9px',fontWeight:900,margin:0}}>စုစုပေါင်း ပေးသွင်းပြီး</p>
+                    <p style={{fontSize:'10px',fontWeight:900,margin:0}}>စုစုပေါင်း ပေးသွင်းပြီး</p>
                     <p style={{fontWeight:900,fontSize:'14px',fontStyle:'italic',margin:0}}>{totalPaid.toLocaleString()} MMK</p>
                   </div>
                 </div>
               )}
               {pendingInstallments.length>0 && (
                 <div style={{marginBottom:'10px'}}>
-                  <p style={{fontSize:'9px',fontWeight:900,color:'#ef4444',textTransform:'uppercase',fontStyle:'italic',margin:'0 0 6px'}}>ပေးရန်ကျန်ငွေများ</p>
+                  <p style={{fontSize:'10px',fontWeight:900,color:'#ef4444',textTransform:'uppercase',fontStyle:'italic',margin:'0 0 6px'}}>ပေးရန်ကျန်ငွေများ</p>
                   {pendingInstallments.map((d,i)=>(
                     <div key={i} style={{background:'#fef2f2',border:'2px solid #fecaca',borderRadius:'16px',padding:'10px 14px',display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}}>
                       <div>
-                        <p style={{fontSize:'8px',fontWeight:900,color:'#94a3b8',textTransform:'uppercase',margin:0}}>{d.Installment_Label||'ပေးရန်ကျန်'}</p>
+                        <p style={{fontSize:'10px',fontWeight:900,color:'#64748b',textTransform:'uppercase',margin:0}}>{d.Installment_Label||'ပေးရန်ကျန်'}</p>
                         <p style={{fontWeight:900,fontSize:'16px',color:'#ef4444',fontStyle:'italic',margin:0}}>{Number(d.Next_Due_Amount||0).toLocaleString()} MMK</p>
-                        <p style={{fontSize:'9px',color:'#94a3b8',fontWeight:700,margin:'2px 0 0'}}>ပေးချေရမည့်ရက်: {d.Next_Due_Date||'—'}{d.Item_List?` · ${d.Item_List}`:''}</p>
+                        <p style={{fontSize:'10px',color:'#64748b',fontWeight:700,margin:'2px 0 0'}}>ပေးချေရမည့်ရက်: {d.Next_Due_Date||'—'}{d.Item_List?` · ${d.Item_List}`:''}</p>
                       </div>
                       <button onClick={()=>setForm(f=>({...f,category:'DUE SETTLEMENT',amount:String(d.Next_Due_Amount),remark:`Settlement — ${d.Installment_Label||''} due ${d.Next_Due_Date}`,installments:[]}))}
                         style={{background:'#ef4444',color:'white',border:'none',borderRadius:'12px',padding:'8px 14px',fontWeight:900,fontSize:'10px',cursor:'pointer',fontStyle:'italic',textTransform:'uppercase',flexShrink:0,marginLeft:'8px'}}>
@@ -413,7 +413,7 @@ export default function FeesManagementHub() {
                   const active=String(currentId)===String(sid);
                   return (
                     <button key={i} onClick={()=>setSelectedStudent(s)} style={{flexShrink:0,padding:'8px 14px',borderRadius:'14px',border:active?'none':'2px solid #f1f5f9',background:active?'#4c1d95':'#f8fafc',color:active?'white':'#64748b',cursor:'pointer',fontWeight:900,fontStyle:'italic',fontSize:'11px',textAlign:'left'}}>
-                      <p style={{fontSize:'8px',opacity:0.6,margin:0}}>ID:{sid}</p>
+                      <p style={{fontSize:'10px',opacity:0.6,margin:0}}>ID:{sid}</p>
                       <p style={{margin:0,whiteSpace:'nowrap'}}>{s['Name (ALL CAPITAL)']||s.Name}</p>
                     </button>
                   );
@@ -422,67 +422,67 @@ export default function FeesManagementHub() {
             </div>
 
             <div style={{background:'white',borderRadius:'28px',padding:'20px',boxShadow:'0 2px 12px rgba(0,0,0,0.05)',borderBottom:'8px solid #0f172a',display:'flex',flexDirection:'column',gap:'12px'}}>
-              <p style={{fontSize:'9px',fontWeight:900,textTransform:'uppercase',color:'#6366f1',fontStyle:'italic',margin:0}}>2. Payment Entry</p>
+              <p style={{fontSize:'10px',fontWeight:900,textTransform:'uppercase',color:'#6366f1',fontStyle:'italic',margin:0}}>2. Payment Entry</p>
               <div>
-                <label style={{fontSize:'9px',fontWeight:900,color:'#94a3b8',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>Date</label>
+                <label style={{fontSize:'10px',fontWeight:900,color:'#64748b',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>Date</label>
                 <input type="date" value={form.date} onChange={e=>setForm(f=>({...f,date:e.target.value}))} style={inp()}/>
               </div>
               <div>
-                <label style={{fontSize:'9px',fontWeight:900,color:'#94a3b8',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ဘယ်လအတွက် ပေးသွင်းသည်</label>
+                <label style={{fontSize:'10px',fontWeight:900,color:'#64748b',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ဘယ်လအတွက် ပေးသွင်းသည်</label>
                 <select value={form.month} onChange={e=>setForm(f=>({...f,month:e.target.value}))} style={inp()}>
                   {MONTHS.map(m=><option key={m} value={m}>{m}</option>)}
                 </select>
               </div>
               <div>
-                <label style={{fontSize:'9px',fontWeight:900,color:'#94a3b8',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>Category</label>
+                <label style={{fontSize:'10px',fontWeight:900,color:'#64748b',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>Category</label>
                 <select value={form.category} onChange={e=>handleCatChange(e.target.value)} style={inp()}>
                   {categories.map((c,i)=><option key={i} value={c.name}>{c.name}{c.amount>0?` — ${c.amount.toLocaleString()} MMK`:''}</option>)}
                 </select>
               </div>
               <div>
-                <label style={{fontSize:'9px',fontWeight:900,color:'#94a3b8',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ပေးပြီးငွေ (MMK)</label>
+                <label style={{fontSize:'10px',fontWeight:900,color:'#64748b',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ပေးပြီးငွေ (MMK)</label>
                 <input type="text" inputMode="numeric" value={form.amount} onChange={e=>setForm(f=>({...f,amount:sanitizeDigits(e.target.value)}))} style={inp({fontSize:'22px',color:'#16a34a'})}/>
-                <p style={{fontSize:'9px',color:'#94a3b8',fontWeight:700,fontStyle:'italic',margin:'4px 2px 0'}}>ယနေ့ လက်ခံရရှိသော ငွေပမာဏ</p>
+                <p style={{fontSize:'10px',color:'#64748b',fontWeight:700,fontStyle:'italic',margin:'4px 2px 0'}}>ယနေ့ လက်ခံရရှိသော ငွေပမာဏ</p>
               </div>
               <div>
-                <label style={{fontSize:'9px',fontWeight:900,color:'#a855f7',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>Additional Fee (MMK)</label>
+                <label style={{fontSize:'10px',fontWeight:900,color:'#a855f7',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>Additional Fee (MMK)</label>
                 <input type="text" inputMode="numeric" value={form.additionalFee} placeholder="0" onChange={e=>setForm(f=>({...f,additionalFee:sanitizeDigits(e.target.value)}))} style={inp({color:'#a855f7',background:'#faf5ff',border:'2px solid #e9d5ff'})}/>
-                <p style={{fontSize:'9px',color:'#94a3b8',fontWeight:700,fontStyle:'italic',margin:'4px 2px 0'}}>ထဘီစရိတ်၊ စာအုပ်ဖိုး၊ အားကစားကြေး ကဲ့သို့ ထူးခြားသော အပိုဖီးများ (ရှိလျှင်သာ ဖြည့်ပါ)</p>
+                <p style={{fontSize:'10px',color:'#64748b',fontWeight:700,fontStyle:'italic',margin:'4px 2px 0'}}>ထဘီစရိတ်၊ စာအုပ်ဖိုး၊ အားကစားကြေး ကဲ့သို့ ထူးခြားသော အပိုဖီးများ (ရှိလျှင်သာ ဖြည့်ပါ)</p>
               </div>
 
               <div style={{borderTop:'2px dashed #f1f5f9',paddingTop:'12px'}}>
                 <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'8px'}}>
-                  <label style={{fontSize:'9px',fontWeight:900,color:'#ef4444',textTransform:'uppercase',fontStyle:'italic'}}>ပေးရန်ကျန် — အကြိမ်ခွဲစီမံချက်</label>
+                  <label style={{fontSize:'10px',fontWeight:900,color:'#ef4444',textTransform:'uppercase',fontStyle:'italic'}}>ပေးရန်ကျန် — အကြိမ်ခွဲစီမံချက်</label>
                   <button onClick={addInstallment} type="button"
                     style={{background:'#fef2f2',color:'#ef4444',border:'2px solid #fecaca',borderRadius:'12px',padding:'6px 12px',fontWeight:900,fontSize:'10px',cursor:'pointer',fontStyle:'italic'}}>
                     + အကြိမ် ထပ်ထည့်ရန်
                   </button>
                 </div>
                 {form.installments.length===0 && (
-                  <p style={{fontSize:'10px',color:'#cbd5e1',fontWeight:700,fontStyle:'italic',textAlign:'center',padding:'10px 0',margin:0}}>ပေးရန်ကျန်ရှိပါက &quot;+ အကြိမ် ထပ်ထည့်ရန်&quot; ကို နှိပ်ပါ</p>
+                  <p style={{fontSize:'10px',color:'#64748b',fontWeight:700,fontStyle:'italic',textAlign:'center',padding:'10px 0',margin:0}}>ပေးရန်ကျန်ရှိပါက &quot;+ အကြိမ် ထပ်ထည့်ရန်&quot; ကို နှိပ်ပါ</p>
                 )}
                 {form.installments.map((it, idx) => (
                   <div key={idx} style={{background:'#fef2f2',border:'2px solid #fecaca',borderRadius:'16px',padding:'12px',marginBottom:'8px'}}>
                     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'8px'}}>
                       <span style={{fontSize:'10px',fontWeight:900,color:'#ef4444',fontStyle:'italic',textTransform:'uppercase'}}>{installmentLabel(idx)}</span>
-                      <button onClick={()=>removeInstallment(idx)} type="button" style={{background:'none',border:'none',color:'#94a3b8',cursor:'pointer',fontSize:'14px',fontWeight:900,padding:'2px 6px'}}>✕</button>
+                      <button onClick={()=>removeInstallment(idx)} type="button" style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'#64748b',cursor:'pointer',fontSize:'14px',fontWeight:900,padding:'2px 6px'}}>✕</button>
                     </div>
                     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px',marginBottom:'8px'}}>
                       <div>
-                        <label style={{fontSize:'8px',fontWeight:900,color:'#94a3b8',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ပေးရန်ကျန်ငွေ (MMK)</label>
+                        <label style={{fontSize:'10px',fontWeight:900,color:'#64748b',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ပေးရန်ကျန်ငွေ (MMK)</label>
                         <input type="text" inputMode="numeric" value={it.amount} placeholder="0"
                           onChange={e=>updateInstallment(idx,'amount',sanitizeDigits(e.target.value))}
                           style={{...inp({background:'white'})}}/>
                       </div>
                       <div>
-                        <label style={{fontSize:'8px',fontWeight:900,color:'#94a3b8',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ပေးချေရမည့်ရက်</label>
+                        <label style={{fontSize:'10px',fontWeight:900,color:'#64748b',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ပေးချေရမည့်ရက်</label>
                         <input type="date" value={it.dueDate}
                           onChange={e=>updateInstallment(idx,'dueDate',e.target.value)}
                           style={{...inp({background:'white'})}}/>
                       </div>
                     </div>
                     <div>
-                      <label style={{fontSize:'8px',fontWeight:900,color:'#94a3b8',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ဤအကြိမ်တွင် ပါဝင်မည့် အရာများ</label>
+                      <label style={{fontSize:'10px',fontWeight:900,color:'#64748b',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ဤအကြိမ်တွင် ပါဝင်မည့် အရာများ</label>
                       <input value={it.items} placeholder="ဥပမာ — စာအုပ်ဖိုး + ယူနီဖောင်း"
                         onChange={e=>updateInstallment(idx,'items',e.target.value)}
                         style={{...inp({background:'white',fontSize:'12px'})}}/>
@@ -491,7 +491,7 @@ export default function FeesManagementHub() {
                 ))}
               </div>
               <div>
-                <label style={{fontSize:'9px',fontWeight:900,color:'#94a3b8',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>မှတ်ချက်</label>
+                <label style={{fontSize:'10px',fontWeight:900,color:'#64748b',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>မှတ်ချက်</label>
                 <input value={form.remark} onChange={e=>setForm(f=>({...f,remark:e.target.value}))} style={inp()}/>
               </div>
               <button onClick={handleSingle} disabled={!selectedStudent||!form.amount||btnState!=='idle'}
@@ -512,17 +512,17 @@ export default function FeesManagementHub() {
         {tab==='bulk' && (
           <div style={{display:'flex',flexDirection:'column',gap:'12px'}}>
             <div style={{background:'white',borderRadius:'28px',padding:'20px',boxShadow:'0 2px 12px rgba(0,0,0,0.05)',borderBottom:'4px solid #f1f5f9'}}>
-              <p style={{fontSize:'9px',fontWeight:900,textTransform:'uppercase',color:'#94a3b8',fontStyle:'italic',marginBottom:'12px'}}>Filter</p>
+              <p style={{fontSize:'10px',fontWeight:900,textTransform:'uppercase',color:'#64748b',fontStyle:'italic',marginBottom:'12px'}}>Filter</p>
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'10px',marginBottom:'10px'}}>
                 <div>
-                  <label style={{fontSize:'9px',fontWeight:900,color:'#94a3b8',display:'block',marginBottom:'4px',textTransform:'uppercase',fontStyle:'italic'}}>Grade</label>
+                  <label style={{fontSize:'10px',fontWeight:900,color:'#64748b',display:'block',marginBottom:'4px',textTransform:'uppercase',fontStyle:'italic'}}>Grade</label>
                   <select value={bulkGrade} onChange={e=>setBulkGrade(e.target.value)} style={inp()}>
                     <option value="">— Grade —</option>
                     {GRADES.map(g=><option key={g} value={g}>{g}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label style={{fontSize:'9px',fontWeight:900,color:'#94a3b8',display:'block',marginBottom:'4px',textTransform:'uppercase',fontStyle:'italic'}}>Section</label>
+                  <label style={{fontSize:'10px',fontWeight:900,color:'#64748b',display:'block',marginBottom:'4px',textTransform:'uppercase',fontStyle:'italic'}}>Section</label>
                   <select value={bulkSection} onChange={e=>setBulkSection(e.target.value)} style={inp()}>
                     {SECTIONS.map(s=><option key={s} value={s}>{s===''?'All':s}</option>)}
                   </select>
@@ -530,20 +530,20 @@ export default function FeesManagementHub() {
               </div>
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'10px'}}>
                 <div>
-                  <label style={{fontSize:'9px',fontWeight:900,color:'#94a3b8',display:'block',marginBottom:'4px',textTransform:'uppercase',fontStyle:'italic'}}>Category</label>
+                  <label style={{fontSize:'10px',fontWeight:900,color:'#64748b',display:'block',marginBottom:'4px',textTransform:'uppercase',fontStyle:'italic'}}>Category</label>
                   <select value={bulkCat} onChange={e=>handleBulkCatChange(e.target.value)} style={inp()}>
                     {categories.filter(c=>c.name!=='DUE SETTLEMENT').map((c,i)=><option key={i} value={c.name}>{c.name}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label style={{fontSize:'9px',fontWeight:900,color:'#94a3b8',display:'block',marginBottom:'4px',textTransform:'uppercase',fontStyle:'italic'}}>Date</label>
+                  <label style={{fontSize:'10px',fontWeight:900,color:'#64748b',display:'block',marginBottom:'4px',textTransform:'uppercase',fontStyle:'italic'}}>Date</label>
                   <input type="date" value={bulkDate} onChange={e=>setBulkDate(e.target.value)} style={inp()}/>
                 </div>
               </div>
             </div>
 
             {bulkGrade && bulkStudents.length===0 && (
-              <div style={{background:'white',borderRadius:'20px',padding:'30px',textAlign:'center',color:'#94a3b8',fontWeight:900,fontStyle:'italic',fontSize:'13px'}}>
+              <div style={{background:'white',borderRadius:'20px',padding:'30px',textAlign:'center',color:'#64748b',fontWeight:900,fontStyle:'italic',fontSize:'13px'}}>
                 Grade {bulkGrade}{bulkSection?` (${bulkSection})`:''} — Student မတွေ့ပါ
               </div>
             )}
@@ -551,32 +551,32 @@ export default function FeesManagementHub() {
             {bulkGrade && bulkStudents.length>0 && (<>
               {/* Installment Plan Section */}
               <div style={{background:'white',borderRadius:'28px',padding:'20px',boxShadow:'0 2px 12px rgba(0,0,0,0.05)',borderBottom:'4px solid #ef4444'}}>
-                <p style={{fontSize:'9px',fontWeight:900,color:'#ef4444',textTransform:'uppercase',fontStyle:'italic',marginBottom:'10px'}}>ပေးရန်ကျန် — အကြိမ်ခွဲစီမံချက် (အားလုံးအတွက်)</p>
+                <p style={{fontSize:'10px',fontWeight:900,color:'#ef4444',textTransform:'uppercase',fontStyle:'italic',marginBottom:'10px'}}>ပေးရန်ကျန် — အကြိမ်ခွဲစီမံချက် (အားလုံးအတွက်)</p>
                 {bulkInstallments.length===0 && (
-                  <p style={{fontSize:'10px',color:'#cbd5e1',fontWeight:700,fontStyle:'italic',textAlign:'center',padding:'10px 0',margin:0}}>အုပ်စုလိုက် အကြိမ်ခွဲထည့်ရန် &quot;+&quot; ကိုနှိပ်ပါ</p>
+                  <p style={{fontSize:'10px',color:'#64748b',fontWeight:700,fontStyle:'italic',textAlign:'center',padding:'10px 0',margin:0}}>အုပ်စုလိုက် အကြိမ်ခွဲထည့်ရန် &quot;+&quot; ကိုနှိပ်ပါ</p>
                 )}
                 {bulkInstallments.map((it, idx) => (
                   <div key={idx} style={{background:'#fef2f2',border:'2px solid #fecaca',borderRadius:'16px',padding:'12px',marginBottom:'8px'}}>
                     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'8px'}}>
                       <span style={{fontSize:'10px',fontWeight:900,color:'#ef4444',fontStyle:'italic',textTransform:'uppercase'}}>{installmentLabel(idx)}</span>
-                      <button onClick={()=>removeBulkInstallment(idx)} type="button" style={{background:'none',border:'none',color:'#94a3b8',cursor:'pointer',fontSize:'14px',fontWeight:900,padding:'2px 6px'}}>✕</button>
+                      <button onClick={()=>removeBulkInstallment(idx)} type="button" style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'#64748b',cursor:'pointer',fontSize:'14px',fontWeight:900,padding:'2px 6px'}}>✕</button>
                     </div>
                     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px',marginBottom:'8px'}}>
                       <div>
-                        <label style={{fontSize:'8px',fontWeight:900,color:'#94a3b8',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ပေးရန်ကျန်ငွေ (MMK)</label>
+                        <label style={{fontSize:'10px',fontWeight:900,color:'#64748b',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ပေးရန်ကျန်ငွေ (MMK)</label>
                         <input type="text" inputMode="numeric" value={it.amount} placeholder="0"
                           onChange={e=>updateBulkInstallment(idx,'amount',sanitizeDigits(e.target.value))}
                           style={{...inp({background:'white'})}}/>
                       </div>
                       <div>
-                        <label style={{fontSize:'8px',fontWeight:900,color:'#94a3b8',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ပေးချေရမည့်ရက်</label>
+                        <label style={{fontSize:'10px',fontWeight:900,color:'#64748b',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ပေးချေရမည့်ရက်</label>
                         <input type="date" value={it.dueDate}
                           onChange={e=>updateBulkInstallment(idx,'dueDate',e.target.value)}
                           style={{...inp({background:'white'})}}/>
                       </div>
                     </div>
                     <div>
-                      <label style={{fontSize:'8px',fontWeight:900,color:'#94a3b8',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ဤအကြိမ်တွင် ပါဝင်မည့် အရာများ</label>
+                      <label style={{fontSize:'10px',fontWeight:900,color:'#64748b',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ဤအကြိမ်တွင် ပါဝင်မည့် အရာများ</label>
                       <input value={it.items} placeholder="ဥပမာ — စာအုပ်ဖိုး + ယူနီဖောင်း"
                         onChange={e=>updateBulkInstallment(idx,'items',e.target.value)}
                         style={{...inp({background:'white',fontSize:'12px'})}}/>
@@ -591,16 +591,16 @@ export default function FeesManagementHub() {
 
               {/* Apply to All Section */}
               <div style={{background:'#4c1d95',borderRadius:'28px',padding:'20px',boxShadow:'0 2px 12px rgba(0,0,0,0.05)',borderBottom:'4px solid #3b0764'}}>
-                <p style={{fontSize:'9px',fontWeight:900,textTransform:'uppercase',color:'#fbbf24',fontStyle:'italic',marginBottom:'10px'}}>⚡ Apply to All (Exception ထားတဲ့သူ ကလွဲလို့)</p>
+                <p style={{fontSize:'10px',fontWeight:900,textTransform:'uppercase',color:'#fbbf24',fontStyle:'italic',marginBottom:'10px'}}>⚡ Apply to All (Exception ထားတဲ့သူ ကလွဲလို့)</p>
                 <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'10px',marginBottom:'10px'}}>
                   <div>
-                    <label style={{fontSize:'9px',fontWeight:900,color:'rgba(255,255,255,0.5)',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ယနေ့ပေးငွေ (MMK)</label>
+                    <label style={{fontSize:'10px',fontWeight:900,color:'rgba(255,255,255,0.5)',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ယနေ့ပေးငွေ (MMK)</label>
                     <input type="text" inputMode="numeric" value={applyAll.amount} placeholder="0"
                       onChange={e=>setApplyAll(a=>({...a,amount:sanitizeDigits(e.target.value)}))}
                       style={inp({fontSize:'16px',color:'#16a34a'})}/>
                   </div>
                   <div>
-                    <label style={{fontSize:'9px',fontWeight:900,color:'rgba(255,255,255,0.5)',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>မှတ်ချက်</label>
+                    <label style={{fontSize:'10px',fontWeight:900,color:'rgba(255,255,255,0.5)',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>မှတ်ချက်</label>
                     <input value={applyAll.remark} onChange={e=>setApplyAll(a=>({...a,remark:e.target.value}))} style={inp()}/>
                   </div>
                 </div>
@@ -616,11 +616,11 @@ export default function FeesManagementHub() {
                   <table style={{width:'100%',borderCollapse:'collapse',fontSize:'11px',fontFamily:'system-ui,sans-serif'}}>
                     <thead>
                       <tr style={{background:'#0f172a',color:'white'}}>
-                        <th style={{padding:'10px 14px',textAlign:'left',fontWeight:900,fontSize:'9px',textTransform:'uppercase',fontStyle:'italic',position:'sticky',left:0,background:'#0f172a',zIndex:5,whiteSpace:'nowrap'}}>Name</th>
-                        <th style={{padding:'10px 8px',fontWeight:900,fontSize:'9px',textTransform:'uppercase',fontStyle:'italic',textAlign:'center',minWidth:'110px'}}>ယနေ့ပေးငွေ (MMK)</th>
-                        <th style={{padding:'10px 8px',fontWeight:900,fontSize:'9px',textTransform:'uppercase',fontStyle:'italic',textAlign:'center',minWidth:'100px'}}>အကြိမ်ခွဲ</th>
-                        <th style={{padding:'10px 8px',fontWeight:900,fontSize:'9px',textTransform:'uppercase',fontStyle:'italic',textAlign:'center',minWidth:'110px'}}>မှတ်ချက်</th>
-                        <th style={{padding:'10px 8px',fontWeight:900,fontSize:'9px',textTransform:'uppercase',fontStyle:'italic',textAlign:'center',minWidth:'60px'}}></th>
+                        <th style={{padding:'10px 14px',textAlign:'left',fontWeight:900,fontSize:'10px',textTransform:'uppercase',fontStyle:'italic',position:'sticky',left:0,background:'#0f172a',zIndex:5,whiteSpace:'nowrap'}}>Name</th>
+                        <th style={{padding:'10px 8px',fontWeight:900,fontSize:'10px',textTransform:'uppercase',fontStyle:'italic',textAlign:'center',minWidth:'110px'}}>ယနေ့ပေးငွေ (MMK)</th>
+                        <th style={{padding:'10px 8px',fontWeight:900,fontSize:'10px',textTransform:'uppercase',fontStyle:'italic',textAlign:'center',minWidth:'100px'}}>အကြိမ်ခွဲ</th>
+                        <th style={{padding:'10px 8px',fontWeight:900,fontSize:'10px',textTransform:'uppercase',fontStyle:'italic',textAlign:'center',minWidth:'110px'}}>မှတ်ချက်</th>
+                        <th style={{padding:'10px 8px',fontWeight:900,fontSize:'10px',textTransform:'uppercase',fontStyle:'italic',textAlign:'center',minWidth:'60px'}}></th>
                       </tr>
                     </thead>
                     <tbody>
@@ -637,7 +637,7 @@ export default function FeesManagementHub() {
                           <tr key={sid} style={{borderBottom:'1px solid #f1f5f9',background:isException?'#fffbeb':(i%2===0?'white':'#f8fafc')}}>
                             <td style={{padding:'8px 14px',position:'sticky',left:0,background:isException?'#fffbeb':(i%2===0?'white':'#f8fafc'),zIndex:4}}>
                               <p style={{fontWeight:900,fontSize:'11px',fontStyle:'italic',margin:0,whiteSpace:'nowrap'}}>{isException?'⚡ ':''}{name}</p>
-                              <p style={{fontSize:'8px',color:'#94a3b8',fontWeight:900,margin:0}}>{sid}</p>
+                              <p style={{fontSize:'10px',color:'#64748b',fontWeight:900,margin:0}}>{sid}</p>
                             </td>
                             <td style={{padding:'4px'}}>
                               <input type="text" inputMode="numeric" value={row.amount||''} placeholder="0"
@@ -650,7 +650,7 @@ export default function FeesManagementHub() {
                                   {instCount}ကြိမ်<br/>({totalDue.toLocaleString()})
                                 </div>
                               ) : (
-                                <span style={{color:'#cbd5e1', fontSize:'10px'}}>—</span>
+                                <span style={{color:'#64748b', fontSize:'10px'}}>—</span>
                               )}
                             </td>
                             <td style={{padding:'4px'}}>
@@ -693,7 +693,7 @@ export default function FeesManagementHub() {
                   const active=String(currentId)===String(sid);
                   return (
                     <button key={i} onClick={()=>setSelectedStudent(s)} style={{flexShrink:0,padding:'8px 14px',borderRadius:'14px',border:active?'none':'2px solid #f1f5f9',background:active?'#4c1d95':'#f8fafc',color:active?'white':'#64748b',cursor:'pointer',fontWeight:900,fontStyle:'italic',fontSize:'11px',textAlign:'left'}}>
-                      <p style={{fontSize:'8px',opacity:0.6,margin:0}}>{sid}</p>
+                      <p style={{fontSize:'10px',opacity:0.6,margin:0}}>{sid}</p>
                       <p style={{margin:0,whiteSpace:'nowrap'}}>{s['Name (ALL CAPITAL)']||s.Name}</p>
                     </button>
                   );
@@ -706,26 +706,26 @@ export default function FeesManagementHub() {
                 <div style={{display:'flex',justifyContent:'space-between',marginBottom:'14px'}}>
                   <div>
                     <p style={{color:'#fbbf24',fontSize:'13px',fontWeight:900,fontStyle:'italic',margin:0}}>{selectedStudent['Name (ALL CAPITAL)']||selectedStudent.Name}</p>
-                    <p style={{color:'rgba(255,255,255,0.3)',fontSize:'9px',fontWeight:900,margin:0}}>ID: {currentId} · Grade {selectedStudent.Grade}</p>
+                    <p style={{color:'rgba(255,255,255,0.3)',fontSize:'10px',fontWeight:900,margin:0}}>ID: {currentId} · Grade {selectedStudent.Grade}</p>
                   </div>
                   <div style={{textAlign:'right'}}>
-                    <p style={{color:'rgba(255,255,255,0.4)',fontSize:'8px',textTransform:'uppercase',fontWeight:900,margin:0}}>စုစုပေါင်း ပေးသွင်းပြီး</p>
+                    <p style={{color:'rgba(255,255,255,0.4)',fontSize:'10px',textTransform:'uppercase',fontWeight:900,margin:0}}>စုစုပေါင်း ပေးသွင်းပြီး</p>
                     <p style={{color:'white',fontSize:'16px',fontWeight:900,fontStyle:'italic',margin:0}}>{totalPaid.toLocaleString()} MMK</p>
                   </div>
                 </div>
                 {pendingInstallments.length>0 && (
                   <div style={{marginBottom:'12px'}}>
-                    <p style={{color:'#f87171',fontSize:'8px',fontWeight:900,textTransform:'uppercase',margin:'0 0 6px'}}>ပေးရန်ကျန်ငွေများ</p>
+                    <p style={{color:'#f87171',fontSize:'10px',fontWeight:900,textTransform:'uppercase',margin:'0 0 6px'}}>ပေးရန်ကျန်ငွေများ</p>
                     {pendingInstallments.map((d,i)=>(
                       <div key={i} style={{background:'rgba(239,68,68,0.15)',border:'1px solid rgba(239,68,68,0.3)',borderRadius:'16px',padding:'12px',marginBottom:'6px'}}>
                         <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
                           <div>
-                            <p style={{color:'rgba(255,255,255,0.5)',fontSize:'8px',fontWeight:900,textTransform:'uppercase',margin:0}}>{d.Installment_Label||'ပေးရန်ကျန်'}</p>
+                            <p style={{color:'rgba(255,255,255,0.5)',fontSize:'10px',fontWeight:900,textTransform:'uppercase',margin:0}}>{d.Installment_Label||'ပေးရန်ကျန်'}</p>
                             <p style={{color:'#f87171',fontSize:'16px',fontWeight:900,fontStyle:'italic',margin:0}}>{Number(d.Next_Due_Amount||0).toLocaleString()} MMK</p>
                           </div>
-                          <p style={{color:'rgba(255,255,255,0.3)',fontSize:'9px',fontWeight:900,margin:0,textAlign:'right'}}>ပေးချေရမည့်ရက်<br/>{d.Next_Due_Date||'—'}</p>
+                          <p style={{color:'rgba(255,255,255,0.3)',fontSize:'10px',fontWeight:900,margin:0,textAlign:'right'}}>ပေးချေရမည့်ရက်<br/>{d.Next_Due_Date||'—'}</p>
                         </div>
-                        {d.Item_List && <p style={{color:'rgba(255,255,255,0.4)',fontSize:'9px',fontWeight:700,fontStyle:'italic',margin:'6px 0 0'}}>📋 {d.Item_List}</p>}
+                        {d.Item_List && <p style={{color:'rgba(255,255,255,0.4)',fontSize:'10px',fontWeight:700,fontStyle:'italic',margin:'6px 0 0'}}>📋 {d.Item_List}</p>}
                       </div>
                     ))}
                   </div>
@@ -735,12 +735,12 @@ export default function FeesManagementHub() {
                 ) : paidRecs.map((log,i)=>(
                   <div key={i} style={{background:'white',borderRadius:'16px',padding:'14px',marginBottom:'8px',borderBottom:'4px solid #e0e7ff'}}>
                     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:'4px'}}>
-                      <span style={{background:'#dcfce7',color:'#15803d',fontSize:'7px',fontWeight:900,textTransform:'uppercase',padding:'2px 8px',borderRadius:'99px'}}>ပေးပြီးငွေ</span>
-                      <span style={{color:'#94a3b8',fontSize:'9px',fontWeight:900,fontStyle:'italic'}}>{log.Date}</span>
+                      <span style={{background:'#dcfce7',color:'#15803d',fontSize:'10px',fontWeight:900,textTransform:'uppercase',padding:'2px 8px',borderRadius:'99px'}}>ပေးပြီးငွေ</span>
+                      <span style={{color:'#64748b',fontSize:'10px',fontWeight:900,fontStyle:'italic'}}>{log.Date}</span>
                     </div>
-                    <p style={{color:'#4c1d95',fontSize:'9px',fontWeight:900,textTransform:'uppercase',fontStyle:'italic',margin:'4px 0'}}>{log.Fee_Category}{log.Fee_Month?` · ${log.Fee_Month}`:''}</p>
+                    <p style={{color:'#4c1d95',fontSize:'10px',fontWeight:900,textTransform:'uppercase',fontStyle:'italic',margin:'4px 0'}}>{log.Fee_Category}{log.Fee_Month?` · ${log.Fee_Month}`:''}</p>
                     <p style={{color:'#0f172a',fontSize:'20px',fontWeight:900,fontStyle:'italic',margin:0}}>{Number(log.Amount_Paid||0).toLocaleString()} <span style={{fontSize:'10px'}}>MMK</span></p>
-                    {log.Remark&&<p style={{color:'#94a3b8',fontSize:'9px',fontWeight:900,fontStyle:'italic',margin:'4px 0 0'}}>※ {log.Remark}</p>}
+                    {log.Remark&&<p style={{color:'#64748b',fontSize:'10px',fontWeight:900,fontStyle:'italic',margin:'4px 0 0'}}>※ {log.Remark}</p>}
                   </div>
                 ))}
               </div>

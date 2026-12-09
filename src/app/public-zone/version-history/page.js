@@ -26,7 +26,7 @@ export default function VersionHistoryPage() {
       <div style={{ maxWidth: '480px', margin: '0 auto', padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
         <div style={S.card}>
           <p style={{ fontWeight: 900, fontSize: '15px', color: '#020617', marginBottom: '3px' }}>ဗားရှင်းမှတ်တမ်း</p>
-          <p style={{ fontSize: '11px', color: '#94a3b8' }}>{'လက်ရှိဗားရှင်း ' + CURRENT_APP_VERSION}</p>
+          <p style={{ fontSize: '11px', color: '#64748b' }}>{'လက်ရှိဗားရှင်း ' + CURRENT_APP_VERSION}</p>
         </div>
 
         {VERSION_HISTORY.map((entry, i) => (
@@ -34,19 +34,19 @@ export default function VersionHistoryPage() {
             <p style={{ fontWeight: 900, fontSize: '15px', color: '#020617', marginBottom: '3px' }}>
               {entry.version ? 'ဗားရှင်း ' + entry.version : 'ဗားရှင်းနံပါတ် မသတ်မှတ်ရသေးသော မှတ်တမ်း'}
             </p>
-            <p style={{ fontSize: '11px', color: '#94a3b8', marginBottom: '10px' }}>{entry.date ? entry.date : 'ရက်စွဲ မသိရ'}</p>
+            <p style={{ fontSize: '11px', color: '#64748b', marginBottom: '10px' }}>{entry.date ? entry.date : 'ရက်စွဲ မသိရ'}</p>
             <ul style={{ paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {entry.changes.map((change, j) => (
                 <li key={j} style={{ fontSize: '13px', color: '#334155', lineHeight: 1.6 }}>{change}</li>
               ))}
             </ul>
             {entry.commits && entry.commits.length > 0 && (
-              <p style={{ fontSize: '9px', color: '#cbd5e1', marginTop: '10px' }}>{'Commits: ' + entry.commits.join(', ')}</p>
+              <p style={{ fontSize: '10px', color: '#64748b', marginTop: '10px' }}>{'Commits: ' + entry.commits.join(', ')}</p>
             )}
           </div>
         ))}
 
-        <Link href="/public-zone" style={{ textAlign: 'center', color: '#94a3b8', fontSize: '12px', display: 'block', padding: '8px' }}>
+        <Link href="/public-zone" style={{ textAlign: 'center', color: '#64748b', fontSize: '12px', display: 'block', padding: '8px' }}>
           ◀ အများပြည်သူ ဇုန်သို့
         </Link>
       </div>

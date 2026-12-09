@@ -82,9 +82,9 @@ export default function StudentLostFoundPage() {
         <button onClick={() => router.push('/student')} className="text-white/40 hover:text-gold text-sm">🏠</button>
         <div className="text-center">
           <p className="text-white font-black text-sm uppercase tracking-wider">Lost & Found</p>
-          {unclaimed > 0 && <p className="text-amber-400 font-black" style={{fontSize:'8px'}}>{unclaimed} unclaimed items</p>}
+          {unclaimed > 0 && <p className="text-amber-400 font-black" style={{fontSize:'10px'}}>{unclaimed} unclaimed items</p>}
         </div>
-        <button onClick={fetchItems} className="text-white/40 hover:text-gold text-xs">↻</button>
+        <button onClick={fetchItems} className="text-white/40 hover:text-gold text-xs w-11 h-11 flex items-center justify-center">↻</button>
       </div>
 
       {msg && (
@@ -107,13 +107,13 @@ export default function StudentLostFoundPage() {
           <>
             <div className="bg-amber-500/8 border border-amber-400/20 rounded-2xl px-4 py-3">
               <p className="text-amber-400/80 font-black uppercase tracking-wider mb-1" style={{fontSize:'10px'}}>ကြည့်ရှုနည်း</p>
-              <p className="text-white/40" style={{fontSize:'9px'}}>ပစ္စည်းပျောက်ဆုံးသွားရင် ဒီမှာ ကြည့်ရှုပါ။ တွေ့မည်ဆိုရင် Staff ထံ claim လုပ်ပါ။</p>
+              <p className="text-white/40" style={{fontSize:'10px'}}>ပစ္စည်းပျောက်ဆုံးသွားရင် ဒီမှာ ကြည့်ရှုပါ။ တွေ့မည်ဆိုရင် Staff ထံ claim လုပ်ပါ။</p>
             </div>
 
             <div className="flex gap-2 overflow-x-auto scrollbar-none py-1">
               {['Unclaimed','All','Claimed'].map(s => (
                 <button key={s} onClick={() => setFilter(s)}
-                  className={`flex-shrink-0 px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-wider transition-all ${filter===s?'bg-white/20 text-white':'text-white/30'}`}>
+                  className={`flex-shrink-0 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all ${filter===s?'bg-white/20 text-white':'text-white/30'}`}>
                   {s}
                 </button>
               ))}
@@ -144,12 +144,12 @@ export default function StudentLostFoundPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex justify-between items-start">
                       <p className="text-white font-black text-sm truncate">{item.Item_Name}</p>
-                      <span className={`ml-2 flex-shrink-0 text-[7px] font-black uppercase px-2 py-0.5 rounded-full border ${STATUS_COLORS[item.Status]}`}>
+                      <span className={`ml-2 flex-shrink-0 text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${STATUS_COLORS[item.Status]}`}>
                         {item.Status}
                       </span>
                     </div>
-                    {item.Description && <p className="text-white/40 mt-0.5 line-clamp-1" style={{fontSize:'9px'}}>{item.Description}</p>}
-                    <p className="text-white/25 mt-1" style={{fontSize:'9px'}}>{item.Found_Location || '—'} · {item.Date}</p>
+                    {item.Description && <p className="text-white/40 mt-0.5 line-clamp-1" style={{fontSize:'10px'}}>{item.Description}</p>}
+                    <p className="text-white/25 mt-1" style={{fontSize:'10px'}}>{item.Found_Location || '—'} · {item.Date}</p>
                   </div>
                 </div>
               </div>
@@ -160,7 +160,7 @@ export default function StudentLostFoundPage() {
         {tab === 'report' && (
           <div className="space-y-4 mt-1">
             <div className="bg-blue-500/8 border border-blue-400/20 rounded-2xl px-4 py-3">
-              <p className="text-blue-300/70" style={{fontSize:'9px'}}>ပစ္စည်းတွေ့ရှိပါက ဒီမှာ Report တင်ပါ။ Staff မှ ပိုင်ရှင်ကို ချိတ်ဆက်ပေးပါမည်။</p>
+              <p className="text-blue-300/70" style={{fontSize:'10px'}}>ပစ္စည်းတွေ့ရှိပါက ဒီမှာ Report တင်ပါ။ Staff မှ ပိုင်ရှင်ကို ချိတ်ဆက်ပေးပါမည်။</p>
             </div>
 
             <div className="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
@@ -171,7 +171,7 @@ export default function StudentLostFoundPage() {
                 { key:'Note', label:'Note', placeholder:'Optional' },
               ].map(f => (
                 <div key={f.key}>
-                  <label className="block text-white/30 uppercase tracking-widest mb-1" style={{fontSize:'9px'}}>{f.label}</label>
+                  <label className="block text-white/30 uppercase tracking-widest mb-1" style={{fontSize:'10px'}}>{f.label}</label>
                   {f.multiline ? (
                     <textarea value={form[f.key]} onChange={e => setForm(p => ({...p, [f.key]:e.target.value}))}
                       placeholder={f.placeholder} rows={3}
@@ -186,7 +186,7 @@ export default function StudentLostFoundPage() {
             </div>
 
             <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
-              <p className="text-white/50 uppercase tracking-widest mb-3" style={{fontSize:'9px'}}>Photo (Optional)</p>
+              <p className="text-white/50 uppercase tracking-widest mb-3" style={{fontSize:'10px'}}>Photo (Optional)</p>
               {form.Photo_URL ? (
                 <div className="relative">
                   <div className="relative w-full h-40 rounded-xl overflow-hidden"><Image src={form.Photo_URL} alt={form.Item_Name || 'Uploaded photo'} fill unoptimized className="object-cover" /></div>
@@ -196,7 +196,7 @@ export default function StudentLostFoundPage() {
               ) : (
                 <label className="flex flex-col items-center justify-center h-24 rounded-xl border border-dashed border-white/15 cursor-pointer hover:border-gold/40 transition-all">
                   {uploading ? <div className="w-6 h-6 border-2 border-white/10 rounded-full animate-spin" style={{borderTopWidth:'#fbbf24'}} />
-                    : <><span className="text-2xl mb-1.5">📷</span><span className="text-white/25" style={{fontSize:'9px'}}>Upload photo</span></>}
+                    : <><span className="text-2xl mb-1.5">📷</span><span className="text-white/25" style={{fontSize:'10px'}}>Upload photo</span></>}
                   <input type="file" accept="image/*" onChange={handlePhoto} className="hidden" />
                 </label>
               )}
@@ -218,7 +218,7 @@ export default function StudentLostFoundPage() {
               <p className="text-white font-black">{selected.Item_Name}</p>
               <button onClick={() => setSelected(null)} className="text-white/30 text-lg">✕</button>
             </div>
-            <span className={`inline-block text-[8px] font-black uppercase tracking-wider px-3 py-1 rounded-full border ${STATUS_COLORS[selected.Status]}`}>
+            <span className={`inline-block text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full border ${STATUS_COLORS[selected.Status]}`}>
               {selected.Status}
             </span>
             {selected.Photo_URL && (
@@ -239,7 +239,7 @@ export default function StudentLostFoundPage() {
             </div>
             {selected.Status === 'Unclaimed' && (
               <div className="bg-amber-500/10 border border-amber-400/20 rounded-xl px-4 py-3">
-                <p className="text-amber-400/80 font-black" style={{fontSize:'9px'}}>ဒီပစ္စည်း သင့်ဟာဆိုရင် Staff ထံ သွားပြပြီး claim လုပ်ပါ</p>
+                <p className="text-amber-400/80 font-black" style={{fontSize:'10px'}}>ဒီပစ္စည်း သင့်ဟာဆိုရင် Staff ထံ သွားပြပြီး claim လုပ်ပါ</p>
               </div>
             )}
           </div>

@@ -121,11 +121,11 @@ export const AttendanceCalendar = ({ trendData, onDayClick }) => {
               <div className="w-full h-full rounded-xl border-2 border-slate-200 bg-white flex flex-col items-center justify-center hover:border-amber-300 transition-all p-1">
                 <span className="text-xs font-black text-slate-700">{day}</span>
                 {totalAbsent > 0 ? (
-                  <span className="text-[9px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full mt-0.5">
+                  <span className="text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full mt-0.5">
                     {totalAbsent}
                   </span>
                 ) : (
-                  <span className="text-[8px] text-slate-300 mt-0.5">—</span>
+                  <span className="text-[10px] text-slate-300 mt-0.5">—</span>
                 )}
               </div>
             </div>
@@ -223,7 +223,7 @@ export const EventCalendar = () => {
                         {dayEvents.slice(0, 3).map((ev, idx) => (
                           <span key={idx} className="w-1 h-1 rounded-full bg-indigo-500"></span>
                         ))}
-                        {dayEvents.length > 3 && <span className="text-[6px] font-bold text-indigo-500">+{dayEvents.length-3}</span>}
+                        {dayEvents.length > 3 && <span className="text-[10px] font-bold text-indigo-500">+{dayEvents.length-3}</span>}
                       </div>
                     )}
                   </div>
@@ -282,22 +282,22 @@ export const AttendanceStats = ({ data }) => {
             <div className="grid grid-cols-3 gap-2 mb-4">
               <div className="text-center p-2 bg-emerald-50 rounded-xl">
                 <p className="text-xl font-black text-emerald-600">{stat.present}</p>
-                <p className="text-[9px] font-bold text-emerald-700 uppercase">ရှိ</p>
+                <p className="text-[10px] font-bold text-emerald-700 uppercase">ရှိ</p>
               </div>
               <div className="text-center p-2 bg-rose-50 rounded-xl">
                 <p className="text-xl font-black text-rose-600">{stat.absent}</p>
-                <p className="text-[9px] font-bold text-rose-700 uppercase">ပျက်</p>
+                <p className="text-[10px] font-bold text-rose-700 uppercase">ပျက်</p>
               </div>
               <div className="text-center p-2 bg-amber-50 rounded-xl">
                 <p className="text-xl font-black text-amber-600">{stat.pending}</p>
-                <p className="text-[9px] font-bold text-amber-700 uppercase">ဆိုင်း</p>
+                <p className="text-[10px] font-bold text-amber-700 uppercase">ဆိုင်း</p>
               </div>
             </div>
 
             {/* Progress Bars */}
             <div className="space-y-2">
               <div>
-                <div className="flex justify-between text-[8px] font-bold mb-1">
+                <div className="flex justify-between text-[10px] font-bold mb-1">
                   <span className="text-emerald-600">ရှိ {presentPercent}%</span>
                   <span className="text-rose-600">ပျက် {absentPercent}%</span>
                 </div>
@@ -342,11 +342,11 @@ export function AbsentModal({ persons, title, onClose }) {
         <div className="flex gap-2 mb-4">
           <div className="flex-1 bg-emerald-50 rounded-xl p-3 text-center">
             <p className="text-xs text-emerald-600 font-black">{groupedByStatus.approved.length}</p>
-            <p className="text-[8px] text-emerald-700 font-bold uppercase">Approved</p>
+            <p className="text-[10px] text-emerald-700 font-bold uppercase">Approved</p>
           </div>
           <div className="flex-1 bg-amber-50 rounded-xl p-3 text-center">
             <p className="text-xs text-amber-600 font-black">{groupedByStatus.pending.length}</p>
-            <p className="text-[8px] text-amber-700 font-bold uppercase">Pending</p>
+            <p className="text-[10px] text-amber-700 font-bold uppercase">Pending</p>
           </div>
         </div>
 
@@ -381,7 +381,7 @@ function PersonCard({ person }) {
             )}
           </div>
         </div>
-        <span className={`text-[9px] uppercase font-black px-3 py-1 rounded-lg shadow-sm border ${
+        <span className={`text-[10px] uppercase font-black px-3 py-1 rounded-lg shadow-sm border ${
           person.status === 'Approved' 
             ? 'bg-emerald-50 text-emerald-600 border-emerald-100' 
             : 'bg-amber-50 text-amber-600 border-amber-100'
@@ -392,7 +392,7 @@ function PersonCard({ person }) {
 
       <div className="bg-white p-3 rounded-xl border border-slate-100">
         <div className="flex justify-between items-center mb-2">
-          <span className="text-[9px] font-black text-indigo-600 bg-indigo-50 px-2 py-1 rounded-md uppercase">
+          <span className="text-[10px] font-black text-indigo-600 bg-indigo-50 px-2 py-1 rounded-md uppercase">
             {person.leave_type || 'Leave'}
           </span>
           <span className="text-[10px] font-bold text-slate-500">
@@ -423,7 +423,7 @@ export const TrendChart = ({ trend }) => {
       {trend.map((t, i) => (
         <div key={i} className="group relative flex-1 flex flex-col items-center justify-end h-full">
           {/* Tooltip */}
-          <div className="opacity-0 group-hover:opacity-100 absolute bottom-full mb-2 bg-white text-slate-950 text-[9px] py-1.5 px-3 rounded-lg font-black whitespace-nowrap z-20 pointer-events-none transition-opacity shadow-xl">
+          <div className="opacity-0 group-hover:opacity-100 absolute bottom-full mb-2 bg-white text-slate-950 text-[10px] py-1.5 px-3 rounded-lg font-black whitespace-nowrap z-20 pointer-events-none transition-opacity shadow-xl">
             {t.label}: {t.pct}% (S:{t.absentStudents} · T:{t.absentStaff})
           </div>
           {/* Bar with gradient */}

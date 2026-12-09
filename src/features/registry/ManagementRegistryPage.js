@@ -29,7 +29,7 @@ const S = {
   card:    { background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.08)', borderRadius:'18px', padding:'14px', marginBottom:'10px' },
   input:   { width:'100%', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)', borderRadius:'12px', padding:'10px 14px', color:'#fff', fontSize:'13px', outline:'none', boxSizing:'border-box' },
   select:  { width:'100%', background:'#130f22', border:'1px solid rgba(255,255,255,0.12)', borderRadius:'12px', padding:'10px 14px', color:'#fff', fontSize:'13px', outline:'none', boxSizing:'border-box' },
-  label:   { display:'block', fontSize:'9px', color:'rgba(255,255,255,0.35)', textTransform:'uppercase', letterSpacing:'0.12em', marginBottom:'5px', fontWeight:900 },
+  label:   { display:'block', fontSize:'10px', color:'rgba(255,255,255,0.6)', textTransform:'uppercase', letterSpacing:'0.12em', marginBottom:'5px', fontWeight:900 },
   btn:     { background:'#fbbf24', color:'#09080f', border:'none', borderRadius:'12px', padding:'11px 20px', fontSize:'12px', fontWeight:900, cursor:'pointer', textTransform:'uppercase', letterSpacing:'0.06em' },
   btnSm:   { background:'rgba(255,255,255,0.07)', color:'rgba(255,255,255,0.5)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'9px', padding:'6px 12px', fontSize:'10px', fontWeight:900, cursor:'pointer' },
   btnRed:  { background:'rgba(239,68,68,0.15)', color:'#f87171', border:'1px solid rgba(239,68,68,0.25)', borderRadius:'9px', padding:'6px 12px', fontSize:'10px', fontWeight:900, cursor:'pointer' },
@@ -56,8 +56,8 @@ const PersonCard = ({ item, type, onEdit, onToggle, isMgt }) => {
       </div>
       <div style={{ flex:1, minWidth:0 }}>
         <div style={{ fontSize:13, fontWeight:900, color:'#fff', whiteSpace:'normal', overflow:'visible', textOverflow:'clip', wordBreak:'break-word', lineHeight:1.25 }}>{name}</div>
-        {myanmarName && <div style={{ fontSize:9, color:'rgba(255,255,255,0.35)', marginTop:2 }}>{myanmarName}</div>}
-        <div style={{ fontSize:9, color:'rgba(255,255,255,0.4)', marginTop:2 }}>{id} · {sub}</div>
+        {myanmarName && <div style={{ fontSize:10, color:'rgba(255,255,255,0.6)', marginTop:2 }}>{myanmarName}</div>}
+        <div style={{ fontSize:10, color:'rgba(255,255,255,0.6)', marginTop:2 }}>{id} · {sub}</div>
       </div>
       <div style={{ display:'flex', gap:6, flexShrink:0 }}>
         {isMgt && <button style={S.btnSm} onClick={() => onEdit(item)}>✏️ Edit</button>}
@@ -89,16 +89,6 @@ export default function RegistryPage() {
   const showMsg = (text, type = 'ok') => { setMsg({ text, type }); setTimeout(() => setMsg(null), 3500); };
   const setF = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
-  useEffect(() => {
-    const raw = localStorage.getItem('user') || sessionStorage.getItem('user');
-    if (!raw) { router.push('/login'); return; }
-    const u = JSON.parse(raw);
-    if (!canManage(u)) { router.push(u.userRole === 'management' ? '/management/mgt-dashboard' : '/staff'); return; }
-    setUser(u);
-    setIsMgt(u.userRole === 'management');
-    loadAll();
-  }, [loadAll, router]);
-
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
@@ -113,6 +103,16 @@ export default function RegistryPage() {
     } catch(e) { showMsg('Load မအောင်မြင်ပါ', 'err'); }
     finally { setLoading(false); }
   }, []);
+
+  useEffect(() => {
+    const raw = localStorage.getItem('user') || sessionStorage.getItem('user');
+    if (!raw) { router.push('/login'); return; }
+    const u = JSON.parse(raw);
+    if (!canManage(u)) { router.push(u.userRole === 'management' ? '/management/mgt-dashboard' : '/staff'); return; }
+    setUser(u);
+    setIsMgt(u.userRole === 'management');
+    loadAll();
+  }, [loadAll, router]);
 
   const filterItems = (items, type) => {
     const q = search.trim().toLowerCase();
@@ -341,18 +341,18 @@ export default function RegistryPage() {
           ].map(s => (
             <div key={s.label} style={{ padding:'6px 12px', background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.08)', borderRadius:10, fontSize:11 }}>
               <span style={{ fontWeight:900, color:s.color }}>{s.count}</span>
-              <span style={{ color:'rgba(255,255,255,0.4)', marginLeft:4 }}>{s.label}</span>
+              <span style={{ color:'rgba(255,255,255,0.6)', marginLeft:4 }}>{s.label}</span>
             </div>
           ))}
         </div>
 
         {tab === 'student' ? (
           filteredStu.length === 0
-            ? <div style={{ textAlign:'center', padding:40, color:'rgba(255,255,255,0.25)', fontSize:13 }}>ကျောင်းသား မတွေ့ပါ</div>
+            ? <div style={{ textAlign:'center', padding:40, color:'rgba(255,255,255,0.6)', fontSize:13 }}>ကျောင်းသား မတွေ့ပါ</div>
             : filteredStu.map((s,i) => <PersonCard key={i} item={s} type="student" onEdit={openEditStu} onToggle={toggleStatus} isMgt={isMgt} />)
         ) : (
           filteredStaff.length === 0
-            ? <div style={{ textAlign:'center', padding:40, color:'rgba(255,255,255,0.25)', fontSize:13 }}>ဝန်ထမ်း မတွေ့ပါ</div>
+            ? <div style={{ textAlign:'center', padding:40, color:'rgba(255,255,255,0.6)', fontSize:13 }}>ဝန်ထမ်း မတွေ့ပါ</div>
             : filteredStaff.map((s,i) => <PersonCard key={i} item={s} type="staff" onEdit={openEditStaff} onToggle={toggleStatus} isMgt={isMgt} />)
         )}
       </div>

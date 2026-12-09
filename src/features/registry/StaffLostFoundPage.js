@@ -99,9 +99,9 @@ export default function StaffLostFoundPage() {
         <button onClick={() => router.back()} className="text-white/40 hover:text-white text-sm transition-colors">← Back</button>
         <div className="text-center">
           <p className="text-white font-black text-sm uppercase tracking-wider">Lost & Found</p>
-          {unclaimed > 0 && <p className="text-amber-400 font-black" style={{fontSize:'8px'}}>{unclaimed} unclaimed</p>}
+          {unclaimed > 0 && <p className="text-amber-400 font-black" style={{fontSize:'10px'}}>{unclaimed} unclaimed</p>}
         </div>
-        <button onClick={fetchItems} className="text-white/40 hover:text-gold text-xs">↻</button>
+        <button onClick={fetchItems} className="text-white/40 hover:text-gold text-xs w-11 h-11 flex items-center justify-center">↻</button>
       </div>
 
       {msg && (
@@ -128,7 +128,7 @@ export default function StaffLostFoundPage() {
             <div className="flex gap-2 overflow-x-auto scrollbar-none py-1">
               {['All','Unclaimed','Claimed','Closed'].map(s => (
                 <button key={s} onClick={() => setFilter(s)}
-                  className={`flex-shrink-0 px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-wider transition-all ${filter===s?'bg-white/20 text-white':'text-white/30 hover:text-white'}`}>
+                  className={`flex-shrink-0 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all ${filter===s?'bg-white/20 text-white':'text-white/30 hover:text-white'}`}>
                   {s}
                 </button>
               ))}
@@ -146,16 +146,16 @@ export default function StaffLostFoundPage() {
                 <div className="flex justify-between items-start mb-2">
                   <div className="flex-1 mr-3">
                     <p className="text-white font-black text-sm">{item.Item_Name}</p>
-                    <p className="text-white/40" style={{fontSize:'9px'}}>{item.Found_Location || '—'} · {item.Date}</p>
+                    <p className="text-white/40" style={{fontSize:'10px'}}>{item.Found_Location || '—'} · {item.Date}</p>
                   </div>
-                  <span className={`text-[8px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full border ${STATUS_COLORS[item.Status] || STATUS_COLORS.Unclaimed}`}>
+                  <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full border ${STATUS_COLORS[item.Status] || STATUS_COLORS.Unclaimed}`}>
                     {item.Status}
                   </span>
                 </div>
                 {item.Description && <p className="text-white/40 mb-2 line-clamp-2" style={{fontSize:'10px'}}>{item.Description}</p>}
                 <div className="flex justify-between items-center">
-                  <p className="text-white/25" style={{fontSize:'9px'}}>By: {item.Reported_By} ({item.Reporter_Type})</p>
-                  {item.Photo_URL && <span className="" style={{fontSize:'9px', color:'#fbbf24'}}>📷 Photo</span>}
+                  <p className="text-white/25" style={{fontSize:'10px'}}>By: {item.Reported_By} ({item.Reporter_Type})</p>
+                  {item.Photo_URL && <span className="" style={{fontSize:'10px', color:'#fbbf24'}}>📷 Photo</span>}
                 </div>
               </div>
             ))}
@@ -166,7 +166,7 @@ export default function StaffLostFoundPage() {
         {tab === 'report' && (
           <div className="space-y-4 mt-1">
             <div className={`${card} p-4 space-y-3`}>
-              <p className="text-white/50 uppercase tracking-widest" style={{fontSize:'9px'}}>Item Details</p>
+              <p className="text-white/50 uppercase tracking-widest" style={{fontSize:'10px'}}>Item Details</p>
 
               {[
                 { key:'Item_Name', label:'Item Name *', placeholder:'e.g. Black Wallet, iPhone, Keys' },
@@ -175,7 +175,7 @@ export default function StaffLostFoundPage() {
                 { key:'Note', label:'Note', placeholder:'Optional' },
               ].map(f => (
                 <div key={f.key}>
-                  <label className="block text-white/30 uppercase tracking-widest mb-1" style={{fontSize:'9px'}}>{f.label}</label>
+                  <label className="block text-white/30 uppercase tracking-widest mb-1" style={{fontSize:'10px'}}>{f.label}</label>
                   {f.multiline ? (
                     <textarea value={form[f.key]} onChange={e => setForm(p => ({...p, [f.key]: e.target.value}))}
                       placeholder={f.placeholder} rows={3}
@@ -191,7 +191,7 @@ export default function StaffLostFoundPage() {
 
             {/* Photo Upload */}
             <div className={`${card} p-4`}>
-              <p className="text-white/50 uppercase tracking-widest mb-3" style={{fontSize:'9px'}}>Photo (Optional)</p>
+              <p className="text-white/50 uppercase tracking-widest mb-3" style={{fontSize:'10px'}}>Photo (Optional)</p>
               {form.Photo_URL ? (
                 <div className="relative">
                   <div className="relative w-full h-40 rounded-xl overflow-hidden"><Image src={form.Photo_URL} alt={form.Item_Name || 'Uploaded photo'} fill unoptimized className="object-cover" /></div>
@@ -205,7 +205,7 @@ export default function StaffLostFoundPage() {
                   ) : (
                     <>
                       <span className="text-2xl mb-2">📷</span>
-                      <span className="text-white/30 uppercase tracking-wider" style={{fontSize:'9px'}}>Tap to upload photo</span>
+                      <span className="text-white/30 uppercase tracking-wider" style={{fontSize:'10px'}}>Tap to upload photo</span>
                     </>
                   )}
                   <input type="file" accept="image/*" onChange={handlePhoto} className="hidden" />
@@ -230,7 +230,7 @@ export default function StaffLostFoundPage() {
               <button onClick={() => setSelected(null)} className="text-white/30 text-lg">✕</button>
             </div>
 
-            <span className={`inline-block text-[8px] font-black uppercase tracking-wider px-3 py-1 rounded-full border ${STATUS_COLORS[selected.Status]}`}>
+            <span className={`inline-block text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full border ${STATUS_COLORS[selected.Status]}`}>
               {selected.Status}
             </span>
 
@@ -262,11 +262,11 @@ export default function StaffLostFoundPage() {
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-xs outline-none focus:border-gold/50 placeholder:text-white/20" />
                 <div className="flex gap-2">
                   <button onClick={() => handleStatusUpdate(selected.LF_ID, 'Claimed')} disabled={!claimName || saving}
-                    className={`flex-1 py-3 rounded-xl text-[9px] font-black uppercase transition-all ${!claimName||saving?'bg-white/5 text-white/20':'bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/30'}`}>
+                    className={`flex-1 py-3 rounded-xl text-[10px] font-black uppercase transition-all ${!claimName||saving?'bg-white/5 text-white/20':'bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/30'}`}>
                     Mark Claimed
                   </button>
                   <button onClick={() => handleStatusUpdate(selected.LF_ID, 'Closed')} disabled={saving}
-                    className="flex-1 py-3 rounded-xl font-black uppercase bg-white/5 border border-white/10 text-white/40 hover:text-white transition-all" style={{fontSize:'9px'}}>
+                    className="flex-1 py-3 rounded-xl font-black uppercase bg-white/5 border border-white/10 text-white/40 hover:text-white transition-all" style={{fontSize:'10px'}}>
                     Close
                   </button>
                 </div>

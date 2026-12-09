@@ -9,7 +9,7 @@ const S = {
   card:   { background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'16px', padding:'16px' },
   input:  { width:'100%', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)', borderRadius:'12px', padding:'10px 14px', color:'#fff', fontSize:'13px', outline:'none', boxSizing:'border-box' },
   textarea: { width:'100%', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)', borderRadius:'12px', padding:'10px 14px', color:'#fff', fontSize:'13px', outline:'none', boxSizing:'border-box', resize:'vertical', minHeight:'100px' },
-  label:  { display:'block', fontSize:'9px', color:'rgba(255,255,255,0.35)', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:'6px' },
+  label:  { display:'block', fontSize:'10px', color:'rgba(255,255,255,0.35)', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:'6px' },
   btn:    { background:'#fbbf24', color:'#0f172a', border:'none', borderRadius:'14px', padding:'13px', fontSize:'13px', fontWeight:900, width:'100%', cursor:'pointer', textTransform:'uppercase', letterSpacing:'0.06em' },
   tabOn:  { background:'#fbbf24', color:'#0f172a', border:'none', borderRadius:'10px', padding:'7px 18px', fontSize:'10px', fontWeight:900, textTransform:'uppercase', cursor:'pointer', whiteSpace:'nowrap' },
   tabOff: { background:'rgba(255,255,255,0.06)', color:'rgba(255,255,255,0.4)', border:'none', borderRadius:'10px', padding:'7px 18px', fontSize:'10px', fontWeight:900, textTransform:'uppercase', cursor:'pointer', whiteSpace:'nowrap' },
@@ -110,12 +110,12 @@ export default function CommunicationPage() {
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}*{box-sizing:border-box}`}</style>
 
       <div style={S.header}>
-        <button onClick={()=>router.back()} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'14px'}}>← Back</button>
+        <button onClick={()=>router.back()} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'14px'}}>← Back</button>
         <div style={{textAlign:'center'}}>
           <p style={{fontWeight:900,fontSize:'13px',textTransform:'uppercase',letterSpacing:'0.1em',margin:0}}>Communication</p>
-          <p style={{fontSize:'9px',color:'rgba(255,255,255,0.25)',margin:0,letterSpacing:'0.12em',textTransform:'uppercase'}}>Announcements</p>
+          <p style={{fontSize:'10px',color:'rgba(255,255,255,0.25)',margin:0,letterSpacing:'0.12em',textTransform:'uppercase'}}>Announcements</p>
         </div>
-        <button onClick={fetchAnn} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'18px'}}>↻</button>
+        <button onClick={fetchAnn} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'18px'}}>↻</button>
       </div>
       <div style={{flex:1, overflowY:'auto', WebkitOverflowScrolling:'touch', paddingBottom:'80px'}}>
 
@@ -155,7 +155,7 @@ export default function CommunicationPage() {
                     <p style={{fontWeight:900,fontSize:'12px',color:form.Is_Priority?'#f87171':'rgba(255,255,255,0.5)',margin:0}}>
                       {form.Is_Priority ? '🚨 URGENT / Priority' : '📌 Normal Announcement'}
                     </p>
-                    <p style={{fontSize:'9px',color:'rgba(255,255,255,0.25)',margin:'2px 0 0'}}>Priority ဆိုရင် Marquee ပြမည်</p>
+                    <p style={{fontSize:'10px',color:'rgba(255,255,255,0.25)',margin:'2px 0 0'}}>Priority ဆိုရင် Marquee ပြမည်</p>
                   </div>
                   <button onClick={()=>setForm(f=>({...f,Is_Priority:!f.Is_Priority}))}
                     style={{width:'48px',height:'26px',borderRadius:'99px',border:'none',cursor:'pointer',position:'relative',
@@ -177,7 +177,7 @@ export default function CommunicationPage() {
                   <label style={S.label}>Message *</label>
                   <textarea value={form.Message} onChange={e=>setForm(f=>({...f,Message:e.target.value}))}
                     placeholder="အသေးစိတ် ကြေညာချက် ရေးပါ..." style={S.textarea}/>
-                  <p style={{fontSize:'9px',color:'rgba(255,255,255,0.2)',margin:'6px 0 0',textAlign:'right'}}>{form.Message.length} chars</p>
+                  <p style={{fontSize:'10px',color:'rgba(255,255,255,0.2)',margin:'6px 0 0',textAlign:'right'}}>{form.Message.length} chars</p>
                 </div>
 
                 {/* Target */}
@@ -189,24 +189,24 @@ export default function CommunicationPage() {
                     <Toggle label="🎓 Student" val={form.Target_Student} onChange={v=>setForm(f=>({...f,Target_Student:v}))}/>
                   </div>
                   {!form.Target_Public && !form.Target_Staff && !form.Target_Student && (
-                    <p style={{color:'#f87171',fontSize:'9px',marginTop:'8px',margin:'8px 0 0'}}>⚠ အနည်းဆုံး ၁ ခု ရွေးပါ</p>
+                    <p style={{color:'#f87171',fontSize:'10px',marginTop:'8px',margin:'8px 0 0'}}>⚠ အနည်းဆုံး ၁ ခု ရွေးပါ</p>
                   )}
                 </div>
 
                 {/* Preview */}
                 {form.Title && (
                   <div style={{...S.card, border: form.Is_Priority?'1px solid rgba(239,68,68,0.3)':'1px solid rgba(251,191,36,0.2)', background: form.Is_Priority?'rgba(239,68,68,0.06)':'rgba(251,191,36,0.04)'}}>
-                    <p style={{fontSize:'9px',color:'rgba(255,255,255,0.25)',margin:'0 0 8px',textTransform:'uppercase',letterSpacing:'0.1em'}}>Preview</p>
+                    <p style={{fontSize:'10px',color:'rgba(255,255,255,0.25)',margin:'0 0 8px',textTransform:'uppercase',letterSpacing:'0.1em'}}>Preview</p>
                     <div style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'6px'}}>
-                      {form.Is_Priority && <span style={{background:'#dc2626',color:'#fff',fontSize:'8px',fontWeight:900,padding:'2px 8px',borderRadius:'99px',textTransform:'uppercase'}}>URGENT</span>}
+                      {form.Is_Priority && <span style={{background:'#dc2626',color:'#fff',fontSize:'10px',fontWeight:900,padding:'2px 8px',borderRadius:'99px',textTransform:'uppercase'}}>URGENT</span>}
                       <p style={{fontWeight:900,fontSize:'14px',color:'#fff',margin:0}}>{form.Title}</p>
                     </div>
                     {form.Message && <p style={{fontSize:'12px',color:'rgba(255,255,255,0.6)',margin:0,lineHeight:1.6}}>{form.Message}</p>}
                     <div style={{display:'flex',gap:'6px',marginTop:'10px',flexWrap:'wrap'}}>
-                      {form.Target_Public  && <span style={{fontSize:'8px',padding:'2px 8px',borderRadius:'99px',background:'rgba(255,255,255,0.08)',color:'rgba(255,255,255,0.5)'}}>🌐 Public</span>}
-                      {form.Target_Staff   && <span style={{fontSize:'8px',padding:'2px 8px',borderRadius:'99px',background:'rgba(255,255,255,0.08)',color:'rgba(255,255,255,0.5)'}}>👔 Staff</span>}
-                      {form.Target_Student && <span style={{fontSize:'8px',padding:'2px 8px',borderRadius:'99px',background:'rgba(255,255,255,0.08)',color:'rgba(255,255,255,0.5)'}}>🎓 Student</span>}
-                      <span style={{fontSize:'8px',padding:'2px 8px',borderRadius:'99px',background:'rgba(255,255,255,0.08)',color:'rgba(255,255,255,0.5)'}}>✍ {user?.Name||user?.name||user?.username}</span>
+                      {form.Target_Public  && <span style={{fontSize:'10px',padding:'2px 8px',borderRadius:'99px',background:'rgba(255,255,255,0.08)',color:'rgba(255,255,255,0.5)'}}>🌐 Public</span>}
+                      {form.Target_Staff   && <span style={{fontSize:'10px',padding:'2px 8px',borderRadius:'99px',background:'rgba(255,255,255,0.08)',color:'rgba(255,255,255,0.5)'}}>👔 Staff</span>}
+                      {form.Target_Student && <span style={{fontSize:'10px',padding:'2px 8px',borderRadius:'99px',background:'rgba(255,255,255,0.08)',color:'rgba(255,255,255,0.5)'}}>🎓 Student</span>}
+                      <span style={{fontSize:'10px',padding:'2px 8px',borderRadius:'99px',background:'rgba(255,255,255,0.08)',color:'rgba(255,255,255,0.5)'}}>✍ {user?.Name||user?.name||user?.username}</span>
                     </div>
                   </div>
                 )}
@@ -242,15 +242,15 @@ export default function CommunicationPage() {
                       <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:'8px'}}>
                         <div style={{flex:1}}>
                           <div style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'6px',flexWrap:'wrap'}}>
-                            {urgent && <span style={{background:'#dc2626',color:'#fff',fontSize:'8px',fontWeight:900,padding:'2px 8px',borderRadius:'99px',textTransform:'uppercase',flexShrink:0}}>🚨 URGENT</span>}
+                            {urgent && <span style={{background:'#dc2626',color:'#fff',fontSize:'10px',fontWeight:900,padding:'2px 8px',borderRadius:'99px',textTransform:'uppercase',flexShrink:0}}>🚨 URGENT</span>}
                             <p style={{fontWeight:900,fontSize:'14px',color:'#fff',margin:0}}>{ann.Title}</p>
                           </div>
                           <p style={{fontSize:'12px',color:'rgba(255,255,255,0.55)',margin:'0 0 10px',lineHeight:1.6}}>{ann.Message}</p>
                           <div style={{display:'flex',gap:'6px',flexWrap:'wrap',alignItems:'center'}}>
                             {targets.map((t,j)=>(
-                              <span key={j} style={{fontSize:'8px',padding:'2px 8px',borderRadius:'99px',background:'rgba(255,255,255,0.07)',color:'rgba(255,255,255,0.4)'}}>{t}</span>
+                              <span key={j} style={{fontSize:'10px',padding:'2px 8px',borderRadius:'99px',background:'rgba(255,255,255,0.07)',color:'rgba(255,255,255,0.4)'}}>{t}</span>
                             ))}
-                            <span style={{fontSize:'8px',color:'rgba(255,255,255,0.25)',marginLeft:'4px'}}>✍ {ann.Posted_By} · {ann.Date}</span>
+                            <span style={{fontSize:'10px',color:'rgba(255,255,255,0.25)',marginLeft:'4px'}}>✍ {ann.Posted_By} · {ann.Date}</span>
                           </div>
                         </div>
                         {own && (

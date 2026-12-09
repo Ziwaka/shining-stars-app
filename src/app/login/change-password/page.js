@@ -72,29 +72,29 @@ export default function ChangePasswordPage() {
     <div className="min-h-screen w-full flex flex-col items-center justify-center px-6 py-8" style={{ background: '#0e0b1a' }}>
       <div className="w-full" style={{ maxWidth: '340px' }}>
         <h1 style={{ fontFamily: 'Georgia,serif', fontSize: '1.8rem', fontWeight: 700, color: '#fff', textAlign: 'center', marginBottom: '0.5rem' }}>Change Password</h1>
-        <p style={{ fontFamily: 'Georgia,serif', fontSize: '0.7rem', color: 'rgba(255,255,255,0.4)', textAlign: 'center', marginBottom: '1.5rem' }}>
+        <p style={{ fontFamily: 'Georgia,serif', fontSize: '0.7rem', color: 'rgba(255,255,255,0.6)', textAlign: 'center', marginBottom: '1.5rem' }}>
           {displayName ? ('Signed in as ' + displayName + ' — please set a new password.') : 'Please set a new password before continuing.'}
         </p>
         <form onSubmit={handleChange}>
           <div style={{ marginBottom: '1.25rem' }}>
-            <label style={{ display: 'block', fontFamily: 'Georgia,serif', fontSize: '0.55rem', letterSpacing: '0.4em', textTransform: 'uppercase', color: 'rgba(212,175,55,0.5)', marginBottom: '0.5rem' }}>Current Password</label>
+            <label style={{ display: 'block', fontFamily: 'Georgia,serif', fontSize: '0.55rem', letterSpacing: '0.4em', textTransform: 'uppercase', color: 'rgba(212,175,55,0.85)', marginBottom: '0.5rem' }}>Current Password</label>
             <div style={{ position: 'relative' }}>
               <input type={showCurrentPassword ? 'text' : 'password'} required value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} placeholder="Enter current password" className="w-full outline-none" style={{ background: 'transparent', color: 'rgba(255,255,255,0.85)', fontFamily: 'Georgia,serif', fontSize: '0.9rem', padding: '0.4rem 0', paddingRight: '3rem', border: 'none', borderBottom: '1px solid rgba(255,255,255,0.12)', width: '100%' }} />
-              <button type="button" aria-label={showCurrentPassword ? 'Hide password' : 'Show password'} onClick={() => setShowCurrentPassword(!showCurrentPassword)} style={{ position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)', fontFamily: 'Georgia,serif', fontSize: '0.55rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'rgba(212,175,55,0.4)', background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem' }}>{showCurrentPassword ? 'Hide' : 'Show'}</button>
+              <button type="button" aria-label={showCurrentPassword ? 'Hide password' : 'Show password'} onClick={() => setShowCurrentPassword(!showCurrentPassword)} style={{ position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)', fontFamily: 'Georgia,serif', fontSize: '0.55rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'rgba(212,175,55,0.85)', background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem' }}>{showCurrentPassword ? 'Hide' : 'Show'}</button>
             </div>
           </div>
           <div style={{ marginBottom: '1.25rem' }}>
-            <label style={{ display: 'block', fontFamily: 'Georgia,serif', fontSize: '0.55rem', letterSpacing: '0.4em', textTransform: 'uppercase', color: 'rgba(212,175,55,0.5)', marginBottom: '0.5rem' }}>New Password</label>
+            <label style={{ display: 'block', fontFamily: 'Georgia,serif', fontSize: '0.55rem', letterSpacing: '0.4em', textTransform: 'uppercase', color: 'rgba(212,175,55,0.85)', marginBottom: '0.5rem' }}>New Password</label>
             <div style={{ position: 'relative' }}>
               <input type={showNewPassword ? 'text' : 'password'} required value={newPassword} onChange={e => setNewPassword(e.target.value)} placeholder="Enter new password" className="w-full outline-none" style={{ background: 'transparent', color: 'rgba(255,255,255,0.85)', fontFamily: 'Georgia,serif', fontSize: '0.9rem', padding: '0.4rem 0', paddingRight: '3rem', border: 'none', borderBottom: '1px solid rgba(255,255,255,0.12)', width: '100%' }} />
-              <button type="button" aria-label={showNewPassword ? 'Hide password' : 'Show password'} onClick={() => setShowNewPassword(!showNewPassword)} style={{ position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)', fontFamily: 'Georgia,serif', fontSize: '0.55rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'rgba(212,175,55,0.4)', background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem' }}>{showNewPassword ? 'Hide' : 'Show'}</button>
+              <button type="button" aria-label={showNewPassword ? 'Hide password' : 'Show password'} onClick={() => setShowNewPassword(!showNewPassword)} style={{ position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)', fontFamily: 'Georgia,serif', fontSize: '0.55rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'rgba(212,175,55,0.85)', background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem' }}>{showNewPassword ? 'Hide' : 'Show'}</button>
             </div>
           </div>
           <div style={{ marginBottom: '1.25rem' }}>
-            <label style={{ display: 'block', fontFamily: 'Georgia,serif', fontSize: '0.55rem', letterSpacing: '0.4em', textTransform: 'uppercase', color: 'rgba(212,175,55,0.5)', marginBottom: '0.5rem' }}>Confirm New Password</label>
+            <label style={{ display: 'block', fontFamily: 'Georgia,serif', fontSize: '0.55rem', letterSpacing: '0.4em', textTransform: 'uppercase', color: 'rgba(212,175,55,0.85)', marginBottom: '0.5rem' }}>Confirm New Password</label>
             <div style={{ position: 'relative' }}>
               <input type={showConfirmPassword ? 'text' : 'password'} required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Confirm new password" className="w-full outline-none" style={{ background: 'transparent', color: 'rgba(255,255,255,0.85)', fontFamily: 'Georgia,serif', fontSize: '0.9rem', padding: '0.4rem 0', paddingRight: '3rem', border: 'none', borderBottom: '1px solid rgba(255,255,255,0.12)', width: '100%' }} />
-              <button type="button" aria-label={showConfirmPassword ? 'Hide password' : 'Show password'} onClick={() => setShowConfirmPassword(!showConfirmPassword)} style={{ position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)', fontFamily: 'Georgia,serif', fontSize: '0.55rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'rgba(212,175,55,0.4)', background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem' }}>{showConfirmPassword ? 'Hide' : 'Show'}</button>
+              <button type="button" aria-label={showConfirmPassword ? 'Hide password' : 'Show password'} onClick={() => setShowConfirmPassword(!showConfirmPassword)} style={{ position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)', fontFamily: 'Georgia,serif', fontSize: '0.55rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'rgba(212,175,55,0.85)', background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem' }}>{showConfirmPassword ? 'Hide' : 'Show'}</button>
             </div>
           </div>
           {error && (

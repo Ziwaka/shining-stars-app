@@ -101,11 +101,11 @@ export default function AdministrativeStudentRegistry() {
 
                 <div className="w-full grid grid-cols-2 gap-4 border-t border-white/5 pt-6 font-black italic">
                    <div className="text-center">
-                     <p className="uppercase text-white/30 tracking-widest" style={{fontSize:'9px'}}>House (AF32)</p>
+                     <p className="uppercase text-white/30 tracking-widest" style={{fontSize:'10px'}}>House (AF32)</p>
                      <p className="text-sm text-rose-400 uppercase">{s.House || "-"}</p>
                    </div>
                    <div className="text-center">
-                     <p className="uppercase text-white/30 tracking-widest" style={{fontSize:'9px'}}>Steam (AE31)</p>
+                     <p className="uppercase text-white/30 tracking-widest" style={{fontSize:'10px'}}>Steam (AE31)</p>
                      <p className="text-sm text-blue-400 uppercase">{s.Steam || "-"}</p>
                    </div>
                 </div>

@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.03';
+export const CURRENT_APP_VERSION = '1.00.04';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,31 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.04',
+    date: '2026-12-09',
+    changes: [
+      'ခွင့်အတည်ပြုရာတွင် အကောင့်ဝင်ထားမှု သက်တမ်းကုန်သွားပြီဟု မှားပြခြင်း ပြင်ဆင်ထားသည်',
+      'ခွင့်ကတ်တွင် တင်ထားသူ၏ ယခင်ခွင့်မှတ်တမ်း အကျဉ်းနှင့် အသေးစိတ်ကြည့်ရန် ခလုတ် ထည့်ထားသည်',
+      'ခွင့်ကတ်တွင် သတင်းပို့သူကို ပြသထားသည်',
+      'ခွင့်အကြောင်းပြချက်ကို ကတ်တွင် အပြည့်အစုံ ပြသထားသည်',
+      'ခွင့်အသေးစိတ်တွင် တင်ထားသူ၏ ခွင့် History ကို အပေါ်ဆုံးတွင် တစ်ခါတည်း ပြသထားသည်',
+      'ခွင့်များစွာကို တစ်ခါတည်း အတည်ပြုနိုင်ပြီး ထပ်နေသော ခွင့်များကို အမှတ်အသားပြသထားသည်',
+      'စာသားအရွယ်အစားနှင့် အရောင်များကို ဖုန်းတွင် ဖတ်ရလွယ်အောင် ပြင်ဆင်ထားသည်',
+      'ခလုတ်များကို နှိပ်ရလွယ်အောင် အရွယ်အစား ပြင်ဆင်ထားသည်',
+      'မှတ်ပုံတင်စာရင်းနှင့် ကျောင်းသားအချိန်ဇယား စာမျက်နှာများ ဖွင့်မရခြင်း ပြင်ဆင်ထားသည်',
+      'Fixed the false expired sign-in message when approving leave',
+      'Leave cards now show a previous-leave summary and a detail link',
+      'Leave cards now show the reporter',
+      'Leave cards now show the full reason',
+      'Leave detail now shows the submitter history at the top at once',
+      'Added bulk approval for many leave requests, with overlapping leave marked',
+      'Made text sizes and colours easier to read on phones',
+      'Made buttons easier to tap on phones',
+      'Fixed the registry and student timetable pages failing to open',
+    ],
+    commits: [],
   },
   {
     version: '1.00.03',

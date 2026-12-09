@@ -90,7 +90,7 @@ function SummaryCard({ icon, label, data }) {
         <div style={{ display:'flex', alignItems:'center', gap:'8px', marginBottom:'4px' }}>
           <span style={{ fontSize:'16px' }}>{icon}</span>
           <span style={{ fontSize:'10px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.12em', fontWeight:900 }}>{label}</span>
-          <span style={{ fontSize:'7px', padding:'2px 8px', borderRadius:'99px',
+          <span style={{ fontSize:'10px', padding:'2px 8px', borderRadius:'99px',
             background:col.text+'22', color:col.text, fontWeight:900,
             textTransform:'uppercase', letterSpacing:'0.08em' }}>{col.label}</span>
         </div>
@@ -98,7 +98,7 @@ function SummaryCard({ icon, label, data }) {
           {[{l:'Present',v:data.present,c:'#34d399'},{l:'Absent',v:data.absent,c:data.absent>0?col.text:C.muted},{l:'Total',v:data.total,c:C.text}].map((x,i)=>(
             <div key={i}>
               <div style={{ fontSize:'22px', fontWeight:900, color:x.c, lineHeight:1 }}>{x.v}</div>
-              <div style={{ fontSize:'8px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.08em', marginTop:'2px' }}>{x.l}</div>
+              <div style={{ fontSize:'10px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.08em', marginTop:'2px' }}>{x.l}</div>
             </div>
           ))}
         </div>
@@ -120,11 +120,11 @@ function ClassCard({ cls }) {
         <div style={{ flex:1, minWidth:0 }}>
           <div style={{ display:'flex', alignItems:'center', gap:'6px', marginBottom:'3px', flexWrap:'wrap' }}>
             <span style={{ fontWeight:900, fontSize:'14px', color:C.text }}>Grade {cls.grade}</span>
-            {cls.section && <span style={{ fontSize:'9px', background:'rgba(255,255,255,0.07)', color:C.muted, padding:'2px 8px', borderRadius:'6px', fontWeight:900 }}>{cls.section}</span>}
-            <span style={{ fontSize:'7px', padding:'2px 8px', borderRadius:'99px',
+            {cls.section && <span style={{ fontSize:'10px', background:'rgba(255,255,255,0.07)', color:C.muted, padding:'2px 8px', borderRadius:'6px', fontWeight:900 }}>{cls.section}</span>}
+            <span style={{ fontSize:'10px', padding:'2px 8px', borderRadius:'99px',
               background:col.text+'22', color:col.text, fontWeight:900, textTransform:'uppercase', marginLeft:'auto' }}>{col.label}</span>
           </div>
-          <div style={{ display:'flex', gap:'10px', fontSize:'9px' }}>
+          <div style={{ display:'flex', gap:'10px', fontSize:'10px' }}>
             <span style={{ color:'#34d399' }}>✓ {cls.present} present</span>
             {cls.absent > 0 && <span style={{ color:col.text }}>✗ {cls.absent} absent</span>}
             <span style={{ color:C.muted }}>/ {cls.total} total</span>
@@ -141,9 +141,9 @@ function ClassCard({ cls }) {
               borderBottom:i<cls.absentList.length-1?`1px solid ${C.border}`:'none' }}>
               <div>
                 <div style={{ fontSize:'12px', color:C.text, fontWeight:700 }}>{a.name}</div>
-                <div style={{ fontSize:'8px', color:C.muted, marginTop:'1px' }}>{a.leaveType} · {a.days}d</div>
+                <div style={{ fontSize:'10px', color:C.muted, marginTop:'1px' }}>{a.leaveType} · {a.days}d</div>
               </div>
-              <span style={{ fontSize:'8px', fontWeight:900, padding:'3px 10px', borderRadius:'99px',
+              <span style={{ fontSize:'10px', fontWeight:900, padding:'3px 10px', borderRadius:'99px',
                 background:(LEAVE_STATUS_COLOR[a.status]||'#aaa')+'22', color:LEAVE_STATUS_COLOR[a.status]||'#aaa',
                 textTransform:'uppercase', letterSpacing:'0.06em' }}>{a.status}</span>
             </div>
@@ -158,15 +158,15 @@ function StaffAbsentCard({ absentList }) {
   if (!absentList?.length) return null;
   return (
     <div style={{ background:C.surf, border:`1px solid ${C.border}`, borderRadius:'14px', padding:'16px' }}>
-      <p style={{ fontSize:'8px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.14em', fontWeight:900, margin:'0 0 12px' }}>Absent Staff List</p>
+      <p style={{ fontSize:'10px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.14em', fontWeight:900, margin:'0 0 12px' }}>Absent Staff List</p>
       {absentList.map((a,i) => (
         <div key={i} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'8px 0',
           borderBottom:i<absentList.length-1?`1px solid ${C.border}`:'none' }}>
           <div>
             <div style={{ fontSize:'12px', color:C.text, fontWeight:700 }}>{a.name}</div>
-            <div style={{ fontSize:'8px', color:C.muted, marginTop:'1px' }}>{a.leaveType}</div>
+            <div style={{ fontSize:'10px', color:C.muted, marginTop:'1px' }}>{a.leaveType}</div>
           </div>
-          <span style={{ fontSize:'8px', fontWeight:900, padding:'3px 10px', borderRadius:'99px',
+          <span style={{ fontSize:'10px', fontWeight:900, padding:'3px 10px', borderRadius:'99px',
             background:(LEAVE_STATUS_COLOR[a.status]||'#aaa')+'22', color:LEAVE_STATUS_COLOR[a.status]||'#aaa', textTransform:'uppercase' }}>{a.status}</span>
         </div>
       ))}
@@ -179,7 +179,7 @@ function MiniBar({ value, maxVal, color }) {
   const h = maxVal > 0 ? Math.max(Math.round((value / maxVal) * 52), value > 0 ? 4 : 2) : 2;
   return (
     <div style={{ display:'flex', flexDirection:'column', alignItems:'center', flex:1, gap:'4px', minWidth:0 }}>
-      <span style={{ fontSize:'7px', fontWeight:900, color, lineHeight:1 }}>{value > 0 ? value+'%' : ''}</span>
+      <span style={{ fontSize:'10px', fontWeight:900, color, lineHeight:1 }}>{value > 0 ? value+'%' : ''}</span>
       <div style={{ width:'100%', maxWidth:'28px', borderRadius:'4px 4px 0 0', height:`${h}px`, background:color, opacity:0.85, transition:'height 0.5s' }}/>
     </div>
   );
@@ -249,7 +249,7 @@ function HistoricalTrend() {
 
       {/* Range selector */}
       <div style={{ display:'flex', gap:'6px', flexWrap:'wrap', alignItems:'center', justifyContent:'space-between' }}>
-        <span style={{ fontSize:'8px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.14em', fontWeight:900 }}>ကြည့်ချင်သော ရက်အရေအတွက်</span>
+        <span style={{ fontSize:'10px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.14em', fontWeight:900 }}>ကြည့်ချင်သော ရက်အရေအတွက်</span>
         <div style={{ display:'flex', gap:'4px' }}>
           {[5, 7, 14, 20].map(d => (
             <button key={d} onClick={() => { setRange(d); }} disabled={fetching}
@@ -268,7 +268,7 @@ function HistoricalTrend() {
       {fetching && (
         <div style={{ background:C.surf, border:`1px solid ${C.border}`, borderRadius:'12px', padding:'16px', display:'flex', flexDirection:'column', gap:'8px' }}>
           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-            <span style={{ fontSize:'9px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.1em', fontWeight:900 }}>
+            <span style={{ fontSize:'10px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.1em', fontWeight:900 }}>
               📡 Fetching attendance data…
             </span>
             <span style={{ fontSize:'10px', color:C.gold, fontWeight:900 }}>{progress}%</span>
@@ -279,7 +279,7 @@ function HistoricalTrend() {
           {records.length > 0 && (
             <div style={{ display:'flex', gap:'8px', flexWrap:'wrap' }}>
               {records.slice(-3).map((r,i) => (
-                <span key={i} style={{ fontSize:'8px', color:r.ok?C.green:C.muted, fontWeight:900 }}>
+                <span key={i} style={{ fontSize:'10px', color:r.ok?C.green:C.muted, fontWeight:900 }}>
                   {r.ok ? '✓' : '—'} {shortDate(r.date)}
                 </span>
               ))}
@@ -303,7 +303,7 @@ function HistoricalTrend() {
                   background:`linear-gradient(90deg,${k.color}cc,${k.color}11)` }}/>
                 <span style={{ fontSize:'16px' }}>{k.icon}</span>
                 <span style={{ fontSize:'22px', fontWeight:900, color:k.color, lineHeight:1 }}>{k.value}</span>
-                <span style={{ fontSize:'7px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.1em' }}>{k.label}</span>
+                <span style={{ fontSize:'10px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.1em' }}>{k.label}</span>
               </div>
             ))}
           </div>
@@ -311,7 +311,7 @@ function HistoricalTrend() {
           {/* ── Student Attendance Bar Chart ── */}
           <div style={{ background:C.surf, border:`1px solid ${C.border}`, borderRadius:'16px', padding:'16px' }}>
             <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'12px' }}>
-              <p style={{ fontSize:'8px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.16em', fontWeight:900, margin:0 }}>
+              <p style={{ fontSize:'10px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.16em', fontWeight:900, margin:0 }}>
                 🏫 Student Attendance % — Trend
               </p>
               <span style={{ fontSize:'10px', fontWeight:900, color:pctColor(avgSchool) }}>{avgSchool}% avg</span>
@@ -323,7 +323,7 @@ function HistoricalTrend() {
                 const col = pctColor(r.schoolPct);
                 return (
                   <div key={i} style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:'2px', minWidth:0 }}>
-                    <span style={{ fontSize:'6px', fontWeight:900, color:col, lineHeight:1 }}>
+                    <span style={{ fontSize:'10px', fontWeight:900, color:col, lineHeight:1 }}>
                       {r.schoolPct > 0 ? r.schoolPct+'%' : ''}
                     </span>
                     <div style={{ width:'100%', maxWidth:'28px', borderRadius:'3px 3px 0 0', height:`${h}px`, background:col, transition:'height 0.6s' }}/>
@@ -335,7 +335,7 @@ function HistoricalTrend() {
             <div style={{ display:'flex', gap:'3px', marginTop:'5px' }}>
               {chartData.map((r,i) => (
                 <div key={i} style={{ flex:1, textAlign:'center', minWidth:0 }}>
-                  <span style={{ fontSize:'6px', color:C.muted, fontWeight:700, whiteSpace:'nowrap',
+                  <span style={{ fontSize:'10px', color:C.muted, fontWeight:700, whiteSpace:'nowrap',
                     display:'block', overflow:'hidden', textOverflow:'ellipsis' }}>
                     {shortDate(r.date)}
                   </span>
@@ -347,7 +347,7 @@ function HistoricalTrend() {
           {/* ── Staff Attendance Bar Chart ── */}
           <div style={{ background:C.surf, border:`1px solid ${C.border}`, borderRadius:'16px', padding:'16px' }}>
             <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'12px' }}>
-              <p style={{ fontSize:'8px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.16em', fontWeight:900, margin:0 }}>
+              <p style={{ fontSize:'10px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.16em', fontWeight:900, margin:0 }}>
                 👔 Staff Attendance % — Trend
               </p>
               <span style={{ fontSize:'10px', fontWeight:900, color:pctColor(avgStaff) }}>{avgStaff}% avg</span>
@@ -358,7 +358,7 @@ function HistoricalTrend() {
                 const col = pctColor(r.staffPct);
                 return (
                   <div key={i} style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:'2px', minWidth:0 }}>
-                    <span style={{ fontSize:'6px', fontWeight:900, color:col, lineHeight:1 }}>
+                    <span style={{ fontSize:'10px', fontWeight:900, color:col, lineHeight:1 }}>
                       {r.staffPct > 0 ? r.staffPct+'%' : ''}
                     </span>
                     <div style={{ width:'100%', maxWidth:'28px', borderRadius:'3px 3px 0 0', height:`${h}px`, background:col, transition:'height 0.6s' }}/>
@@ -369,7 +369,7 @@ function HistoricalTrend() {
             <div style={{ display:'flex', gap:'3px', marginTop:'5px' }}>
               {chartData.map((r,i) => (
                 <div key={i} style={{ flex:1, textAlign:'center', minWidth:0 }}>
-                  <span style={{ fontSize:'6px', color:C.muted, fontWeight:700, whiteSpace:'nowrap', display:'block', overflow:'hidden', textOverflow:'ellipsis' }}>
+                  <span style={{ fontSize:'10px', color:C.muted, fontWeight:700, whiteSpace:'nowrap', display:'block', overflow:'hidden', textOverflow:'ellipsis' }}>
                     {shortDate(r.date)}
                   </span>
                 </div>
@@ -380,14 +380,14 @@ function HistoricalTrend() {
           {/* ── Combined table (newest first) ── */}
           <div style={{ background:C.surf, border:`1px solid ${C.border}`, borderRadius:'16px', overflow:'hidden' }}>
             <div style={{ padding:'14px 16px', borderBottom:`1px solid ${C.border}` }}>
-              <p style={{ fontSize:'8px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.16em', fontWeight:900, margin:0 }}>
+              <p style={{ fontSize:'10px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.16em', fontWeight:900, margin:0 }}>
                 📋 Day-by-Day Record
               </p>
             </div>
             {/* Table header */}
             <div style={{ display:'grid', gridTemplateColumns:'1fr 72px 72px 72px', gap:'0',
               padding:'8px 16px', background:'rgba(255,255,255,0.03)',
-              fontSize:'7px', color:C.muted, fontWeight:900, textTransform:'uppercase', letterSpacing:'0.1em' }}>
+              fontSize:'10px', color:C.muted, fontWeight:900, textTransform:'uppercase', letterSpacing:'0.1em' }}>
               <span>Date</span>
               <span style={{ textAlign:'center' }}>Students</span>
               <span style={{ textAlign:'center' }}>Staff</span>
@@ -401,7 +401,7 @@ function HistoricalTrend() {
                 alignItems:'center' }}>
                 <div>
                   <span style={{ fontSize:'11px', color:C.text, fontWeight:700 }}>{shortDate(r.date)}</span>
-                  {isToday(r.date) && <span style={{ marginLeft:'6px', fontSize:'7px', background:C.gold+'33', color:C.gold, fontWeight:900, padding:'1px 6px', borderRadius:'99px', textTransform:'uppercase' }}>Today</span>}
+                  {isToday(r.date) && <span style={{ marginLeft:'6px', fontSize:'10px', background:C.gold+'33', color:C.gold, fontWeight:900, padding:'1px 6px', borderRadius:'99px', textTransform:'uppercase' }}>Today</span>}
                 </div>
                 <div style={{ textAlign:'center' }}>
                   <span style={{ fontSize:'14px', fontWeight:900, color:pctColor(r.schoolPct) }}>{r.schoolPct}%</span>
@@ -421,7 +421,7 @@ function HistoricalTrend() {
           {/* ── Lowest attendance days ── */}
           {lowestSchool.filter(r => r.schoolPct < 90).length > 0 && (
             <div style={{ background:'rgba(248,113,113,0.06)', border:'1px solid rgba(248,113,113,0.2)', borderRadius:'16px', padding:'16px' }}>
-              <p style={{ fontSize:'8px', color:C.red, textTransform:'uppercase', letterSpacing:'0.14em', fontWeight:900, margin:'0 0 10px' }}>
+              <p style={{ fontSize:'10px', color:C.red, textTransform:'uppercase', letterSpacing:'0.14em', fontWeight:900, margin:'0 0 10px' }}>
                 ⚠️ Low Attendance Days (below 90%)
               </p>
               {lowestSchool.filter(r => r.schoolPct < 90).map((r,i) => (
@@ -429,7 +429,7 @@ function HistoricalTrend() {
                   padding:'8px 0', borderBottom: i < lowestSchool.filter(x=>x.schoolPct<90).length-1 ? `1px solid ${C.border}` : 'none' }}>
                   <span style={{ fontSize:'12px', color:C.text, fontWeight:700 }}>{displayDate(r.date)}</span>
                   <div style={{ display:'flex', gap:'12px', alignItems:'center' }}>
-                    <span style={{ fontSize:'9px', color:C.muted }}>👥 {r.schoolPresent}/{r.schoolTotal}</span>
+                    <span style={{ fontSize:'10px', color:C.muted }}>👥 {r.schoolPresent}/{r.schoolTotal}</span>
                     <span style={{ fontSize:'16px', fontWeight:900, color:pctColor(r.schoolPct) }}>{r.schoolPct}%</span>
                   </div>
                 </div>
@@ -442,7 +442,7 @@ function HistoricalTrend() {
             {[{c:C.green,l:'≥ 90%  Excellent'},{c:C.gold,l:'≥ 75%  Good'},{c:C.amber,l:'≥ 60%  Low'},{c:C.red,l:'< 60%  Critical'}].map((x,i)=>(
               <div key={i} style={{ display:'flex', alignItems:'center', gap:'5px' }}>
                 <div style={{ width:'8px', height:'8px', borderRadius:'2px', background:x.c, flexShrink:0 }}/>
-                <span style={{ fontSize:'8px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.06em' }}>{x.l}</span>
+                <span style={{ fontSize:'10px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.06em' }}>{x.l}</span>
               </div>
             ))}
           </div>
@@ -561,12 +561,12 @@ export default function AttendancePage() {
       <div style={{ flexShrink:0, zIndex:40, background:'rgba(7,8,15,0.97)', backdropFilter:'blur(16px)',
         borderBottom:`1px solid ${C.border}`, padding:'11px 16px',
         display:'flex', alignItems:'center', justifyContent:'space-between' }}>
-        <button onClick={() => router.back()} style={{ background:'none', border:'none', color:C.muted, cursor:'pointer', fontSize:'13px', padding:'4px 8px' }}>← Back</button>
+        <button onClick={() => router.back()} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0, background:'none', border:'none', color:C.muted, cursor:'pointer', fontSize:'13px', padding:'4px 8px' }}>← Back</button>
         <div style={{ textAlign:'center' }}>
           <p style={{ fontWeight:900, fontSize:'12px', textTransform:'uppercase', letterSpacing:'0.12em', margin:0, color:C.text }}>Attendance</p>
-          <p style={{ fontSize:'8px', color:'rgba(255,255,255,0.2)', margin:0 }}>Leave-based tracking</p>
+          <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.2)', margin:0 }}>Leave-based tracking</p>
         </div>
-        <button onClick={() => fetchData(date)} style={{ background:'none', border:'none', color:C.muted, cursor:'pointer', fontSize:'16px', padding:'4px 8px' }}>↻</button>
+        <button onClick={() => fetchData(date)} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0, background:'none', border:'none', color:C.muted, cursor:'pointer', fontSize:'16px', padding:'4px 8px' }}>↻</button>
       </div>
 
       {/* Tab bar */}
@@ -575,8 +575,8 @@ export default function AttendancePage() {
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
             style={ tab === t.id
-              ? { background:C.gold, color:'#0a0e1a', border:'none', borderRadius:'10px', padding:'7px 16px', fontSize:'9px', fontWeight:900, cursor:'pointer', textTransform:'uppercase', letterSpacing:'0.05em' }
-              : { background:C.surf, color:C.muted, border:`1px solid ${C.border}`, borderRadius:'10px', padding:'7px 16px', fontSize:'9px', fontWeight:900, cursor:'pointer', textTransform:'uppercase', letterSpacing:'0.05em' }}>
+              ? { background:C.gold, color:'#0a0e1a', border:'none', borderRadius:'10px', padding:'7px 16px', fontSize:'10px', fontWeight:900, cursor:'pointer', textTransform:'uppercase', letterSpacing:'0.05em' }
+              : { background:C.surf, color:C.muted, border:`1px solid ${C.border}`, borderRadius:'10px', padding:'7px 16px', fontSize:'10px', fontWeight:900, cursor:'pointer', textTransform:'uppercase', letterSpacing:'0.05em' }}>
             {t.icon} {t.label}
           </button>
         ))}
@@ -592,7 +592,7 @@ export default function AttendancePage() {
               {/* Date picker */}
               <div style={{ background:C.surf, border:`1px solid ${C.border}`, borderRadius:'14px',
                 padding:'14px 16px', display:'flex', alignItems:'center', gap:'12px', flexWrap:'wrap' }}>
-                <span style={{ fontSize:'9px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.12em', fontWeight:900, whiteSpace:'nowrap' }}>📅 View Date</span>
+                <span style={{ fontSize:'10px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.12em', fontWeight:900, whiteSpace:'nowrap' }}>📅 View Date</span>
                 <input type="date" value={date} max={today} onChange={handleDateChange}
                   style={{ flex:1, minWidth:'140px', background:'rgba(255,255,255,0.06)',
                     border:`1px solid ${C.border}`, borderRadius:'10px', padding:'8px 12px',
@@ -600,7 +600,7 @@ export default function AttendancePage() {
                 {!isToday(date) && (
                   <button onClick={() => { setDate(today); fetchData(today); }}
                     style={{ background:'rgba(255,255,255,0.06)', border:`1px solid ${C.border}`, borderRadius:'8px',
-                      padding:'7px 14px', color:C.muted, fontSize:'9px', textTransform:'uppercase',
+                      padding:'7px 14px', color:C.muted, fontSize:'10px', textTransform:'uppercase',
                       letterSpacing:'0.1em', fontWeight:900, cursor:'pointer', whiteSpace:'nowrap' }}>Today</button>
                 )}
               </div>
@@ -610,7 +610,7 @@ export default function AttendancePage() {
                 {LEGEND.map((l,i) => (
                   <div key={i} style={{ display:'flex', alignItems:'center', gap:'5px' }}>
                     <div style={{ width:'8px', height:'8px', borderRadius:'50%', background:l.color, flexShrink:0 }}/>
-                    <span style={{ fontSize:'8px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.08em' }}>{l.label}</span>
+                    <span style={{ fontSize:'10px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.08em' }}>{l.label}</span>
                   </div>
                 ))}
               </div>
@@ -619,7 +619,7 @@ export default function AttendancePage() {
               {loading && (
                 <div style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', padding:'60px 0', gap:'12px' }}>
                   <div style={{ width:'28px', height:'28px', border:`2px solid ${C.border}`, borderTop:'2px solid #fbbf24', borderRadius:'50%', animation:'spin 0.8s linear infinite' }}/>
-                  <span style={{ fontSize:'9px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.15em' }}>Loading attendance…</span>
+                  <span style={{ fontSize:'10px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.15em' }}>Loading attendance…</span>
                 </div>
               )}
 
@@ -639,7 +639,7 @@ export default function AttendancePage() {
                   {data.staff.absentList?.length > 0 && <StaffAbsentCard absentList={data.staff.absentList}/>}
                   <div style={{ display:'flex', alignItems:'center', gap:'10px', margin:'4px 0' }}>
                     <div style={{ flex:1, height:'1px', background:C.border }}/>
-                    <span style={{ fontSize:'8px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.18em', whiteSpace:'nowrap' }}>
+                    <span style={{ fontSize:'10px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.18em', whiteSpace:'nowrap' }}>
                       Per Class · {data.classes.length} classes
                     </span>
                     <div style={{ flex:1, height:'1px', background:C.border }}/>

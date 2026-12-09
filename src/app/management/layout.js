@@ -79,7 +79,7 @@ export default function MgtUniversalLayout({ children }) {
 
         <div style={{ display:'flex', alignItems:'center', gap:'10px' }}>
           <div style={{ display:'flex', flexDirection:'column', alignItems:'flex-end', lineHeight:1 }}>
-            <span style={{ fontSize:'10px', color:'rgba(226,226,240,0.35)',
+            <span style={{ fontSize:'10px', color:'rgba(226,226,240,0.6)',
                            textTransform:'uppercase', letterSpacing:'0.1em' }}>
               Logged in
             </span>

@@ -109,12 +109,12 @@ export default function StaffVendorsDirectory() {
   return (
     <div className="h-screen flex flex-col bg-[#F8FAFC] font-black text-slate-900 overflow-hidden">
       <div className="shrink-0 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between z-10 shadow-sm">
-        <button onClick={() => router.push('/staff')} className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200 transition-colors">←</button>
+        <button onClick={() => router.push('/staff')} className="w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200 transition-colors">←</button>
         <div className="text-center">
           <h1 className="text-slate-900 text-lg uppercase tracking-widest">Partners & Vendors</h1>
           <p className="text-sky-600 text-[10px] uppercase tracking-[0.2em]">Staff Portal</p>
         </div>
-        <button onClick={fetchData} className="w-10 h-10 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center hover:bg-sky-100 transition-colors">↻</button>
+        <button onClick={fetchData} className="w-11 h-11 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center hover:bg-sky-100 transition-colors">↻</button>
       </div>
 
       {msg && <div className={`fixed top-24 left-1/2 -translate-x-1/2 px-6 py-2 rounded-full text-xs text-white z-50 shadow-2xl uppercase tracking-widest ${msg.type === 'error' ? 'bg-rose-600' : 'bg-emerald-500'}`}>{msg.text}</div>}
@@ -160,7 +160,7 @@ export default function StaffVendorsDirectory() {
                        {members.map((v, i) => (
                          <div key={i} className="bg-white rounded-[2rem] border border-slate-200 p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col relative group">
                            <div className="absolute top-6 right-6">
-                              <span className={`text-[8px] uppercase tracking-widest px-3 py-1.5 rounded-lg border ${v.Grouping?.includes('Tier 1') ? 'bg-amber-50 text-amber-700 border-amber-200' : v.Grouping?.includes('Tier 2') ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-slate-50 text-slate-500 border-slate-200'}`}>{v.Grouping || 'Standard'}</span>
+                              <span className={`text-[10px] uppercase tracking-widest px-3 py-1.5 rounded-lg border ${v.Grouping?.includes('Tier 1') ? 'bg-amber-50 text-amber-700 border-amber-200' : v.Grouping?.includes('Tier 2') ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-slate-50 text-slate-500 border-slate-200'}`}>{v.Grouping || 'Standard'}</span>
                            </div>
                            <div className="flex items-start gap-4 mb-5 pr-20">
                              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 border border-slate-300 flex items-center justify-center text-xl text-slate-500 shrink-0 shadow-inner uppercase overflow-hidden">
@@ -169,7 +169,7 @@ export default function StaffVendorsDirectory() {
                              <div>
                                <h3 className="text-lg font-black text-slate-900 leading-tight mb-1">{v.Name}</h3>
                                <p className="text-[10px] text-sky-600 font-bold tracking-widest">{v.Position || 'Contact Person'}</p>
-                               <p className="text-[9px] text-slate-400 uppercase tracking-widest mt-1">{v.Category}</p>
+                               <p className="text-[10px] text-slate-400 uppercase tracking-widest mt-1">{v.Category}</p>
                              </div>
                            </div>
                            <div className="space-y-3 mb-6 flex-1">
@@ -184,8 +184,8 @@ export default function StaffVendorsDirectory() {
                              </div>
                              {(v.Viber || v.Telegram) && (
                                <div className="flex items-center gap-2 pl-11">
-                                  {v.Viber && <span className="text-[9px] bg-[#e6dbfa] text-[#7360f2] px-2 py-1 rounded-md font-black uppercase tracking-wider flex items-center gap-1">Viber: {v.Viber}</span>}
-                                  {v.Telegram && <span className="text-[9px] bg-sky-100 text-sky-600 px-2 py-1 rounded-md font-black uppercase tracking-wider flex items-center gap-1">TG: {v.Telegram}</span>}
+                                  {v.Viber && <span className="text-[10px] bg-[#e6dbfa] text-[#7360f2] px-2 py-1 rounded-md font-black uppercase tracking-wider flex items-center gap-1">Viber: {v.Viber}</span>}
+                                  {v.Telegram && <span className="text-[10px] bg-sky-100 text-sky-600 px-2 py-1 rounded-md font-black uppercase tracking-wider flex items-center gap-1">TG: {v.Telegram}</span>}
                                </div>
                              )}
                              {v.Email && (
@@ -203,12 +203,12 @@ export default function StaffVendorsDirectory() {
                            </div>
                            <div className="border-t border-slate-100 pt-4 flex justify-between items-center gap-4">
                              <div className="flex-1 min-w-0">
-                               <p className="text-[9px] uppercase tracking-widest text-slate-400 mb-1">Services</p>
+                               <p className="text-[10px] uppercase tracking-widest text-slate-400 mb-1">Services</p>
                                <p className="text-xs text-slate-700 truncate">{v.Services || '-'}</p>
                              </div>
                              <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                               <button onClick={() => openEdit(v)} className="w-10 h-10 rounded-full bg-slate-100 text-slate-600 hover:bg-sky-100 hover:text-sky-600 flex items-center justify-center transition-colors">✏️</button>
-                               <button onClick={() => handleDelete(v.Vendor_ID)} className="w-10 h-10 rounded-full bg-slate-100 text-slate-600 hover:bg-rose-100 hover:text-rose-600 flex items-center justify-center transition-colors">🗑️</button>
+                               <button onClick={() => openEdit(v)} className="w-11 h-11 rounded-full bg-slate-100 text-slate-600 hover:bg-sky-100 hover:text-sky-600 flex items-center justify-center transition-colors">✏️</button>
+                               <button onClick={() => handleDelete(v.Vendor_ID)} className="w-11 h-11 rounded-full bg-slate-100 text-slate-600 hover:bg-rose-100 hover:text-rose-600 flex items-center justify-center transition-colors">🗑️</button>
                              </div>
                            </div>
                          </div>
@@ -231,7 +231,7 @@ export default function StaffVendorsDirectory() {
                  <h2 className="text-xl uppercase tracking-tight text-slate-900">{form.Vendor_ID ? 'Edit Contact' : 'New Contact'}</h2>
                  <p className="text-[10px] text-sky-600 uppercase tracking-widest mt-1">Partners & Vendors Directory</p>
                </div>
-               <button onClick={() => setIsModalOpen(false)} className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200">✕</button>
+               <button onClick={() => setIsModalOpen(false)} className="w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200">✕</button>
              </div>
              
              <div className="overflow-y-auto flex-1 pr-2 space-y-6 pb-4 scrollbar-thin scrollbar-thumb-slate-200">
@@ -242,20 +242,20 @@ export default function StaffVendorsDirectory() {
                      <input type="file" accept="image/*" onChange={handleFileUpload} disabled={uploading} className="absolute inset-0 opacity-0 cursor-pointer" />
                    </div>
                    {uploading && <div className="absolute inset-0 bg-white/80 flex items-center justify-center text-[10px] font-bold text-sky-600">Up...</div>}
-                   <p className="text-[8px] text-slate-400 text-center mt-1 uppercase tracking-widest">Logo/Photo</p>
+                   <p className="text-[10px] text-slate-400 text-center mt-1 uppercase tracking-widest">Logo/Photo</p>
                  </div>
                  <div className="flex-1 space-y-3">
                    <div>
-                     <label className="block text-[9px] uppercase text-slate-400 mb-1 tracking-widest">Company / Organization *</label>
+                     <label className="block text-[10px] uppercase text-slate-400 mb-1 tracking-widest">Company / Organization *</label>
                      <input value={form.Company} onChange={e => setForm({...form, Company: e.target.value})} placeholder="e.g. Global Tech Solutions" className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-sky-500" />
                    </div>
                    <div className="grid grid-cols-2 gap-3">
                      <div>
-                       <label className="block text-[9px] uppercase text-slate-400 mb-1 tracking-widest">Contact Name *</label>
+                       <label className="block text-[10px] uppercase text-slate-400 mb-1 tracking-widest">Contact Name *</label>
                        <input value={form.Name} onChange={e => setForm({...form, Name: e.target.value})} placeholder="Person Name" className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-sky-500" />
                      </div>
                      <div>
-                       <label className="block text-[9px] uppercase text-slate-400 mb-1 tracking-widest">Position</label>
+                       <label className="block text-[10px] uppercase text-slate-400 mb-1 tracking-widest">Position</label>
                        <input value={form.Position} onChange={e => setForm({...form, Position: e.target.value})} placeholder="e.g. Manager" className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-sky-500" />
                      </div>
                    </div>

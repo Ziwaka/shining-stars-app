@@ -62,6 +62,38 @@ export default function useLeaveData() {
   const [pending, setPending] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // getDuplicates: overlapping-date rows for the same person (§6.1).
+  // Same person = getPersonHistory OR convention (ApprovalPage
+  // :34-38): (User_ID truthy AND equal) OR (Name truthy AND equal).
+  // Overlap: startA <= endB && startB <= endA on formatMMDate
+  // normalised YYYY-MM-DD dates (End_Date || Start_Date). Type
+  // ignored. Rejected never counts (subject or counterpart). Self
+  // excluded by _rowIndex (F-F0) + object identity. Display only:
+  // this function NEVER feeds any total/count.
+  const getDuplicates = (leave) => {
+    if (!leave || !allLeaves?.length) return [];
+    if (leave.Status === 'Rejected') return [];
+    const normDate = (v) => {
+      const s = formatMMDate(v);
+      return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
+    };
+    const sA = normDate(leave.Start_Date);
+    const eA = normDate(leave.End_Date || leave.Start_Date);
+    if (!sA || !eA) return [];
+    return allLeaves.filter((o) => {
+      if (o === leave) return false;
+      if (leave._rowIndex != null && o._rowIndex != null && o._rowIndex === leave._rowIndex) return false;
+      if (o.Status === 'Rejected') return false;
+      const sameId = leave.User_ID && leave.User_ID === o.User_ID;
+      const sameName = leave.Name && leave.Name === o.Name;
+      if (!(sameId || sameName)) return false;
+      const sB = normDate(o.Start_Date);
+      const eB = normDate(o.End_Date || o.Start_Date);
+      if (!sB || !eB) return false;
+      return sA <= eB && sB <= eA;
+    });
+  };
+
   const fetchLeaves = async () => {
     setLoading(true);
     try {
@@ -73,13 +105,16 @@ export default function useLeaveData() {
       const data = await res.json();
       if (data.success) {
         // Format all dates using our central date utilities
-        const formattedLeaves = (data.data || []).map(projectLeaveRow).map(l => {
+        const formattedLeaves = (data.data || []).map(projectLeaveRow).map((l, index) => {
           const startDate = formatMMDate(l.Start_Date);
           const endDate = formatMMDate(l.End_Date || l.Start_Date);
           const dateApplied = formatMMDate(l.Date_Applied);
           
           return {
             ...l,
+            // _rowIndex: full-array index + 2 (header row). Assigned ONCE
+            // here so allLeaves AND pending carry the same identity.
+            _rowIndex: index + 2,
             Start_Date: startDate,
             End_Date: endDate,
             Date_Applied: dateApplied,
@@ -91,11 +126,9 @@ export default function useLeaveData() {
         
         setAllLeaves(formattedLeaves);
         
-        // ✅ FIXED: assign _rowIndex from FULL array BEFORE filtering
-        // index+2 = +1 for 0-based index, +1 for header row in sheet
-        const pendingLeaves = formattedLeaves
-          .map((l, index) => ({ ...l, _rowIndex: index + 2 }))
-          .filter(l => l.Status === 'Pending');
+        // Pending rows reuse the _rowIndex assigned in formattedLeaves
+        // above (full-array index + 2, before filtering).
+        const pendingLeaves = formattedLeaves.filter(l => l.Status === 'Pending');
         
         setPending(pendingLeaves);
       }
@@ -384,6 +417,7 @@ export default function useLeaveData() {
     pending,
     loading,
     fetchLeaves,
+    getDuplicates,
     getTodayAbsentUsers,
     getTodayAbsentCount,
     highRiskUsers,

@@ -144,12 +144,12 @@ export default function StaffVehiclesDashboard() {
       
       {/* ── HEADER ── */}
       <div className="shrink-0 bg-slate-950 border-b-[8px] border-[#fbbf24] px-6 py-4 flex items-center justify-between z-10 shadow-xl">
-        <button onClick={() => router.push('/staff')} className="bg-[#fbbf24] text-slate-950 w-10 h-10 rounded-xl flex items-center justify-center text-xl font-bold shadow-md hover:bg-amber-300">←</button>
+        <button onClick={() => router.push('/staff')} className="bg-[#fbbf24] text-slate-950 w-11 h-11 rounded-xl flex items-center justify-center text-xl font-bold shadow-md hover:bg-amber-300">←</button>
         <div className="text-center">
           <h1 className="text-white text-lg uppercase tracking-widest italic">Vehicle Monitoring</h1>
-          <p className="text-[#fbbf24] text-[9px] uppercase tracking-[0.2em]">Staff Portal</p>
+          <p className="text-[#fbbf24] text-[10px] uppercase tracking-[0.2em]">Staff Portal</p>
         </div>
-        <button onClick={fetchData} className="w-10 h-10 flex items-center justify-center text-white/50 hover:text-white text-xl">↻</button>
+        <button onClick={fetchData} className="w-11 h-11 flex items-center justify-center text-white/50 hover:text-white text-xl">↻</button>
       </div>
 
       {msg && <div className={`fixed top-24 left-1/2 -translate-x-1/2 px-6 py-2 rounded-full text-xs text-white z-50 shadow-2xl uppercase tracking-widest ${msg.type === 'error' ? 'bg-rose-600' : 'bg-emerald-500'}`}>{msg.text}</div>}
@@ -164,13 +164,13 @@ export default function StaffVehiclesDashboard() {
                <div className="text-4xl">🛵</div>
                <div>
                  <p className="text-3xl text-[#fbbf24] leading-none">{vStats.total}</p>
-                 <p className="text-[9px] text-slate-400 uppercase tracking-widest mt-1">Total Registered</p>
+                 <p className="text-[10px] text-slate-400 uppercase tracking-widest mt-1">Total Registered</p>
                </div>
              </div>
              
              {/* By Role */}
              <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-col justify-center">
-               <p className="text-[9px] text-slate-400 uppercase tracking-widest mb-3 border-b border-slate-100 pb-2">By Role</p>
+               <p className="text-[10px] text-slate-400 uppercase tracking-widest mb-3 border-b border-slate-100 pb-2">By Role</p>
                <div className="flex justify-between items-center text-sm">
                  <span className="text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-lg">🎓 Student: {vStats.student}</span>
                  <span className="text-amber-600 bg-amber-50 px-3 py-1.5 rounded-lg">👔 Staff: {vStats.staff}</span>
@@ -179,7 +179,7 @@ export default function StaffVehiclesDashboard() {
 
              {/* By Gender */}
              <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-col justify-center">
-               <p className="text-[9px] text-slate-400 uppercase tracking-widest mb-3 border-b border-slate-100 pb-2">By Gender (Students)</p>
+               <p className="text-[10px] text-slate-400 uppercase tracking-widest mb-3 border-b border-slate-100 pb-2">By Gender (Students)</p>
                <div className="flex justify-between items-center text-sm">
                  <span className="text-sky-600 bg-sky-50 px-3 py-1.5 rounded-lg">♂️ Male: {vStats.male}</span>
                  <span className="text-pink-600 bg-pink-50 px-3 py-1.5 rounded-lg">♀️ Female: {vStats.female}</span>
@@ -191,7 +191,7 @@ export default function StaffVehiclesDashboard() {
                 {Object.entries(vStats.types).map(([type, count]) => (
                   <div key={type} className="text-center px-2 py-1.5 bg-slate-50 rounded-lg border border-slate-100 min-w-[50px] flex-1">
                     <p className="text-base text-slate-800 leading-tight">{count}</p>
-                    <p className="text-[7px] text-slate-500 uppercase font-bold mt-0.5">{type.split(' ')[0]}</p>
+                    <p className="text-[10px] text-slate-500 uppercase font-bold mt-0.5">{type.split(' ')[0]}</p>
                   </div>
                 ))}
              </div>
@@ -208,7 +208,7 @@ export default function StaffVehiclesDashboard() {
                      {c}
                    </div>
                    <div className="w-full max-w-[28px] bg-[#fbbf24] hover:bg-amber-500 rounded-t-lg transition-all duration-300" style={{height: `${Math.max((c/maxGradeVal)*100, 10)}%`}}></div>
-                   <p className="text-[9px] text-slate-600 font-bold mt-2 rotate-45 whitespace-nowrap">{g}</p>
+                   <p className="text-[10px] text-slate-600 font-bold mt-2 rotate-45 whitespace-nowrap">{g}</p>
                 </div>
               ))}
             </div>
@@ -241,7 +241,7 @@ export default function StaffVehiclesDashboard() {
                       <div className="flex-1 min-w-0">
                          <div className="flex justify-between items-start mb-1">
                            <p className="text-sm font-black uppercase italic truncate">{v.Name}</p>
-                           <span className={`text-[8px] uppercase px-2 py-0.5 rounded-md font-bold ${String(v.User_Type).toUpperCase()==='STUDENT'?'bg-indigo-100 text-indigo-700':'bg-amber-100 text-amber-700'}`}>
+                           <span className={`text-[10px] uppercase px-2 py-0.5 rounded-md font-bold ${String(v.User_Type).toUpperCase()==='STUDENT'?'bg-indigo-100 text-indigo-700':'bg-amber-100 text-amber-700'}`}>
                              {v.User_Type} {String(v.User_Type).toUpperCase()==='STUDENT' && v.Grade !== 'Unknown' ? ` (${v.Grade})` : ''}
                            </span>
                          </div>
@@ -283,7 +283,7 @@ export default function StaffVehiclesDashboard() {
                    <input placeholder={`${targetType} Name or ID...`} value={personSearch} onChange={e => setPersonSearch(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:border-[#fbbf24]" />
                    {filteredPersons.map((p, i) => (
                      <button key={i} onClick={() => setSelectedPerson(p)} className="w-full text-left bg-white border border-slate-200 p-3 rounded-xl hover:border-[#fbbf24] flex justify-between items-center">
-                       <div><p className="text-sm font-black">{p['Name (ALL CAPITAL)'] || p.Name}</p><p className="text-[9px] font-bold text-slate-400 uppercase mt-1">ID: {p['Enrollment No.'] || p.Staff_ID}</p></div>
+                       <div><p className="text-sm font-black">{p['Name (ALL CAPITAL)'] || p.Name}</p><p className="text-[10px] font-bold text-slate-400 uppercase mt-1">ID: {p['Enrollment No.'] || p.Staff_ID}</p></div>
                        <span className="text-slate-300 font-bold">→</span>
                      </button>
                    ))}
@@ -293,12 +293,12 @@ export default function StaffVehiclesDashboard() {
                {selectedPerson && (
                  <>
                    <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex justify-between items-center">
-                     <div><p className="text-xs font-black uppercase text-emerald-800">{selectedPerson['Name (ALL CAPITAL)'] || selectedPerson.Name}</p><p className="text-[9px] font-bold text-emerald-600 uppercase mt-1">ID: {selectedPerson['Enrollment No.'] || selectedPerson.Staff_ID} ({targetType})</p></div>
+                     <div><p className="text-xs font-black uppercase text-emerald-800">{selectedPerson['Name (ALL CAPITAL)'] || selectedPerson.Name}</p><p className="text-[10px] font-bold text-emerald-600 uppercase mt-1">ID: {selectedPerson['Enrollment No.'] || selectedPerson.Staff_ID} ({targetType})</p></div>
                      {!form.Reg_ID && <button onClick={() => setSelectedPerson(null)} className="text-xs font-black text-rose-500 bg-white px-3 py-1 rounded-lg border border-rose-100 shadow-sm hover:bg-rose-50">Change</button>}
                    </div>
 
                    <div>
-                     <label className="block text-[9px] font-black uppercase text-slate-400 mb-1 tracking-widest">Vehicle Type *</label>
+                     <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 tracking-widest">Vehicle Type *</label>
                      <select value={form.Vehicle_Type} onChange={e => setForm({...form, Vehicle_Type: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:border-[#fbbf24]">
                        {VEHICLE_TYPES.map(v => <option key={v}>{v}</option>)}
                      </select>
@@ -306,22 +306,22 @@ export default function StaffVehiclesDashboard() {
 
                    <div className="grid grid-cols-2 gap-4">
                      <div>
-                       <label className="block text-[9px] font-black uppercase text-slate-400 mb-1 tracking-widest">Plate No / Number *</label>
+                       <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 tracking-widest">Plate No / Number *</label>
                        <input value={form.Plate_No} onChange={e => setForm({...form, Plate_No: e.target.value})} placeholder="e.g. 1A-1234" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold uppercase outline-none focus:border-[#fbbf24]"/>
                      </div>
                      <div>
-                       <label className="block text-[9px] font-black uppercase text-slate-400 mb-1 tracking-widest">Color</label>
+                       <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 tracking-widest">Color</label>
                        <input value={form.Color} onChange={e => setForm({...form, Color: e.target.value})} placeholder="Red, Black..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:border-[#fbbf24]"/>
                      </div>
                    </div>
 
                    <div>
-                     <label className="block text-[9px] font-black uppercase text-slate-400 mb-1 tracking-widest">Brand / Model</label>
+                     <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 tracking-widest">Brand / Model</label>
                      <input value={form.Brand} onChange={e => setForm({...form, Brand: e.target.value})} placeholder="Honda, Toyota..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:border-[#fbbf24]"/>
                    </div>
 
                    <div>
-                     <label className="block text-[9px] font-black uppercase text-slate-400 mb-1 tracking-widest">Remark / Description</label>
+                     <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 tracking-widest">Remark / Description</label>
                      <input value={form.Remark} onChange={e => setForm({...form, Remark: e.target.value})} placeholder="Stickers, marks..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:border-[#fbbf24]"/>
                    </div>
                  </>

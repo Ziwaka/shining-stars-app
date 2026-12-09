@@ -9,7 +9,7 @@ const S = {
   body:   { flex:1, overflowY:'auto', padding:'16px', paddingBottom:'80px', maxWidth:'800px', margin:'0 auto', width:'100%' },
   card:   { background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.08)', borderRadius:'16px', padding:'16px', marginBottom:'14px' },
   input:  { width:'100%', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)', borderRadius:'10px', padding:'10px 14px', color:'#fff', fontSize:'13px', outline:'none', boxSizing:'border-box' },
-  label:  { display:'block', fontSize:'9px', color:'rgba(255,255,255,0.35)', textTransform:'uppercase', letterSpacing:'0.12em', marginBottom:'5px', fontWeight:900 },
+  label:  { display:'block', fontSize:'10px', color:'rgba(255,255,255,0.35)', textTransform:'uppercase', letterSpacing:'0.12em', marginBottom:'5px', fontWeight:900 },
   btn:    { background:'#9E9ECA', color:'#0F0E1A', border:'none', borderRadius:'12px', padding:'11px 20px', fontSize:'12px', fontWeight:900, cursor:'pointer', textTransform:'uppercase', letterSpacing:'0.06em' },
   btnDel: { background:'rgba(239,68,68,0.15)', color:'#f87171', border:'1px solid rgba(239,68,68,0.3)', borderRadius:'8px', padding:'5px 12px', fontSize:'10px', fontWeight:900, cursor:'pointer' },
   row:    { display:'flex', gap:'10px', marginBottom:'10px' },
@@ -116,7 +116,7 @@ export default function SeasonalRulesPage() {
       {/* Header */}
       <div style={S.header}>
         <button onClick={() => router.push('/management/mgt-dashboard')}
-          style={{ background:'none', border:'none', color:'rgba(255,255,255,0.4)', cursor:'pointer', fontSize:'18px', padding:'4px' }}>←</button>
+          style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0, background:'none', border:'none', color:'rgba(255,255,255,0.4)', cursor:'pointer', fontSize:'18px', padding:'4px' }}>←</button>
         <div style={{ fontSize:'14px', fontWeight:900, letterSpacing:'0.04em' }}>🌤️ Seasonal Rules</div>
         {msg && (
           <div style={{ marginLeft:'auto', fontSize:'11px', fontWeight:700,

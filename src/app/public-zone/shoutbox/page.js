@@ -59,9 +59,9 @@ export default function PublicShoutbox() {
         <Link href="/public-zone" style={{color:'rgba(255,255,255,0.5)',fontSize:'13px',fontWeight:700}}>← Back</Link>
         <div style={{textAlign:'center'}}>
           <p style={{fontWeight:900,fontSize:'13px',color:'#fff',textTransform:'uppercase',letterSpacing:'0.1em'}}>💬 Shoutbox</p>
-          <p style={{fontSize:'9px',color:'#10b981',letterSpacing:'0.1em'}}>မေးမြန်းချက်များ</p>
+          <p style={{fontSize:'10px',color:'#10b981',letterSpacing:'0.1em'}}>မေးမြန်းချက်များ</p>
         </div>
-        <button onClick={fetchMsgs} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'16px'}}>↻</button>
+        <button onClick={fetchMsgs} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'16px'}}>↻</button>
       </div>
 
       {/* TOAST */}
@@ -85,7 +85,7 @@ export default function PublicShoutbox() {
             <div style={{width:'28px',height:'28px',border:'3px solid #d1fae5',borderTop:'3px solid #10b981',borderRadius:'50%',animation:'spin 0.8s linear infinite'}}/>
           </div>
         ) : messages.length === 0 ? (
-          <div style={{textAlign:'center',padding:'40px 0',color:'#94a3b8'}}>
+          <div style={{textAlign:'center',padding:'40px 0',color:'#64748b'}}>
             <div style={{fontSize:'36px',marginBottom:'8px'}}>💬</div>
             <p style={{fontWeight:700}}>မေးမြန်းချက် မရှိသေးပါ</p>
             <p style={{fontSize:'12px',marginTop:'4px'}}>ပထမဆုံး မေးမြန်းသူ ဖြစ်ပါ</p>
@@ -96,7 +96,7 @@ export default function PublicShoutbox() {
               <span style={{fontWeight:900,fontSize:'12px',color:'#020617'}}>
                 👤 {m.Name || 'Anonymous'}
               </span>
-              <span style={{fontSize:'9px',color:'#94a3b8'}}>{timeAgo(m.Date)}</span>
+              <span style={{fontSize:'10px',color:'#64748b'}}>{timeAgo(m.Date)}</span>
             </div>
             <p style={{fontSize:'13px',color:'#334155',lineHeight:1.65}}>{m.Message}</p>
           </div>
@@ -120,11 +120,11 @@ export default function PublicShoutbox() {
               placeholder="မေးမြန်းချက် ရေးပါ... (max 300)" maxLength={300} rows={2}
               style={{flex:1,background:'#f8fafc',border:'1.5px solid #e2e8f0',borderRadius:'10px',padding:'9px 12px',fontSize:'12px',outline:'none',resize:'none',color:'#020617'}}/>
             <button onClick={handleSend} disabled={sending}
-              style={{background:sending?'#e2e8f0':'#10b981',color:sending?'#94a3b8':'#fff',border:'none',borderRadius:'10px',padding:'0 16px',fontWeight:900,fontSize:'18px',cursor:sending?'default':'pointer',flexShrink:0}}>
+              style={{background:sending?'#e2e8f0':'#10b981',color:sending?'#475569':'#fff',border:'none',borderRadius:'10px',padding:'0 16px',fontWeight:900,fontSize:'18px',cursor:sending?'default':'pointer',flexShrink:0}}>
               {sending?'...':'➤'}
             </button>
           </div>
-          <p style={{fontSize:'9px',color:'#94a3b8',textAlign:'right'}}>{form.message.length}/300</p>
+          <p style={{fontSize:'10px',color:'#64748b',textAlign:'right'}}>{form.message.length}/300</p>
         </div>
       </div>
     </div>

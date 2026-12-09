@@ -396,12 +396,12 @@ export default function MgtPerformanceHub() {
 
       {/* header */}
       <div style={S.header}>
-        <button onClick={() => router.back()} style={{ background:'none', border:'none', color:'rgba(255,255,255,0.4)', cursor:'pointer', fontSize:'14px' }}>← Back</button>
+        <button onClick={() => router.back()} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0, background:'none', border:'none', color:'rgba(255,255,255,0.4)', cursor:'pointer', fontSize:'14px' }}>← Back</button>
         <div style={{ textAlign:'center' }}>
           <p style={{ fontWeight:900, fontSize:'13px', textTransform:'uppercase', letterSpacing:'0.1em', margin:0 }}>Performance Hub</p>
-          <p style={{ fontSize:'9px', color:'rgba(255,255,255,0.25)', margin:0, textTransform:'uppercase', letterSpacing:'0.1em' }}>Analytics & Rankings</p>
+          <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.25)', margin:0, textTransform:'uppercase', letterSpacing:'0.1em' }}>Analytics & Rankings</p>
         </div>
-        <button onClick={loadData} style={{ background:'none', border:'none', color:'rgba(255,255,255,0.4)', cursor:'pointer', fontSize:'18px' }}>↻</button>
+        <button onClick={loadData} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0, background:'none', border:'none', color:'rgba(255,255,255,0.4)', cursor:'pointer', fontSize:'18px' }}>↻</button>
       </div>
 
       {/* tabs */}
@@ -459,7 +459,7 @@ export default function MgtPerformanceHub() {
                     <div style={{...S.card, padding:'10px', textAlign:'center'}}>
                       <div style={{fontSize:'10px', color:'rgba(255,255,255,0.4)'}}>Highest</div>
                       <div style={{fontWeight:900, fontSize:'20px', color:'#34d399'}}>{analytics.highest.avg}%</div>
-                      <div style={{fontSize:'9px', color:'rgba(255,255,255,0.3)'}}>{analytics.highest.name}</div>
+                      <div style={{fontSize:'10px', color:'rgba(255,255,255,0.3)'}}>{analytics.highest.name}</div>
                     </div>
                     <div style={{...S.card, padding:'10px', textAlign:'center'}}>
                       <div style={{fontSize:'10px', color:'rgba(255,255,255,0.4)'}}>Weak &lt;40%</div>
@@ -496,7 +496,7 @@ export default function MgtPerformanceHub() {
                           </div>
                           <div style={{ textAlign:'right', flexShrink:0 }}>
                             <p style={{ fontWeight:900, fontSize:'18px', color: pctColor(s.avg), margin:0 }}>{s.avg}%</p>
-                            <p style={{ fontSize:'9px', color:'rgba(255,255,255,0.25)', margin:0 }}>{s.count} subjects</p>
+                            <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.25)', margin:0 }}>{s.count} subjects</p>
                           </div>
                         </div>
                         {/* expand: student info + exam detail table */}
@@ -696,11 +696,11 @@ export default function MgtPerformanceHub() {
                       <div style={{ flex:1 }}>
                         <div style={{ display:'flex', alignItems:'center', gap:'8px', marginBottom:'3px', flexWrap:'wrap' }}>
                           <p style={{ fontWeight:900, fontSize:'12px', color:'#fff', margin:0 }}>{p.Name}</p>
-                          <span style={{ fontSize:'8px', padding:'1px 8px', borderRadius:'99px', background:'rgba(255,255,255,0.08)', color:'rgba(255,255,255,0.4)', fontWeight:900 }}>{p.Category}</span>
-                          {p.House_Name && <span style={{ fontSize:'8px', color:'rgba(255,255,255,0.3)' }}>{p.House_Name}</span>}
+                          <span style={{ fontSize:'10px', padding:'1px 8px', borderRadius:'99px', background:'rgba(255,255,255,0.08)', color:'rgba(255,255,255,0.4)', fontWeight:900 }}>{p.Category}</span>
+                          {p.House_Name && <span style={{ fontSize:'10px', color:'rgba(255,255,255,0.3)' }}>{p.House_Name}</span>}
                         </div>
                         {p.Remark && <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.35)', margin:0, fontStyle:'italic' }}>&quot;{p.Remark}&quot;</p>}
-                        <p style={{ fontSize:'9px', color:'rgba(255,255,255,0.2)', margin:'3px 0 0' }}>{p.Date} · {p.Recorded_By}</p>
+                        <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.2)', margin:'3px 0 0' }}>{p.Date} · {p.Recorded_By}</p>
                       </div>
                       <div style={{ flexShrink:0, marginLeft:'12px', textAlign:'right' }}>
                         <span style={{ fontWeight:900, fontSize:'20px', color: pos?'#34d399':'#f87171' }}>

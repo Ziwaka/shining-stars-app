@@ -11,7 +11,7 @@ const S = {
   card:    { background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'16px', padding:'16px' },
   input:   { width:'100%', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)', borderRadius:'12px', padding:'10px 14px', color:'#fff', fontSize:'13px', outline:'none', boxSizing:'border-box' },
   select:  { width:'100%', background:'rgba(15,10,30,0.9)', border:'1px solid rgba(255,255,255,0.12)', borderRadius:'12px', padding:'10px 14px', color:'#fff', fontSize:'13px', outline:'none', boxSizing:'border-box' },
-  label:   { display:'block', fontSize:'9px', color:'rgba(255,255,255,0.35)', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:'6px' },
+  label:   { display:'block', fontSize:'10px', color:'rgba(255,255,255,0.35)', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:'6px' },
   btn:     { background:'#fbbf24', color:'#0f172a', border:'none', borderRadius:'14px', padding:'12px', fontSize:'13px', fontWeight:900, width:'100%', cursor:'pointer', textTransform:'uppercase', letterSpacing:'0.06em' },
   btnSm:   { background:'rgba(255,255,255,0.08)', color:'rgba(255,255,255,0.6)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'8px', padding:'6px 12px', fontSize:'10px', fontWeight:900, cursor:'pointer', whiteSpace:'nowrap' },
   tabOn:   { background:'#fbbf24', color:'#0f172a', border:'none', borderRadius:'10px', padding:'7px 14px', fontSize:'10px', fontWeight:900, textTransform:'uppercase', cursor:'pointer', whiteSpace:'nowrap' },
@@ -601,12 +601,12 @@ export default function CalendarTimetablePage() {
       `}</style>
 
       <div style={S.header}>
-        <button onClick={()=>router.back()} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'14px'}}>← Back</button>
+        <button onClick={()=>router.back()} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'14px'}}>← Back</button>
         <div style={{textAlign:'center'}}>
           <p style={{fontWeight:900,fontSize:'13px',textTransform:'uppercase',letterSpacing:'0.1em',margin:0}}>Calendar & Timetable</p>
-          <p style={{fontSize:'9px',color:'rgba(255,255,255,0.25)',margin:0,textTransform:'uppercase',letterSpacing:'0.1em'}}>Shining Stars</p>
+          <p style={{fontSize:'10px',color:'rgba(255,255,255,0.25)',margin:0,textTransform:'uppercase',letterSpacing:'0.1em'}}>Shining Stars</p>
         </div>
-        <button onClick={()=>fetchAll(user)} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'18px'}}>↻</button>
+        <button onClick={()=>fetchAll(user)} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'18px'}}>↻</button>
       </div>
 
       <div style={{flex:1, overflowY:'auto', WebkitOverflowScrolling:'touch', paddingBottom:'80px'}}>
@@ -626,19 +626,19 @@ export default function CalendarTimetablePage() {
                 <div style={{display:'flex',flexDirection:'column',gap:'12px',marginTop:'8px'}}>
                   <div style={{...S.card,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
                     <button onClick={()=>setViewDate(v=>{ const d=new Date(v.year,v.month-1); return {year:d.getFullYear(),month:d.getMonth()}; })}
-                      style={{...S.btnSm,background:'none',border:'none',color:'rgba(255,255,255,0.5)',fontSize:'20px'}}>‹</button>
+                      style={{...S.btnSm,width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.5)',fontSize:'20px'}}>‹</button>
                     <div style={{textAlign:'center'}}>
                       <p style={{fontWeight:900,fontSize:'16px',color:'#fff',margin:0}}>{MONTHS[viewDate.month]} {viewDate.year}</p>
-                      <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:0}}>{monthEvents.length} events</p>
+                      <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:0}}>{monthEvents.length} events</p>
                     </div>
                     <button onClick={()=>setViewDate(v=>{ const d=new Date(v.year,v.month+1); return {year:d.getFullYear(),month:d.getMonth()}; })}
-                      style={{...S.btnSm,background:'none',border:'none',color:'rgba(255,255,255,0.5)',fontSize:'20px'}}>›</button>
+                      style={{...S.btnSm,width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.5)',fontSize:'20px'}}>›</button>
                   </div>
 
                   <div style={{...S.card,padding:'12px'}}>
                     <div style={{display:'grid',gridTemplateColumns:'repeat(7,1fr)',gap:'2px',marginBottom:'4px'}}>
                       {['M','T','W','T','F','S','S'].map((d,i)=>(
-                        <div key={i} style={{textAlign:'center',fontSize:'9px',color:'rgba(255,255,255,0.3)',fontWeight:900,padding:'4px 0'}}>{d}</div>
+                        <div key={i} style={{textAlign:'center',fontSize:'10px',color:'rgba(255,255,255,0.3)',fontWeight:900,padding:'4px 0'}}>{d}</div>
                       ))}
                     </div>
                     <div style={{display:'grid',gridTemplateColumns:'repeat(7,1fr)',gap:'2px'}}>
@@ -671,22 +671,22 @@ export default function CalendarTimetablePage() {
 
                   {monthEvents.length > 0 && (
                     <div style={{display:'flex',flexDirection:'column',gap:'8px'}}>
-                      <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase',letterSpacing:'0.15em',fontWeight:900}}>This Month</p>
+                      <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase',letterSpacing:'0.15em',fontWeight:900}}>This Month</p>
                       {monthEvents.sort((a,b)=>a.Date>b.Date?1:-1).map((e,i)=>(
                         <div key={i} style={{...S.card,padding:'12px 16px',borderLeft:`4px solid ${e.Color||'#fbbf24'}`,display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
                           <div style={{flex:1}}>
                             <div style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'4px',flexWrap:'wrap'}}>
                               <span style={{fontWeight:900,fontSize:'13px'}}>{e.Title}</span>
-                              <span style={{fontSize:'8px',padding:'2px 8px',borderRadius:'99px',fontWeight:900,background:'rgba(255,255,255,0.08)',color:'rgba(255,255,255,0.5)'}}>{e.Type}</span>
+                              <span style={{fontSize:'10px',padding:'2px 8px',borderRadius:'99px',fontWeight:900,background:'rgba(255,255,255,0.08)',color:'rgba(255,255,255,0.5)'}}>{e.Type}</span>
                             </div>
-                            <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:0}}>
+                            <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:0}}>
                               📅 {e.Date}{e.End_Date&&e.End_Date!==e.Date?' → '+e.End_Date:''} · 👥 {e.Target||'All'}
                             </p>
                             {e.Description && <p style={{fontSize:'11px',color:'rgba(255,255,255,0.45)',marginTop:'4px'}}>{e.Description}</p>}
                           </div>
                           {isMgt && (
                             <button onClick={()=>handleDeleteEvent(e)}
-                              style={{background:'none',border:'none',color:'rgba(248,113,113,0.6)',cursor:'pointer',fontSize:'14px',marginLeft:'8px',padding:'4px',flexShrink:0}}>🗑</button>
+                              style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',background:'none',border:'none',color:'rgba(248,113,113,0.6)',cursor:'pointer',fontSize:'14px',marginLeft:'8px',padding:'4px',flexShrink:0}}>🗑</button>
                           )}
                         </div>
                       ))}
@@ -764,7 +764,7 @@ export default function CalendarTimetablePage() {
                     <div style={{background:'rgba(248,113,113,0.08)',border:'1px solid rgba(248,113,113,0.25)',borderRadius:'12px',padding:'12px 14px'}}>
                       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'8px'}}>
                         <span style={{fontSize:'10px',fontWeight:900,color:'rgba(248,113,113,0.9)',textTransform:'uppercase',letterSpacing:'0.1em'}}>⚠ Teacher Conflicts တွေ့ရသည်</span>
-                        <button onClick={()=>setConflicts([])} style={{background:'none',border:'none',color:'rgba(255,255,255,0.3)',cursor:'pointer',fontSize:'14px'}}>✕</button>
+                        <button onClick={()=>setConflicts([])} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.3)',cursor:'pointer',fontSize:'14px'}}>✕</button>
                       </div>
                       {conflicts.map((c,i)=>{
                         // ── FIX #3: Display start–end time range, fallback to period number ──
@@ -778,7 +778,7 @@ export default function CalendarTimetablePage() {
                           <div key={i} style={{marginBottom:'6px',padding:'6px 10px',background:'rgba(248,113,113,0.07)',borderRadius:'8px',borderLeft:'3px solid rgba(248,113,113,0.5)'}}>
                             <span style={{fontSize:'11px',fontWeight:900,color:'#fca5a5'}}>👤 {c.teacher}</span>
                             <span style={{fontSize:'10px',color:'rgba(255,255,255,0.4)',marginLeft:'8px'}}>{c.day} · {timeDisplay}</span>
-                            <div style={{fontSize:'9px',color:'rgba(248,113,113,0.6)',marginTop:'2px'}}>→ {c.assignments.join(', ')}</div>
+                            <div style={{fontSize:'10px',color:'rgba(248,113,113,0.6)',marginTop:'2px'}}>→ {c.assignments.join(', ')}</div>
                           </div>
                         );
                       })}
@@ -790,8 +790,8 @@ export default function CalendarTimetablePage() {
                     <div style={{background:'rgba(251,191,36,0.04)',border:'1px solid rgba(251,191,36,0.2)',borderRadius:'14px',padding:'12px 14px'}}>
                       <div style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'10px'}}>
                         <span style={{fontSize:'11px',fontWeight:900,color:'#fbbf24'}}>👤 {teacherView}</span>
-                        <span style={{fontSize:'9px',color:'rgba(255,255,255,0.3)'}}>Personal Schedule</span>
-                        {teacherLoading && <span style={{fontSize:'9px',color:'rgba(251,191,36,0.5)'}}>Loading…</span>}
+                        <span style={{fontSize:'10px',color:'rgba(255,255,255,0.3)'}}>Personal Schedule</span>
+                        {teacherLoading && <span style={{fontSize:'10px',color:'rgba(251,191,36,0.5)'}}>Loading…</span>}
                       </div>
                       {!teacherLoading && teacherAllRows.length === 0 && (
                         <div style={{fontSize:'11px',color:'rgba(255,255,255,0.25)',textAlign:'center',padding:'16px 0'}}>သင်ကြားချိန်မရှိသေးပါ</div>
@@ -829,9 +829,9 @@ export default function CalendarTimetablePage() {
                             <table style={{width:'100%',borderCollapse:'collapse',minWidth:'500px'}}>
                               <thead>
                                 <tr>
-                                  <th style={{padding:'6px 8px',fontSize:'9px',color:'rgba(255,255,255,0.3)',textAlign:'left',borderBottom:'1px solid rgba(255,255,255,0.08)',minWidth:'90px'}}>Time</th>
+                                  <th style={{padding:'6px 8px',fontSize:'10px',color:'rgba(255,255,255,0.3)',textAlign:'left',borderBottom:'1px solid rgba(255,255,255,0.08)',minWidth:'90px'}}>Time</th>
                                   {allDays.map(d=>(
-                                    <th key={d} style={{padding:'6px 8px',fontSize:'9px',color:WEEKEND_DAYS.has(d)?'rgba(251,191,36,0.6)':'rgba(255,255,255,0.5)',textAlign:'center',borderBottom:'1px solid rgba(255,255,255,0.08)',fontWeight:900,background:WEEKEND_DAYS.has(d)?'rgba(251,191,36,0.03)':'transparent'}}>
+                                    <th key={d} style={{padding:'6px 8px',fontSize:'10px',color:WEEKEND_DAYS.has(d)?'rgba(251,191,36,0.6)':'rgba(255,255,255,0.5)',textAlign:'center',borderBottom:'1px solid rgba(255,255,255,0.08)',fontWeight:900,background:WEEKEND_DAYS.has(d)?'rgba(251,191,36,0.03)':'transparent'}}>
                                       {DAYS_SHORT[['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(d)]||d.slice(0,3)}
                                     </th>
                                   ))}
@@ -846,7 +846,7 @@ export default function CalendarTimetablePage() {
                                       <td colSpan={allDays.length+1} style={{padding:'4px 8px',borderBottom:'1px solid rgba(255,255,255,0.04)'}}>
                                         <div style={{display:'flex',alignItems:'center',gap:'8px'}}>
                                           <div style={{flex:1,height:'1px',background:'rgba(251,191,36,0.15)'}}/>
-                                          <span style={{fontSize:'8px',fontWeight:900,color:'rgba(251,191,36,0.45)',letterSpacing:'0.08em'}}>
+                                          <span style={{fontSize:'10px',fontWeight:900,color:'rgba(251,191,36,0.45)',letterSpacing:'0.08em'}}>
                                             {p.label.toUpperCase()}{p.start?'  '+toRange(p.start,p.end):''}
                                           </span>
                                           <div style={{flex:1,height:'1px',background:'rgba(251,191,36,0.15)'}}/>
@@ -858,8 +858,8 @@ export default function CalendarTimetablePage() {
                                     <tr key={'pcls-'+pi} style={{background:pi%2===0?'rgba(255,255,255,0.02)':'transparent'}}>
                                       <td style={{padding:'6px 8px',borderBottom:'1px solid rgba(255,255,255,0.04)',verticalAlign:'middle'}}>
                                         {p.start
-                                          ? <div style={{fontSize:'8px',fontWeight:900,color:'rgba(255,255,255,0.55)'}}>{toRange(p.start,p.end)}</div>
-                                          : <div style={{fontSize:'8px',fontWeight:900,color:'rgba(255,255,255,0.4)'}}>{p.label}</div>
+                                          ? <div style={{fontSize:'10px',fontWeight:900,color:'rgba(255,255,255,0.55)'}}>{toRange(p.start,p.end)}</div>
+                                          : <div style={{fontSize:'10px',fontWeight:900,color:'rgba(255,255,255,0.4)'}}>{p.label}</div>
                                         }
                                       </td>
                                       {allDays.map(day=>{
@@ -877,11 +877,11 @@ export default function CalendarTimetablePage() {
                                             {row ? (
                                               <div style={{background:sc?sc.bg:'rgba(251,191,36,0.15)',border:sc?`1px solid ${sc.border}`:'1px solid rgba(251,191,36,0.3)',borderRadius:'8px',padding:'5px 6px'}}>
                                                 <div style={{fontSize:'10px',fontWeight:900,color:'rgba(0,0,0,0.85)',lineHeight:1.2}}>{row.subject}</div>
-                                                <div style={{fontSize:'8px',color:'rgba(0,0,0,0.5)',marginTop:'2px'}}>G{row.grade}{row.section?'/'+row.section:''}</div>
-                                                {row.room && <div style={{fontSize:'7px',color:'rgba(0,0,0,0.4)'}}>{'🚪'}{row.room}</div>}
-                                                {row.isAsst && <div style={{fontSize:'7px',color:'rgba(0,0,0,0.35)',fontStyle:'italic'}}>(Asst)</div>}
+                                                <div style={{fontSize:'10px',color:'rgba(0,0,0,0.5)',marginTop:'2px'}}>G{row.grade}{row.section?'/'+row.section:''}</div>
+                                                {row.room && <div style={{fontSize:'10px',color:'rgba(0,0,0,0.4)'}}>{'🚪'}{row.room}</div>}
+                                                {row.isAsst && <div style={{fontSize:'10px',color:'rgba(0,0,0,0.35)',fontStyle:'italic'}}>(Asst)</div>}
                                               </div>
-                                            ) : <span style={{fontSize:'9px',color:'rgba(255,255,255,0.08)'}}>—</span>}
+                                            ) : <span style={{fontSize:'10px',color:'rgba(255,255,255,0.08)'}}>—</span>}
                                           </td>
                                         );
                                       })}
@@ -1059,9 +1059,9 @@ export default function CalendarTimetablePage() {
                     <table id="tt-main-grid" style={{overflowX:'visible',width:'100%',borderCollapse:'collapse',minWidth:'600px'}}>
                       <thead>
                         <tr>
-                          <th style={{position:'sticky',left:0,background:'#0f0a1e',zIndex:2,padding:'8px',fontSize:'9px',color:'rgba(255,255,255,0.35)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:'left',minWidth:'80px',borderBottom:'1px solid rgba(255,255,255,0.08)'}}>Period</th>
+                          <th style={{position:'sticky',left:0,background:'#0f0a1e',zIndex:2,padding:'8px',fontSize:'10px',color:'rgba(255,255,255,0.35)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:'left',minWidth:'80px',borderBottom:'1px solid rgba(255,255,255,0.08)'}}>Period</th>
                           {(cfg.days||[]).map(d=>(
-                            <th key={d} style={{padding:'8px',fontSize:'9px',color:WEEKEND_DAYS.has(d)?'rgba(251,191,36,0.5)':'rgba(255,255,255,0.5)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:'center',borderBottom:'1px solid rgba(255,255,255,0.08)',fontWeight:900,background:WEEKEND_DAYS.has(d)?'rgba(251,191,36,0.04)':'transparent'}}>
+                            <th key={d} style={{padding:'8px',fontSize:'10px',color:WEEKEND_DAYS.has(d)?'rgba(251,191,36,0.5)':'rgba(255,255,255,0.5)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:'center',borderBottom:'1px solid rgba(255,255,255,0.08)',fontWeight:900,background:WEEKEND_DAYS.has(d)?'rgba(251,191,36,0.04)':'transparent'}}>
                               {DAYS_SHORT[['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(d)]||d.slice(0,3)}
                             </th>
                           ))}
@@ -1074,7 +1074,7 @@ export default function CalendarTimetablePage() {
                             <tr key={`row-${pi}`} style={{background:p.isBreak?'rgba(251,191,36,0.07)':pi%2===0?'rgba(255,255,255,0.02)':'transparent'}}>
                               <td style={{position:'sticky',left:0,background:'#0f0a1e',zIndex:1,padding:'8px 6px',borderBottom:'1px solid rgba(255,255,255,0.04)',verticalAlign:'middle',borderLeft:p.isBreak?'3px solid rgba(251,191,36,0.4)':'3px solid transparent'}}>
                                 <div style={{fontSize:'10px',fontWeight:900,color:p.isBreak?'rgba(251,191,36,0.7)':'rgba(255,255,255,0.6)'}}>{p.label}</div>
-                                <div style={{fontSize:'8px',color:p.isBreak?'rgba(251,191,36,0.35)':'rgba(255,255,255,0.2)'}}>{p.start}–{p.end}</div>
+                                <div style={{fontSize:'10px',color:p.isBreak?'rgba(251,191,36,0.35)':'rgba(255,255,255,0.2)'}}>{p.start}–{p.end}</div>
                               </td>
                               {(cfg.days||[]).map(day=>{
                                 const key = `${day}_${String(pKey)}`;
@@ -1084,8 +1084,8 @@ export default function CalendarTimetablePage() {
                                 if (p.isBreak) return (
                                   <td key={day} style={{textAlign:'center',padding:'4px',borderBottom:'1px solid rgba(255,255,255,0.04)',background:isWeekend?'rgba(251,191,36,0.04)':'transparent'}}>
                                     {p.dutyPerson
-                                      ? <div style={{fontSize:'8px',color:'rgba(251,191,36,0.7)',fontWeight:900,lineHeight:1.3}}>⚑<br/>{p.dutyPerson}</div>
-                                      : <span style={{fontSize:'9px',color:'rgba(251,191,36,0.2)',fontStyle:'italic'}}>—</span>
+                                      ? <div style={{fontSize:'10px',color:'rgba(251,191,36,0.7)',fontWeight:900,lineHeight:1.3}}>⚑<br/>{p.dutyPerson}</div>
+                                      : <span style={{fontSize:'10px',color:'rgba(251,191,36,0.2)',fontStyle:'italic'}}>—</span>
                                     }
                                   </td>
                                 );
@@ -1130,12 +1130,12 @@ export default function CalendarTimetablePage() {
                                             {cell.subject ? (
                                               <>
                                                 <div style={{fontSize:'10px',fontWeight:900,color:subjectColor,lineHeight:1.2}}>{cell.subject}</div>
-                                                {cell.teacher && <div style={{fontSize:'8px',color:metaColor,marginTop:'2px'}}>👤 {cell.teacher}</div>}
-                                                {cell.asst_teacher && <div style={{fontSize:'8px',color:metaColor2,marginTop:'1px'}}>👤 {cell.asst_teacher} <span style={{fontSize:'7px',opacity:0.6}}>(Asst)</span></div>}
-                                                {cell.room    && <div style={{fontSize:'8px',color:metaColor2}}>🚪 {cell.room}</div>}
+                                                {cell.teacher && <div style={{fontSize:'10px',color:metaColor,marginTop:'2px'}}>👤 {cell.teacher}</div>}
+                                                {cell.asst_teacher && <div style={{fontSize:'10px',color:metaColor2,marginTop:'1px'}}>👤 {cell.asst_teacher} <span style={{fontSize:'10px',opacity:0.6}}>(Asst)</span></div>}
+                                                {cell.room    && <div style={{fontSize:'10px',color:metaColor2}}>🚪 {cell.room}</div>}
                                               </>
                                             ) : (
-                                              <div style={{fontSize:'9px',color:'rgba(255,255,255,0.1)',textAlign:'center',paddingTop:'6px'}}>—</div>
+                                              <div style={{fontSize:'10px',color:'rgba(255,255,255,0.1)',textAlign:'center',paddingTop:'6px'}}>—</div>
                                             )}
                                           </div>
                                         );
@@ -1172,14 +1172,14 @@ export default function CalendarTimetablePage() {
 
                   {cfgTab==='school' && (
                     <div style={{display:'flex',flexDirection:'column',gap:'10px'}}>
-                      <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase',letterSpacing:'0.12em',margin:0}}>Print Header Info</p>
+                      <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase',letterSpacing:'0.12em',margin:0}}>Print Header Info</p>
                       {[
                         {key:'academicYear',  label:'Academic Year',   placeholder:'2024–2025'},
                         {key:'schoolName',    label:'ကျောင်းအမည်',     placeholder:'Shining Stars - Ma Thwe'},
                         {key:'schoolLevel',   label:'ကျောင်းအဆင့်',    placeholder:'Private High School'},
                       ].map(({key,label,placeholder})=>(
                         <div key={key}>
-                          <label style={{fontSize:'9px',color:'rgba(255,255,255,0.35)',textTransform:'uppercase',letterSpacing:'0.1em',display:'block',marginBottom:'4px'}}>{label}</label>
+                          <label style={{fontSize:'10px',color:'rgba(255,255,255,0.35)',textTransform:'uppercase',letterSpacing:'0.1em',display:'block',marginBottom:'4px'}}>{label}</label>
                           <input
                             value={editCfg[key]||''}
                             onChange={e=>setEditCfg(c=>({...c,[key]:e.target.value}))}
@@ -1236,19 +1236,19 @@ export default function CalendarTimetablePage() {
                             <div style={{marginTop:'8px',display:'flex',gap:'8px',alignItems:'center'}}>
                               <span style={{fontSize:'10px',color:'rgba(255,255,255,0.35)'}}>Default periods ကိုသုံးနေသည်</span>
                               <button onClick={()=>{const nb={...byGrade,[cfgPeriodGrade]:JSON.parse(JSON.stringify(byGrade['default']||[]))};setEditCfg(c=>({...c,periods_by_grade:nb}));}}
-                                style={{...S.btnSm,padding:'4px 10px',fontSize:'9px',background:'rgba(251,191,36,0.1)',color:'#fbbf24',border:'1px solid rgba(251,191,36,0.3)'}}>
+                                style={{...S.btnSm,padding:'4px 10px',fontSize:'10px',background:'rgba(251,191,36,0.1)',color:'#fbbf24',border:'1px solid rgba(251,191,36,0.3)'}}>
                                 + ကိုယ်ပိုင် Period သတ်မှတ်မည်
                               </button>
                             </div>
                           )}
                           {cfgPeriodGrade!=='default' && byGrade[cfgPeriodGrade] && (
                             <button onClick={()=>{const nb={...byGrade};delete nb[cfgPeriodGrade];setEditCfg(c=>({...c,periods_by_grade:nb}));}}
-                              style={{...S.btnSm,marginTop:'8px',padding:'4px 10px',fontSize:'9px',color:'rgba(248,113,113,0.6)',border:'1px solid rgba(248,113,113,0.2)'}}>
+                              style={{...S.btnSm,marginTop:'8px',padding:'4px 10px',fontSize:'10px',color:'rgba(248,113,113,0.6)',border:'1px solid rgba(248,113,113,0.2)'}}>
                               ✕ ဖျက်ပြီး Default ပြန်သုံးမည်
                             </button>
                           )}
                         </div>
-                        <p style={{fontSize:'9px',color:'rgba(255,255,255,0.25)',margin:'0 2px',letterSpacing:'0.05em'}}>☰ ဘယ်ဘက်ဆုံး handle ကို ဆွဲ၍ အစဉ်ပြောင်းနိုင်သည်</p>
+                        <p style={{fontSize:'10px',color:'rgba(255,255,255,0.25)',margin:'0 2px',letterSpacing:'0.05em'}}>☰ ဘယ်ဘက်ဆုံး handle ကို ဆွဲ၍ အစဉ်ပြောင်းနိုင်သည်</p>
                         {activePeriods.map((p,i)=>{
                           const lbl = String(p.label||'').toLowerCase();
                           const isBreakNow = p.isBreak===true||['break','lunch','recess','duty','assembly','prayer','chapel','နားချိန်','အနားယူ'].some(kw=>lbl.includes(kw));
@@ -1264,16 +1264,16 @@ export default function CalendarTimetablePage() {
                                 <div style={{minWidth:0}}><label style={S.label}>End</label><input type="time" value={p.end||''} onChange={e=>{const a=[...activePeriods];a[i]={...a[i],end:e.target.value};updatePeriods(a);}} style={S.input}/></div>
                                 <div style={{display:'flex',flexDirection:'column',gap:'4px',paddingTop:'14px'}}>
                                   <button onClick={()=>{const a=[...activePeriods];a[i]={...a[i],isBreak:!a[i].isBreak};updatePeriods(a);}}
-                                    style={{...S.btnSm,padding:'4px 8px',fontSize:'8px',background:isBreakNow?'rgba(251,191,36,0.2)':'rgba(255,255,255,0.06)',color:isBreakNow?'#fbbf24':'rgba(255,255,255,0.4)'}}>
+                                    style={{...S.btnSm,minWidth:'44px',minHeight:'44px',display:'flex',alignItems:'center',justifyContent:'center',padding:'4px 8px',fontSize:'10px',background:isBreakNow?'rgba(251,191,36,0.2)':'rgba(255,255,255,0.06)',color:isBreakNow?'#fbbf24':'rgba(255,255,255,0.4)'}}>
                                     {isBreakNow?'☕ Break':'—'}
                                   </button>
                                   <button onClick={()=>updatePeriods(activePeriods.filter((_,j)=>j!==i))}
-                                    style={{...S.btnSm,padding:'4px 8px',fontSize:'8px',color:'rgba(248,113,113,0.7)',border:'1px solid rgba(248,113,113,0.2)'}}>✕</button>
+                                    style={{...S.btnSm,minWidth:'44px',minHeight:'44px',display:'flex',alignItems:'center',justifyContent:'center',padding:'4px 8px',fontSize:'10px',color:'rgba(248,113,113,0.7)',border:'1px solid rgba(248,113,113,0.2)'}}>✕</button>
                                 </div>
                               </div>
                               {isBreakNow && (
                                 <div style={{paddingLeft:'32px',display:'flex',alignItems:'center',gap:'8px'}}>
-                                  <span style={{fontSize:'9px',color:'rgba(251,191,36,0.5)',whiteSpace:'nowrap'}}>⚑ Duty Person</span>
+                                  <span style={{fontSize:'10px',color:'rgba(251,191,36,0.5)',whiteSpace:'nowrap'}}>⚑ Duty Person</span>
                                   <select value={p.dutyPerson||''} onChange={e=>{const a=[...activePeriods];a[i]={...a[i],dutyPerson:e.target.value};updatePeriods(a);}}
                                     style={{...S.select,flex:1,padding:'6px 10px',fontSize:'11px',background:'rgba(251,191,36,0.05)',border:'1px solid rgba(251,191,36,0.2)',color:'rgba(255,255,255,0.8)'}}>
                                     <option value="" style={{background:'#1a1030'}}>— မသတ်မှတ်ရသေးပါ —</option>
@@ -1281,7 +1281,7 @@ export default function CalendarTimetablePage() {
                                   </select>
                                   {p.dutyPerson && (
                                     <button onClick={()=>{const a=[...activePeriods];a[i]={...a[i],dutyPerson:''};updatePeriods(a);}}
-                                      style={{background:'none',border:'none',color:'rgba(248,113,113,0.5)',cursor:'pointer',fontSize:'13px',padding:'2px'}}>✕</button>
+                                      style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(248,113,113,0.5)',cursor:'pointer',fontSize:'13px',padding:'2px'}}>✕</button>
                                   )}
                                 </div>
                               )}
@@ -1327,7 +1327,7 @@ export default function CalendarTimetablePage() {
                                   <div key={si} style={{display:'flex',alignItems:'center',gap:'4px',background:'rgba(251,191,36,0.1)',borderRadius:'8px',padding:'5px 10px',border:'1px solid rgba(251,191,36,0.2)'}}>
                                     <span style={{fontSize:'12px',fontWeight:900,color:'#fbbf24'}}>{s}</span>
                                     <button onClick={()=>{ const ns=sections.filter((_,j)=>j!==si); const ng={...gradeObj,[g]:ns.length?ns:undefined}; if(!ns.length)delete ng[g]; setEditCfg(c=>({...c,grades:ng})); }}
-                                      style={{background:'none',border:'none',color:'rgba(248,113,113,0.7)',cursor:'pointer',fontSize:'11px',padding:'0 0 0 2px',fontWeight:900}}>✕</button>
+                                      style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(248,113,113,0.7)',cursor:'pointer',fontSize:'11px',padding:'0 0 0 2px',fontWeight:900}}>✕</button>
                                   </div>
                                 ))}
                                 <button onClick={()=>{ const next=String.fromCharCode(65+sections.length); const ng={...gradeObj,[g]:[...sections,next]}; setEditCfg(c=>({...c,grades:ng})); }}
@@ -1349,7 +1349,7 @@ export default function CalendarTimetablePage() {
                           <div key={i} style={{display:'flex',alignItems:'center',gap:'4px',background:'rgba(255,255,255,0.06)',borderRadius:'99px',padding:'4px 12px',border:'1px solid rgba(255,255,255,0.1)'}}>
                             <span style={{fontSize:'11px',color:'rgba(255,255,255,0.7)'}}>{s}</span>
                             <button onClick={()=>setEditCfg(c=>({...c,subjects:c.subjects.filter((_,j)=>j!==i)}))}
-                              style={{background:'none',border:'none',color:'rgba(248,113,113,0.6)',cursor:'pointer',fontSize:'12px',padding:'0 0 0 4px'}}>✕</button>
+                              style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(248,113,113,0.6)',cursor:'pointer',fontSize:'12px',padding:'0 0 0 4px'}}>✕</button>
                           </div>
                         ))}
                       </div>
@@ -1389,7 +1389,7 @@ export default function CalendarTimetablePage() {
               onClick={e=>e.stopPropagation()}>
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
                 <p style={{fontWeight:900,fontSize:'14px',margin:0}}>Add Event</p>
-                <button onClick={()=>setShowEventForm(false)} style={{background:'none',border:'none',color:'rgba(255,255,255,0.3)',cursor:'pointer',fontSize:'18px'}}>✕</button>
+                <button onClick={()=>setShowEventForm(false)} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.3)',cursor:'pointer',fontSize:'18px'}}>✕</button>
               </div>
               <div><label style={S.label}>Title *</label><input value={eventForm.Title} onChange={e=>setEventForm(f=>({...f,Title:e.target.value}))} placeholder="e.g. ပြည်ထောင်စုနေ့" style={S.input}/></div>
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px'}}>

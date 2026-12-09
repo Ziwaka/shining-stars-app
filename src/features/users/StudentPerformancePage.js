@@ -560,7 +560,7 @@ export default function MyPerformanceRegistry() {
                             return (
                               <td key={m} className="p-3 text-center text-sm md:text-base font-black text-amber-400">
                                 <div>{computed.rank} / {computed.totalInGroup}</div>
-                                <div className="text-[9px] font-bold text-slate-500 mt-0.5">
+                                <div className="text-[10px] font-bold text-slate-500 mt-0.5">
                                   {computed.total} pts{computed.failCount > 0 ? ` · ${computed.failCount}✗` : ' · ✓'}
                                 </div>
                               </td>
@@ -609,7 +609,7 @@ export default function MyPerformanceRegistry() {
                   <div className="flex justify-between items-center pt-4 border-t border-slate-100">
                     <span className="font-black uppercase bg-amber-100 text-amber-700 px-3 py-1 rounded-lg tracking-widest" style={{fontSize:'10px'}}>{n.Category}</span>
                     <div className="text-right leading-none">
-                       <p className="text-slate-400 font-black uppercase mb-1 tracking-widest italic" style={{fontSize:'8px'}}>By: {n.Recorded_By || 'Academic Office'}</p>
+                       <p className="text-slate-400 font-black uppercase mb-1 tracking-widest italic" style={{fontSize:'10px'}}>By: {n.Recorded_By || 'Academic Office'}</p>
                        <span className="text-slate-400 font-black uppercase" style={{fontSize:'10px'}}>{n.Date}</span>
                     </div>
                   </div>
@@ -690,7 +690,7 @@ function PerfStat({ label, value, icon, borderColor, textColor }) {
   return (
     <div className="bg-white p-8 shadow-xl flex justify-between items-center group transition-transform hover:-translate-y-2" style={{borderRadius:'3rem', borderBottomWidth:'10px', borderColor: borderColor }}>
       <div className="leading-none flex-1">
-        <p className="md:text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2 italic" style={{fontSize:'9px'}}>{label}</p>
+        <p className="md:text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2 italic" style={{fontSize:'10px'}}>{label}</p>
         <p className="text-3xl md:text-4xl lg:text-5xl font-black italic tracking-tighter" style={{ color: textColor }}>{value}</p>
       </div>
       <span className="text-5xl md:text-6xl drop-shadow-sm transition-transform group-hover:scale-110">{icon}</span>

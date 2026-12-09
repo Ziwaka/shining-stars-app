@@ -81,6 +81,9 @@ export function normalizeUser(user = {}) {
   if (cleaned.sessionExpiresAt !== undefined && cleaned.sessionExpiresAt !== null) {
     cleaned.sessionExpiresAt = toExpiryMs(cleaned.sessionExpiresAt);
   }
+  if (!cleaned.Name && cleaned.name) {
+    cleaned.Name = cleaned.name;
+  }
   cleaned.userRole = String(cleaned.userRole || cleaned.role || "").toLowerCase();
   return cleaned;
 }

@@ -75,18 +75,6 @@ export default function StudentTimetablePage() {
   const [isHoliday, setIsHoliday] = useState(false);
   const [holidayReason, setHolidayReason] = useState('');
 
-  useEffect(() => {
-    const saved = localStorage.getItem('user')||sessionStorage.getItem('user');
-    if (!saved) { router.push('/login'); return; }
-    const u = JSON.parse(saved);
-    if (u.userRole !== 'student') { router.push('/login'); return; }
-    setUser(u);
-    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Yangon' });
-    setSelectedDate(today);
-    setSelDay(DAYS[(() => { const d=new Date(); const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Yangon',weekday:'short'}).format(d); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p); })()]);
-    fetchAll(u);
-  }, [fetchAll, router]);
-
   const extractGradeSection = useCallback((u) => {
     let g='', sec='';
     const rawGrade=u.Grade||u.grade||'', rawClass=u.Class||u.class||'';
@@ -126,6 +114,18 @@ export default function StudentTimetablePage() {
     } catch(e) { console.error(e); }
     setLoading(false);
   }, [extractGradeSection]);
+
+  useEffect(() => {
+    const saved = localStorage.getItem('user')||sessionStorage.getItem('user');
+    if (!saved) { router.push('/login'); return; }
+    const u = JSON.parse(saved);
+    if (u.userRole !== 'student') { router.push('/login'); return; }
+    setUser(u);
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Yangon' });
+    setSelectedDate(today);
+    setSelDay(DAYS[(() => { const d=new Date(); const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Yangon',weekday:'short'}).format(d); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p); })()]);
+    fetchAll(u);
+  }, [fetchAll, router]);
 
   // NEW: Fetch effective timetable when date changes
   useEffect(() => {
@@ -248,7 +248,7 @@ export default function StudentTimetablePage() {
 
           {/* ── Date Picker ── */}
           <div style={{ background:C.cardBg, borderRadius:'18px', padding:'14px 16px', boxShadow:'0 2px 8px rgba(107,107,168,0.12)' }}>
-            <p style={{ fontSize:'9px', color:C.textSoft, textTransform:'uppercase', letterSpacing:'0.15em', fontWeight:800, margin:'0 0 8px' }}>
+            <p style={{ fontSize:'10px', color:C.textSoft, textTransform:'uppercase', letterSpacing:'0.15em', fontWeight:800, margin:'0 0 8px' }}>
               📅 ရက်စွဲ ရွေးပါ
             </p>
             <input
@@ -327,12 +327,12 @@ export default function StudentTimetablePage() {
                   if (p.isBreak) return (
                     <div key={i} style={{ display:'flex', alignItems:'center', gap:'10px',
                                           padding:'2px 4px' }}>
-                      <div style={{ fontSize:'8px', color:C.textFaint, minWidth:'68px',
+                      <div style={{ fontSize:'10px', color:C.textFaint, minWidth:'68px',
                                     textAlign:'right', flexShrink:0, fontWeight:600 }}>
                         {p.start ? to12(p.start) : ''}
                       </div>
                       <div style={{ flex:1, height:'1px', background:C.border }}/>
-                      <div style={{ fontSize:'8px', color:C.textSoft, fontWeight:700,
+                      <div style={{ fontSize:'10px', color:C.textSoft, fontWeight:700,
                                     flexShrink:0, textTransform:'uppercase',
                                     letterSpacing:'0.08em' }}>
                         {p.label}
@@ -359,20 +359,20 @@ export default function StudentTimetablePage() {
                                     borderRight:`1px solid ${C.border}` }}>
                         {p.start ? (
                           <>
-                            <div style={{ fontSize:'9px', fontWeight:800, lineHeight:1.5,
+                            <div style={{ fontSize:'10px', fontWeight:800, lineHeight:1.5,
                                           color: isCur ? '#fff' : C.textDark }}>
                               {to12(p.start)}
                             </div>
                             <div style={{ width:'18px', height:'1.5px',
                                           background: isCur ? 'rgba(255,255,255,0.3)' : C.border,
                                           margin:'3px 0' }}/>
-                            <div style={{ fontSize:'8px', fontWeight:600, lineHeight:1.5,
+                            <div style={{ fontSize:'10px', fontWeight:600, lineHeight:1.5,
                                           color: isCur ? 'rgba(255,255,255,0.6)' : C.textSoft }}>
                               {to12(p.end)}
                             </div>
                           </>
                         ) : (
-                          <div style={{ fontSize:'8px', fontWeight:700, textAlign:'center',
+                          <div style={{ fontSize:'10px', fontWeight:700, textAlign:'center',
                                         color: isCur ? '#fff' : C.textSoft }}>
                             {p.label}
                           </div>
@@ -400,21 +400,21 @@ export default function StudentTimetablePage() {
                           {/* Teacher & Room */}
                           <div style={{ display:'flex', gap:'12px', flexWrap:'wrap' }}>
                             {c.Teacher && (
-                              <span style={{ fontSize:'9px', fontWeight:600,
+                              <span style={{ fontSize:'10px', fontWeight:600,
                                              color:C.textSoft, display:'flex',
                                              alignItems:'center', gap:'3px' }}>
                                 {'👤'} {c.Teacher}
                               </span>
                             )}
                             {c.Room && (
-                              <span style={{ fontSize:'9px', fontWeight:600,
+                              <span style={{ fontSize:'10px', fontWeight:600,
                                              color:C.textSoft, display:'flex',
                                              alignItems:'center', gap:'3px' }}>
                                 {'🚪'} {c.Room}
                               </span>
                             )}
                             {p.start && (
-                              <span style={{ fontSize:'8px', color:C.textFaint }}>
+                              <span style={{ fontSize:'10px', color:C.textFaint }}>
                                 {toRange(p.start, p.end)}
                               </span>
                             )}
@@ -424,7 +424,7 @@ export default function StudentTimetablePage() {
                         {/* NOW badge */}
                         {isCur && (
                           <div style={{ flexShrink:0, background:C.bgDark, color:'#fff',
-                                        fontSize:'8px', fontWeight:800, padding:'4px 10px',
+                                        fontSize:'10px', fontWeight:800, padding:'4px 10px',
                                         borderRadius:'99px', letterSpacing:'0.08em' }}>
                             NOW
                           </div>
@@ -439,7 +439,7 @@ export default function StudentTimetablePage() {
               <div style={{ background:'rgba(255,255,255,0.70)', border:`1px solid ${C.border}`,
                             borderRadius:'18px', padding:'16px',
                             boxShadow:'0 2px 8px rgba(107,107,168,0.10)' }}>
-                <p style={{ fontSize:'9px', color:C.textSoft, textTransform:'uppercase',
+                <p style={{ fontSize:'10px', color:C.textSoft, textTransform:'uppercase',
                             letterSpacing:'0.15em', fontWeight:800, margin:'0 0 12px' }}>
                   Weekly Overview
                 </p>
@@ -448,14 +448,14 @@ export default function StudentTimetablePage() {
                                   borderSpacing:'3px', minWidth:'360px' }}>
                     <thead>
                       <tr>
-                        <th style={{ padding:'4px 6px', fontSize:'8px', color:C.textSoft,
+                        <th style={{ padding:'4px 6px', fontSize:'10px', color:C.textSoft,
                                      textAlign:'left', fontWeight:800, textTransform:'uppercase',
                                      letterSpacing:'0.08em', minWidth:'68px' }}>
                           Time
                         </th>
                         {activeDays.map(d => (
                           <th key={d}
-                            style={{ padding:'4px 6px', fontSize:'8px',
+                            style={{ padding:'4px 6px', fontSize:'10px',
                                      color: d===todayDay ? C.bgDark : C.textSoft,
                                      textAlign:'center', fontWeight:800,
                                      textTransform:'uppercase',
@@ -471,7 +471,7 @@ export default function StudentTimetablePage() {
                         if (p.isBreak) return (
                           <tr key={'brk-'+pi}>
                             <td colSpan={activeDays.length+1}
-                              style={{ padding:'3px 6px', fontSize:'7px', color:C.textFaint,
+                              style={{ padding:'3px 6px', fontSize:'10px', color:C.textFaint,
                                        fontWeight:700, textAlign:'center',
                                        textTransform:'uppercase', letterSpacing:'0.06em',
                                        borderTop:`1px dashed ${C.border}`,
@@ -486,7 +486,7 @@ export default function StudentTimetablePage() {
                           <tr key={'row-'+pi}
                             style={{ background: isNowRow
                                        ? 'rgba(158,158,202,0.12)' : 'transparent' }}>
-                            <td style={{ padding:'4px 6px', fontSize:'8px', fontWeight:700,
+                            <td style={{ padding:'4px 6px', fontSize:'10px', fontWeight:700,
                                          whiteSpace:'nowrap',
                                          color: isNowRow ? C.bgDark : C.textSoft }}>
                               {p.start ? to12(p.start) : p.label}
@@ -499,7 +499,7 @@ export default function StudentTimetablePage() {
                                 <td key={day} style={{ padding:'3px', textAlign:'center' }}>
                                   {c ? (
                                     <div style={{ background:bg, borderRadius:'8px',
-                                                  padding:'4px 3px', fontSize:'8px',
+                                                  padding:'4px 3px', fontSize:'10px',
                                                   fontWeight:800, color:'#1E293B',
                                                   whiteSpace:'nowrap', overflow:'hidden',
                                                   textOverflow:'ellipsis', maxWidth:'58px',
@@ -508,7 +508,7 @@ export default function StudentTimetablePage() {
                                       {c.Subject?.split(' ')[0]}
                                     </div>
                                   ) : (
-                                    <div style={{ color:C.textFaint, fontSize:'8px',
+                                    <div style={{ color:C.textFaint, fontSize:'10px',
                                                   fontWeight:600 }}>—</div>
                                   )}
                                 </td>

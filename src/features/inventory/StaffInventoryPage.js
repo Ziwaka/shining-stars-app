@@ -86,12 +86,12 @@ const S = {
   cardHL:  { background:'rgba(255,255,255,0.04)', border:'1px solid rgba(251,191,36,0.3)', borderRadius:'18px', padding:'16px' },
   input:   { width:'100%', background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'12px', padding:'10px 14px', color:'#fff', fontSize:'13px', outline:'none', boxSizing:'border-box' },
   select:  { width:'100%', background:'#130f22', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'12px', padding:'10px 14px', color:'#fff', fontSize:'13px', outline:'none', boxSizing:'border-box' },
-  label:   { display:'block', fontSize:'9px', color:'rgba(255,255,255,0.3)', textTransform:'uppercase', letterSpacing:'0.12em', marginBottom:'5px', fontWeight:900 },
+  label:   { display:'block', fontSize:'10px', color:'rgba(255,255,255,0.3)', textTransform:'uppercase', letterSpacing:'0.12em', marginBottom:'5px', fontWeight:900 },
   btn:     { background:'#fbbf24', color:'#09080f', border:'none', borderRadius:'12px', padding:'12px', fontSize:'12px', fontWeight:900, width:'100%', cursor:'pointer', textTransform:'uppercase', letterSpacing:'0.06em' },
   btnSm:   { background:'rgba(255,255,255,0.07)', color:'rgba(255,255,255,0.5)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'9px', padding:'6px 12px', fontSize:'10px', fontWeight:900, cursor:'pointer', textTransform:'uppercase' },
   btnRed:  { background:'rgba(239,68,68,0.15)', color:'#f87171', border:'1px solid rgba(239,68,68,0.2)', borderRadius:'9px', padding:'6px 12px', fontSize:'10px', fontWeight:900, cursor:'pointer' },
   btnGreen:{ background:'rgba(52,211,153,0.15)', color:'#34d399', border:'1px solid rgba(52,211,153,0.2)', borderRadius:'9px', padding:'6px 12px', fontSize:'10px', fontWeight:900, cursor:'pointer' },
-  pill:    (color) => ({ background:`${color}18`, color, border:`1px solid ${color}40`, borderRadius:'99px', padding:'2px 8px', fontSize:'9px', fontWeight:900, display:'inline-block' }),
+  pill:    (color) => ({ background:`${color}18`, color, border:`1px solid ${color}40`, borderRadius:'99px', padding:'2px 8px', fontSize:'10px', fontWeight:900, display:'inline-block' }),
 };
 
 // ── Modal Wrapper ──────────────────────────────────────────────
@@ -100,7 +100,7 @@ const Modal = ({ onClose, children, title }) => (
     <div style={{background:'#130f22',border:'1px solid rgba(255,255,255,0.1)',borderRadius:'24px 24px 0 0',padding:'20px 20px 32px',width:'100%',maxWidth:'480px',maxHeight:'85vh',overflowY:'auto'}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'16px'}}>
         <p style={{fontWeight:900,fontSize:'14px',margin:0}}>{title}</p>
-        <button onClick={onClose} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',fontSize:'20px',cursor:'pointer',padding:'0 4px'}}>✕</button>
+        <button onClick={onClose} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.4)',fontSize:'20px',cursor:'pointer',padding:'0 4px'}}>✕</button>
       </div>
       {children}
     </div>
@@ -114,8 +114,8 @@ const StatCard = ({ icon, value, label, sub, color='#fff', alert, onClick }) => 
     onMouseLeave={e=>{ e.currentTarget.style.opacity='1'; }}>
     <div style={{fontSize:'22px',marginBottom:'6px'}}>{icon}</div>
     <div style={{fontSize:'22px',fontWeight:900,color,lineHeight:1,marginBottom:'3px'}}>{value}</div>
-    <div style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase',letterSpacing:'0.1em',fontWeight:900}}>{label}</div>
-    {sub&&<div style={{fontSize:'9px',color:'rgba(255,255,255,0.18)',marginTop:'2px'}}>{sub}</div>}
+    <div style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase',letterSpacing:'0.1em',fontWeight:900}}>{label}</div>
+    {sub&&<div style={{fontSize:'10px',color:'rgba(255,255,255,0.18)',marginTop:'2px'}}>{sub}</div>}
   </div>
 );
 
@@ -146,28 +146,28 @@ const ItemCard = ({ item, onDetail, onEdit, onUsage, onTransfer, onRequest }) =>
         {item.Item_Type==='Expense' ? (<>
           <div style={{background:'rgba(255,255,255,0.04)',borderRadius:'10px',padding:'8px',textAlign:'center'}}>
             <div style={{fontSize:'16px',fontWeight:900,color: low?'#fbbf24':'#34d399'}}>{item.Stock_Qty||0}</div>
-            <div style={{fontSize:'8px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase'}}>Stock</div>
+            <div style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase'}}>Stock</div>
           </div>
           <div style={{background:'rgba(255,255,255,0.04)',borderRadius:'10px',padding:'8px',textAlign:'center'}}>
             <div style={{fontSize:'13px',fontWeight:900,color:'rgba(255,255,255,0.5)'}}>{item.Min_Stock||'—'}</div>
-            <div style={{fontSize:'8px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase'}}>Min</div>
+            <div style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase'}}>Min</div>
           </div>
           <div style={{background:'rgba(255,255,255,0.04)',borderRadius:'10px',padding:'8px',textAlign:'center'}}>
             <div style={{fontSize:'13px',fontWeight:900,color:tc.color}}>{item.Unit_Price?Number(item.Unit_Price).toLocaleString()+' ks':'—'}</div>
-            <div style={{fontSize:'8px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase'}}>Unit Price</div>
+            <div style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase'}}>Unit Price</div>
           </div>
         </>) : (<>
           <div style={{background:'rgba(255,255,255,0.04)',borderRadius:'10px',padding:'8px',textAlign:'center'}}>
             <div style={{fontSize:'13px',fontWeight:900,color:tc.color}}>{item.Unit_Price?Number(item.Unit_Price).toLocaleString()+' ks':'—'}</div>
-            <div style={{fontSize:'8px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase'}}>Cost</div>
+            <div style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase'}}>Cost</div>
           </div>
           <div style={{background:'rgba(255,255,255,0.04)',borderRadius:'10px',padding:'8px',textAlign:'center'}}>
             <div style={{fontSize:'13px',fontWeight:900,color:'#a78bfa'}}>{cv!==null?cv.toLocaleString()+' ks':'—'}</div>
-            <div style={{fontSize:'8px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase'}}>Cur. Value</div>
+            <div style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase'}}>Cur. Value</div>
           </div>
           <div style={{background:'rgba(255,255,255,0.04)',borderRadius:'10px',padding:'8px',textAlign:'center'}}>
             <div style={{fontSize:'13px',fontWeight:900,color:wExp?'#f87171':'rgba(255,255,255,0.5)'}}>{item.Condition||'—'}</div>
-            <div style={{fontSize:'8px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase'}}>Condition</div>
+            <div style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase'}}>Condition</div>
           </div>
         </>)}
       </div>
@@ -704,11 +704,11 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
       <style>{`@keyframes spin{to{transform:rotate(360deg)}} @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}} *{box-sizing:border-box} select option{background:#130f22} input[type=date]{color-scheme:dark}`}</style>
 
       <div style={S.header}>
-        <button onClick={()=>router.back()} style={{background:'none',border:'none',color:'rgba(255,255,255,0.35)',cursor:'pointer',fontSize:'13px',fontWeight:900}}>← Back</button>
+        <button onClick={()=>router.back()} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.35)',cursor:'pointer',fontSize:'13px',fontWeight:900}}>← Back</button>
         <div style={{textAlign:'center'}}>
           <p style={{fontWeight:900,fontSize:'13px',textTransform:'uppercase',letterSpacing:'0.12em',margin:0}}>📦 Inventory</p>
           {(lowStock.length>0||expiringWarr.length>0||pendingRequests.length>0)&&(
-            <p style={{fontSize:'9px',color:'#fbbf24',margin:'2px 0 0',fontWeight:900}}>
+            <p style={{fontSize:'10px',color:'#fbbf24',margin:'2px 0 0',fontWeight:900}}>
               {lowStock.length>0&&`⚠ ${lowStock.length} low`}
               {expiringWarr.length>0&&` 🔧 ${expiringWarr.length} warranty`}
               {pendingRequests.length>0&&` 🛒 ${pendingRequests.length} requests`}
@@ -716,8 +716,8 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
           )}
         </div>
         <div style={{display:'flex',gap:'8px',alignItems:'center'}}>
-          <button onClick={handlePrint} style={{background:'none',border:'none',color:'rgba(255,255,255,0.35)',cursor:'pointer',fontSize:'17px',padding:'4px'}} title="Print Report">🖨</button>
-          <button onClick={fetchAll}    style={{background:'none',border:'none',color:'rgba(255,255,255,0.35)',cursor:'pointer',fontSize:'19px',padding:'4px'}} title="Refresh">↻</button>
+          <button onClick={handlePrint} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.35)',cursor:'pointer',fontSize:'17px',padding:'4px'}} title="Print Report">🖨</button>
+          <button onClick={fetchAll}    style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.35)',cursor:'pointer',fontSize:'19px',padding:'4px'}} title="Refresh">↻</button>
         </div>
       </div>
 
@@ -757,7 +757,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                   <div key={t.label} style={{...S.card,textAlign:'center',padding:'12px 8px'}}>
                     <div style={{fontSize:'18px'}}>{t.icon}</div>
                     <div style={{fontSize:'20px',fontWeight:900,color:t.color}}>{t.count}</div>
-                    <div style={{fontSize:'8px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase',letterSpacing:'0.1em'}}>{t.label}</div>
+                    <div style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase',letterSpacing:'0.1em'}}>{t.label}</div>
                   </div>
                 ))}
               </div>
@@ -786,7 +786,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                     <div key={idx} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'6px 0',borderBottom:'1px solid rgba(255,255,255,0.04)'}}>
                       <div>
                         <p style={{fontWeight:900,fontSize:'12px',margin:0}}>{i.Item_Name}</p>
-                        <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:0}}>{i.Serial_No||'No serial'} · {i.Location||'—'}</p>
+                        <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:0}}>{i.Serial_No||'No serial'} · {i.Location||'—'}</p>
                       </div>
                       <span style={{...S.pill('#f87171'),flexShrink:0}}>{daysUntil(i.Warranty_Until)}d left</span>
                     </div>
@@ -803,7 +803,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                       <div key={idx} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'7px 0',borderBottom:'1px solid rgba(255,255,255,0.04)'}}>
                         <div style={{flex:1,minWidth:0}}>
                           <p style={{fontWeight:900,fontSize:'12px',margin:0,truncate:true}}>{l.Item_Name}</p>
-                          <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:0}}>{l.Action} · {l.Done_By||'—'} · {fmtShort(l.Date)}</p>
+                          <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:0}}>{l.Action} · {l.Done_By||'—'} · {fmtShort(l.Date)}</p>
                         </div>
                         {l.Qty_Change&&<span style={{...S.pill(isIn?'#34d399':'#f87171'),flexShrink:0}}>{isIn?'+':''}{l.Qty_Change}</span>}
                       </div>
@@ -888,7 +888,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                     <div key={idx} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 0',borderBottom:'1px solid rgba(255,255,255,0.04)'}}>
                       <div>
                         <p style={{fontWeight:900,fontSize:'12px',margin:0}}>{i.Item_Name}</p>
-                        <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:'2px 0 0'}}>{i.Category} · {i.Location||'No location'}</p>
+                        <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:'2px 0 0'}}>{i.Category} · {i.Location||'No location'}</p>
                       </div>
                       <div style={{display:'flex',gap:'6px'}}>
                         <button onClick={()=>{setUsageModal(i);setUsageAction('Restock');setUsageQty('');setUsageNote('');}} style={S.btnGreen}>📥</button>
@@ -906,7 +906,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                     <div key={idx} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 0',borderBottom:'1px solid rgba(255,255,255,0.04)'}}>
                       <div>
                         <p style={{fontWeight:900,fontSize:'12px',margin:0}}>{i.Item_Name}</p>
-                        <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:'2px 0 0'}}>{i.Category} · Stock: {i.Stock_Qty} {i.Unit} (min: {i.Min_Stock})</p>
+                        <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:'2px 0 0'}}>{i.Category} · Stock: {i.Stock_Qty} {i.Unit} (min: {i.Min_Stock})</p>
                       </div>
                       <div style={{display:'flex',gap:'6px'}}>
                         <button onClick={()=>{setUsageModal(i);setUsageAction('Restock');setUsageQty('');setUsageNote('');}} style={S.btnGreen}>📥</button>
@@ -924,7 +924,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                     <div key={idx} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 0',borderBottom:'1px solid rgba(255,255,255,0.04)'}}>
                       <div>
                         <p style={{fontWeight:900,fontSize:'12px',margin:0}}>{i.Item_Name}</p>
-                        <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:'2px 0 0'}}>Serial: {i.Serial_No||'—'} · Until: {fmtDate(i.Warranty_Until)}</p>
+                        <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:'2px 0 0'}}>Serial: {i.Serial_No||'—'} · Until: {fmtDate(i.Warranty_Until)}</p>
                       </div>
                       <span style={S.pill('#f87171')}>{daysUntil(i.Warranty_Until)}d</span>
                     </div>
@@ -939,7 +939,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                     <div key={idx} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'7px 0',borderBottom:'1px solid rgba(255,255,255,0.04)'}}>
                       <div>
                         <p style={{fontWeight:900,fontSize:'12px',margin:0,color:'rgba(255,255,255,0.5)'}}>{i.Item_Name}</p>
-                        <p style={{fontSize:'9px',color:'rgba(255,255,255,0.2)',margin:'2px 0 0'}}>Expired: {fmtDate(i.Warranty_Until)}</p>
+                        <p style={{fontSize:'10px',color:'rgba(255,255,255,0.2)',margin:'2px 0 0'}}>Expired: {fmtDate(i.Warranty_Until)}</p>
                       </div>
                       <span style={S.pill('rgba(255,255,255,0.2)')}>expired</span>
                     </div>
@@ -987,11 +987,11 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                       </div>
                       <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px',marginBottom:'8px'}}>
                         <div style={{background:'rgba(255,255,255,0.04)',borderRadius:'10px',padding:'8px'}}>
-                          <div style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase',letterSpacing:'0.08em'}}>Quantity</div>
+                          <div style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase',letterSpacing:'0.08em'}}>Quantity</div>
                           <div style={{fontWeight:900,fontSize:'14px'}}>{r.Qty_Requested||r.Qty||'—'} {r.Unit||''}</div>
                         </div>
                         <div style={{background:'rgba(255,255,255,0.04)',borderRadius:'10px',padding:'8px'}}>
-                          <div style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase',letterSpacing:'0.08em'}}>Date</div>
+                          <div style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',textTransform:'uppercase',letterSpacing:'0.08em'}}>Date</div>
                           <div style={{fontWeight:900,fontSize:'11px'}}>{fmtShort(r.Date)}</div>
                         </div>
                       </div>
@@ -1014,7 +1014,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                 ].map((s,i)=>(
                   <div key={i} style={{...S.card,textAlign:'center',padding:'10px 6px'}}>
                     <div style={{fontSize:'18px',fontWeight:900,color:s.color}}>{s.value}</div>
-                    <div style={{fontSize:'8px',color:'rgba(255,255,255,0.25)',textTransform:'uppercase',letterSpacing:'0.08em',marginTop:'2px'}}>{s.label}</div>
+                    <div style={{fontSize:'10px',color:'rgba(255,255,255,0.25)',textTransform:'uppercase',letterSpacing:'0.08em',marginTop:'2px'}}>{s.label}</div>
                   </div>
                 ))}
               </div>
@@ -1026,7 +1026,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
               <div style={{display:'flex',gap:'6px',overflowX:'auto',marginBottom:'8px'}}>
                 {['All',...LOG_ACTIONS].map(a=>(
                   <button key={a} onClick={()=>setLogAction(a)}
-                    style={{background:logAction===a?'#fbbf24':'rgba(255,255,255,0.05)',color:logAction===a?'#09080f':'rgba(255,255,255,0.4)',border:'none',borderRadius:'9px',padding:'6px 11px',fontSize:'9px',fontWeight:900,cursor:'pointer',whiteSpace:'nowrap',flexShrink:0}}>
+                    style={{background:logAction===a?'#fbbf24':'rgba(255,255,255,0.05)',color:logAction===a?'#09080f':'rgba(255,255,255,0.4)',border:'none',borderRadius:'9px',padding:'6px 11px',fontSize:'10px',fontWeight:900,cursor:'pointer',whiteSpace:'nowrap',flexShrink:0}}>
                     {a}
                   </button>
                 ))}
@@ -1056,8 +1056,8 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                           <p style={{fontWeight:900,fontSize:'12px',margin:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',flex:1}}>{l.Item_Name}</p>
                           {l.Qty_Change&&<span style={{...S.pill(isIn?'#34d399':'#f87171'),flexShrink:0,marginLeft:'6px'}}>{isIn?'+':''}{l.Qty_Change}</span>}
                         </div>
-                        <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:'2px 0 0'}}>{l.Action} · {l.Done_By||'—'} · {fmtShort(l.Date)}</p>
-                        {l.Note&&<p style={{fontSize:'9px',color:'rgba(255,255,255,0.2)',margin:'2px 0 0',fontStyle:'italic'}}>&quot;{l.Note}&quot;</p>}
+                        <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:'2px 0 0'}}>{l.Action} · {l.Done_By||'—'} · {fmtShort(l.Date)}</p>
+                        {l.Note&&<p style={{fontSize:'10px',color:'rgba(255,255,255,0.2)',margin:'2px 0 0',fontStyle:'italic'}}>&quot;{l.Note}&quot;</p>}
                       </div>
                     </div>
                   );
@@ -1126,7 +1126,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                         onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
                       >
                         <div style={{ fontWeight: 900, fontSize: '13px', color: '#fff' }}>{suggestion.name}</div>
-                        <div style={{ fontSize: '9px', color: 'rgba(255,255,255,0.4)' }}>
+                        <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.4)' }}>
                           {suggestion.category} · {suggestion.unit}
                         </div>
                       </div>
@@ -1194,7 +1194,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                     placeholder="Number of identical items"
                     style={S.input}
                   />
-                  <p style={{ fontSize: '9px', color: 'rgba(255,255,255,0.25)', marginTop: '4px' }}>
+                  <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.25)', marginTop: '4px' }}>
                     ပစ္စည်းအလုံးရေ အများကြီးကို တစ်ပြိုင်တည်းထည့်ရန်
                   </p>
                 </div>
@@ -1335,7 +1335,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                     {list.map(v=>(
                       <div key={v} style={{display:'flex',alignItems:'center',gap:'4px',background:'rgba(255,255,255,0.06)',border:'1px solid rgba(255,255,255,0.1)',borderRadius:'99px',padding:'4px 10px'}}>
                         <span style={{fontSize:'11px',fontWeight:900}}>{v}</span>
-                        <button onClick={()=>handleRemoveConfig(type,v)} style={{background:'none',border:'none',color:'rgba(255,255,255,0.3)',cursor:'pointer',fontSize:'12px',padding:'0 2px',lineHeight:1}}>✕</button>
+                        <button onClick={()=>handleRemoveConfig(type,v)} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.3)',cursor:'pointer',fontSize:'12px',padding:'0 2px',lineHeight:1}}>✕</button>
                       </div>
                     ))}
                   </div>
@@ -1384,7 +1384,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
               detailModal.Warranty_Until?['Warranty', fmtDate(detailModal.Warranty_Until)+(daysUntil(detailModal.Warranty_Until)!==null?' ('+daysUntil(detailModal.Warranty_Until)+'d)':'')]:null,
             ].filter(Boolean).map(([k,v])=>(
               <div key={k} style={{background:'rgba(255,255,255,0.04)',borderRadius:'10px',padding:'10px'}}>
-                <div style={{fontSize:'8px',color:'rgba(255,255,255,0.25)',textTransform:'uppercase',letterSpacing:'0.1em',fontWeight:900,marginBottom:'3px'}}>{k}</div>
+                <div style={{fontSize:'10px',color:'rgba(255,255,255,0.25)',textTransform:'uppercase',letterSpacing:'0.1em',fontWeight:900,marginBottom:'3px'}}>{k}</div>
                 <div style={{fontWeight:900,fontSize:'12px'}}>{v}</div>
               </div>
             ))}
@@ -1404,8 +1404,8 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
               <div key={i} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'7px 0',borderBottom:'1px solid rgba(255,255,255,0.05)'}}>
                 <div>
                   <p style={{fontWeight:900,fontSize:'11px',margin:0}}>{h.Action}</p>
-                  <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:'1px 0 0'}}>{h.Done_By||'—'} · {fmtShort(h.Date)}</p>
-                  {h.Note&&<p style={{fontSize:'9px',color:'rgba(255,255,255,0.2)',fontStyle:'italic',margin:'1px 0 0'}}>&quot;{h.Note}&quot;</p>}
+                  <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:'1px 0 0'}}>{h.Done_By||'—'} · {fmtShort(h.Date)}</p>
+                  {h.Note&&<p style={{fontSize:'10px',color:'rgba(255,255,255,0.2)',fontStyle:'italic',margin:'1px 0 0'}}>&quot;{h.Note}&quot;</p>}
                 </div>
                 {h.Qty_Change&&<span style={S.pill((Number(h.Qty_Change)||0)>0?'#34d399':'#f87171')}>{(Number(h.Qty_Change)||0)>0?'+':''}{h.Qty_Change}</span>}
               </div>
@@ -1437,7 +1437,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
           <div style={{marginBottom:'12px'}}>
             <label style={S.label}>Quantity *</label>
             <input type="number" value={usageQty} onChange={e=>setUsageQty(e.target.value)} placeholder="e.g. 5" style={S.input} autoFocus/>
-            {usageModal.Item_Type==='Expense'&&<p style={{fontSize:'9px',color:'rgba(255,255,255,0.25)',margin:'4px 0 0'}}>Current stock: {usageModal.Stock_Qty} {usageModal.Unit}</p>}
+            {usageModal.Item_Type==='Expense'&&<p style={{fontSize:'10px',color:'rgba(255,255,255,0.25)',margin:'4px 0 0'}}>Current stock: {usageModal.Stock_Qty} {usageModal.Unit}</p>}
           </div>
           <div style={{marginBottom:'16px'}}>
             <label style={S.label}>Note</label>

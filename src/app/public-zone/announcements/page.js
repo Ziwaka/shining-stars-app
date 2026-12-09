@@ -51,12 +51,12 @@ export default function PublicAnnouncements() {
             {urgent.map((a,i) => (
               <div key={i} style={{background:'#fef2f2',border:'1px solid #fca5a5',borderLeft:'6px solid #dc2626',borderRadius:'16px',padding:'16px'}}>
                 <div style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'8px'}}>
-                  <span style={{background:'#dc2626',color:'#fff',fontSize:'8px',fontWeight:900,padding:'2px 10px',borderRadius:'99px',textTransform:'uppercase',flexShrink:0}}>🚨 URGENT</span>
-                  <span style={{fontSize:'9px',color:'#ef4444'}}>{a.Date}</span>
+                  <span style={{background:'#dc2626',color:'#fff',fontSize:'10px',fontWeight:900,padding:'2px 10px',borderRadius:'99px',textTransform:'uppercase',flexShrink:0}}>🚨 URGENT</span>
+                  <span style={{fontSize:'10px',color:'#ef4444'}}>{a.Date}</span>
                 </div>
                 <p style={{fontWeight:900,fontSize:'15px',color:'#020617',marginBottom:'8px'}}>{a.Title}</p>
                 <p style={{fontSize:'13px',color:'#374151',lineHeight:1.7}}>{a.Message}</p>
-                <p style={{fontSize:'9px',color:'#9ca3af',marginTop:'10px'}}>✍ {a.Posted_By}</p>
+                <p style={{fontSize:'10px',color:'#64748b',marginTop:'10px'}}>✍ {a.Posted_By}</p>
               </div>
             ))}
 
@@ -65,15 +65,15 @@ export default function PublicAnnouncements() {
               <div key={i} style={{background:'#fff',border:'1px solid #f1f5f9',borderLeft:'5px solid #fbbf24',borderRadius:'16px',padding:'16px',boxShadow:'0 2px 8px rgba(0,0,0,0.04)'}}>
                 <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:'8px',marginBottom:'8px'}}>
                   <p style={{fontWeight:900,fontSize:'14px',color:'#020617'}}>{a.Title}</p>
-                  <span style={{fontSize:'9px',color:'#94a3b8',flexShrink:0}}>{a.Date}</span>
+                  <span style={{fontSize:'10px',color:'#64748b',flexShrink:0}}>{a.Date}</span>
                 </div>
                 <p style={{fontSize:'13px',color:'#475569',lineHeight:1.7}}>{a.Message}</p>
-                <p style={{fontSize:'9px',color:'#cbd5e1',marginTop:'10px'}}>✍ {a.Posted_By}</p>
+                <p style={{fontSize:'10px',color:'#64748b',marginTop:'10px'}}>✍ {a.Posted_By}</p>
               </div>
             ))}
 
             {filtered.length === 0 && (
-              <div style={{textAlign:'center',padding:'60px 0',color:'#94a3b8'}}>
+              <div style={{textAlign:'center',padding:'60px 0',color:'#64748b'}}>
                 <div style={{fontSize:'40px',marginBottom:'12px'}}>📭</div>
                 <p style={{fontWeight:700}}>ကြေညာချက် မရှိသေးပါ</p>
               </div>

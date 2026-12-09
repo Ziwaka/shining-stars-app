@@ -355,15 +355,15 @@ export default function StudentDetailPage() {
         <div className="flex flex-col sm:flex-row justify-between items-center px-2 md:px-4 pt-2 pb-4 border-b-2 border-slate-200 gap-4">
           <div className="flex items-center gap-2"><span className="text-lg md:text-xl font-black text-[#4c1d95] uppercase italic tracking-tighter">Shining Stars</span><span className="text-[#FFD700] text-xl">★</span></div>
           <div className="flex flex-wrap items-center justify-center gap-2 md:gap-3">
-            <button onClick={() => router.push('/staff')} className="bg-slate-200 text-slate-700 text-[9px] md:text-[10px] font-bold tracking-widest uppercase px-4 py-2 rounded-full hover:bg-slate-300 transition-all flex items-center gap-1"><span>⌂</span> HUB</button>
-            <button onClick={() => router.push('/staff/student-dir')} className="bg-[#4c1d95] text-white text-[9px] md:text-[10px] font-bold tracking-widest uppercase px-4 py-2 rounded-full hover:bg-black shadow-md"><span>◂</span> DIRECTORY</button>
-            <button onClick={() => router.push('/')} className="bg-rose-500 text-white text-[9px] md:text-[10px] font-bold tracking-widest uppercase px-4 py-2 rounded-full shadow-md">EXIT <span>⏏</span></button>
+            <button onClick={() => router.push('/staff')} className="bg-slate-200 text-slate-700 text-[10px] md:text-[10px] font-bold tracking-widest uppercase px-4 py-2 rounded-full hover:bg-slate-300 transition-all flex items-center gap-1"><span>⌂</span> HUB</button>
+            <button onClick={() => router.push('/staff/student-dir')} className="bg-[#4c1d95] text-white text-[10px] md:text-[10px] font-bold tracking-widest uppercase px-4 py-2 rounded-full hover:bg-black shadow-md"><span>◂</span> DIRECTORY</button>
+            <button onClick={() => router.push('/')} className="bg-rose-500 text-white text-[10px] md:text-[10px] font-bold tracking-widest uppercase px-4 py-2 rounded-full shadow-md">EXIT <span>⏏</span></button>
           </div>
         </div>
 
         {/* HEADER */}
         <div className={`relative bg-gradient-to-br ${houseTheme.bg} p-6 md:p-10 rounded-[2rem] md:rounded-[3rem] shadow-2xl flex flex-col md:flex-row items-center md:items-start gap-6 overflow-hidden`}>
-          <button onClick={() => router.push('/staff/student-dir')} className="absolute top-4 left-4 md:top-8 md:left-8 text-white bg-white/10 hover:bg-white hover:text-black w-10 h-10 rounded-full flex items-center justify-center transition-all z-20 backdrop-blur-md">←</button>
+          <button onClick={() => router.push('/staff/student-dir')} className="absolute top-4 left-4 md:top-8 md:left-8 text-white bg-white/10 hover:bg-white hover:text-black w-11 h-11 rounded-full flex items-center justify-center transition-all z-20 backdrop-blur-md">←</button>
           <div className="z-10 mt-10 md:mt-0 flex-shrink-0 relative">
             <div className={`w-32 h-32 md:w-40 md:h-40 bg-white rounded-[1.5rem] md:rounded-[2rem] p-1.5 shadow-2xl overflow-hidden border-4 border-white/20 relative`}>
               {previewImg && <Image src={previewImg} alt={student['Name (ALL CAPITAL)'] || 'Student'} width={128} height={128} unoptimized referrerPolicy="no-referrer" className="w-full h-full object-cover rounded-[1.2rem] md:rounded-[1.7rem] relative z-10" onError={(e) => { e.target.style.display = 'none'; }} />}
@@ -374,9 +374,9 @@ export default function StudentDetailPage() {
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-white uppercase italic leading-tight drop-shadow-md break-words">{student['Name (ALL CAPITAL)'] || "UNKNOWN"}</h2>
             <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-white/90 mt-1">{student['အမည်']}</h3>
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mt-4">
-              <span className="text-white/90 font-bold uppercase text-[9px] md:text-[10px] bg-black/30 px-3 py-1.5 rounded-full border border-white/10">ID: {student['Enrollment No.']}</span>
-              <span className="text-white/90 font-bold uppercase text-[9px] md:text-[10px] bg-black/30 px-3 py-1.5 rounded-full border border-white/10">GRADE: {student.Grade} {student.Class ? `• ${student.Class}` : ''}</span>
-              {student.House && <span className={`px-3 py-1.5 rounded-full text-[9px] md:text-[10px] font-black uppercase tracking-widest shadow-lg ${houseTheme.badge}`}>{student.House}</span>}
+              <span className="text-white/90 font-bold uppercase text-[10px] md:text-[10px] bg-black/30 px-3 py-1.5 rounded-full border border-white/10">ID: {student['Enrollment No.']}</span>
+              <span className="text-white/90 font-bold uppercase text-[10px] md:text-[10px] bg-black/30 px-3 py-1.5 rounded-full border border-white/10">GRADE: {student.Grade} {student.Class ? `• ${student.Class}` : ''}</span>
+              {student.House && <span className={`px-3 py-1.5 rounded-full text-[10px] md:text-[10px] font-black uppercase tracking-widest shadow-lg ${houseTheme.badge}`}>{student.House}</span>}
             </div>
           </div>
           <div className={`absolute -bottom-20 -right-20 w-64 h-64 bg-white/10 blur-3xl rounded-full`}></div>
@@ -399,7 +399,7 @@ export default function StudentDetailPage() {
                   <div className="space-y-3">
                     <p className="text-lg md:text-xl font-black text-slate-900">{student["Father's Name"] || "—"}</p>
                     {canSeePII && <PhoneLink label="ဖုန်းနံပါတ်" phoneStr={student["Father's Phone"]} pii />}
-                    <div className="flex flex-col flex-1"><span className="text-[8px] uppercase text-slate-400 font-bold">အလုပ်အကိုင်</span><span className="text-sm md:text-base font-bold text-slate-700">{student["Father's Occupation"] || "—"}</span></div>
+                    <div className="flex flex-col flex-1"><span className="text-[10px] uppercase text-slate-400 font-bold">အလုပ်အကိုင်</span><span className="text-sm md:text-base font-bold text-slate-700">{student["Father's Occupation"] || "—"}</span></div>
                   </div>
                 </div>
                 <div className="bg-white p-6 md:p-8 rounded-[2rem] border-2 border-slate-100 shadow-sm space-y-4">
@@ -407,7 +407,7 @@ export default function StudentDetailPage() {
                   <div className="space-y-3">
                     <p className="text-lg md:text-xl font-black text-slate-900">{student["Mother's Name"] || "—"}</p>
                     {canSeePII && <PhoneLink label="ဖုန်းနံပါတ်" phoneStr={student["Mother's Phone"]} pii />}
-                    <div className="flex flex-col flex-1"><span className="text-[8px] uppercase text-slate-400 font-bold">အလုပ်အကိုင်</span><span className="text-sm md:text-base font-bold text-slate-700">{student["Mother's Occupation"] || "—"}</span></div>
+                    <div className="flex flex-col flex-1"><span className="text-[10px] uppercase text-slate-400 font-bold">အလုပ်အကိုင်</span><span className="text-sm md:text-base font-bold text-slate-700">{student["Mother's Occupation"] || "—"}</span></div>
                   </div>
                 </div>
               </div>
@@ -427,7 +427,7 @@ export default function StudentDetailPage() {
                 <div className="bg-white p-6 md:p-8 rounded-[2rem] border-2 border-orange-100 shadow-sm space-y-4">
                   <h4 className="text-[10px] uppercase text-orange-400 font-black tracking-widest border-b border-orange-100 pb-2 flex justify-between">
                     <span>Leave History (ခွင့်မှတ်တမ်း)</span>
-                    <span className="text-[8px] bg-orange-100 px-2 py-0.5 rounded text-orange-600">APPROVED</span>
+                    <span className="text-[10px] bg-orange-100 px-2 py-0.5 rounded text-orange-600">APPROVED</span>
                   </h4>
                   <div className="space-y-3">
                     {allData.leaves.length > 0 ? [...allData.leaves].reverse().map((lv, i) => (
@@ -451,8 +451,8 @@ export default function StudentDetailPage() {
                     <div className="min-w-0">
                       <p className="text-lg md:text-xl font-black text-slate-800 tracking-tighter uppercase">{vehicle ? vehicle.Plate_No : "None Assigned"}</p>
                       <div className="flex flex-wrap gap-2 mt-1">
-                        <span className="text-[9px] font-bold text-blue-400 uppercase bg-blue-50 px-2 py-0.5 rounded">{vehicle?.Vehicle_Type || "—"}</span>
-                        <span className="text-[9px] font-bold text-slate-400 uppercase bg-slate-50 px-2 py-0.5 rounded">{vehicle?.Color || "—"}</span>
+                        <span className="text-[10px] font-bold text-blue-400 uppercase bg-blue-50 px-2 py-0.5 rounded">{vehicle?.Vehicle_Type || "—"}</span>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase bg-slate-50 px-2 py-0.5 rounded">{vehicle?.Color || "—"}</span>
                       </div>
                       <p className="text-[10px] font-black text-slate-400 mt-2 italic">Pickup: {student.Pickup_Point || "—"}</p>
                     </div>
@@ -469,7 +469,7 @@ export default function StudentDetailPage() {
                     {allData.notes.length > 0 ? [...allData.notes].reverse().map((n, i) => (
                       <div key={i} className="bg-white/5 p-5 rounded-[1.5rem] border border-white/10 hover:border-amber-500/30 transition-all">
                         <p className="text-white text-sm md:text-base italic font-medium leading-relaxed opacity-90">&quot;{n.Note || n.Note_Detail}&quot;</p>
-                        <div className="flex justify-between mt-4 pt-3 border-t border-white/5 text-[9px] font-black uppercase text-amber-500/50 tracking-widest">
+                        <div className="flex justify-between mt-4 pt-3 border-t border-white/5 text-[10px] font-black uppercase text-amber-500/50 tracking-widest">
                           <span className="flex items-center gap-1">🏷️ {n.Category || "General"}</span>
                           <span className="flex items-center gap-1">📅 {toMMTDateStr(n.Date)}</span>
                           <span className="flex items-center gap-1">👤 {n.Recorded_By || "Office"}</span>
@@ -487,7 +487,7 @@ export default function StudentDetailPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6">
                 {/* Rank Card — Latest available */}
                 <div className="bg-white p-6 md:p-8 rounded-[2rem] border-2 border-slate-100 shadow-sm flex flex-col justify-center min-w-0">
-                  <p className="text-[9px] md:text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2 truncate">
+                  <p className="text-[10px] md:text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2 truncate">
                     LATEST RANK {latestRank?.stream ? `(${latestRank.stream})` : ''}
                   </p>
                   {latestRank ? (
@@ -495,7 +495,7 @@ export default function StudentDetailPage() {
                       <p className="text-3xl md:text-5xl font-black font-serif-numbers italic tracking-tighter text-indigo-600 truncate">
                         {latestRank.rank} / {latestRank.totalInGroup}
                       </p>
-                      <p className="text-[8px] md:text-[9px] font-bold uppercase text-slate-300 italic tracking-widest mt-2 truncate">
+                      <p className="text-[10px] md:text-[10px] font-bold uppercase text-slate-300 italic tracking-widest mt-2 truncate">
                         {latestRank.month} • {latestRank.total} pts
                         {latestRank.failCount > 0 ? ` • ${latestRank.failCount}✗` : ' • ✓'}
                       </p>
@@ -546,7 +546,7 @@ export default function StudentDetailPage() {
                     {lastFee && Number(lastFee.Next_Due_Amount || 0) > 0 && (
                       <div className="bg-rose-50 p-6 md:p-8 rounded-3xl border-2 border-rose-200 flex flex-col md:flex-row justify-between items-center gap-4">
                         <div className="text-center md:text-left"><p className="text-[10px] font-black uppercase text-rose-400 tracking-widest mb-1">Current Outstanding Due</p><h4 className="text-3xl md:text-5xl font-black text-rose-600 font-serif-numbers leading-none">{Number(lastFee.Next_Due_Amount).toLocaleString()} <span className="text-sm">MMK</span></h4></div>
-                        <div className="bg-white/60 px-6 py-3 rounded-2xl border border-rose-100 text-center"><p className="text-[9px] font-black uppercase text-rose-400">Next Payment Due</p><p className="text-base font-black text-rose-900 italic">{toMMTDateStr(lastFee.Next_Due_Date)}</p></div>
+                        <div className="bg-white/60 px-6 py-3 rounded-2xl border border-rose-100 text-center"><p className="text-[10px] font-black uppercase text-rose-400">Next Payment Due</p><p className="text-base font-black text-rose-900 italic">{toMMTDateStr(lastFee.Next_Due_Date)}</p></div>
                       </div>
                     )}
                   </div>
@@ -558,7 +558,7 @@ export default function StudentDetailPage() {
                     {allData.notes.length > 0 ? [...allData.notes].reverse().map((n, i) => (
                       <div key={i} className="bg-slate-50 p-5 rounded-[1.5rem] border border-slate-100">
                         <p className="text-base md:text-lg font-bold italic text-slate-900">&quot;{n.Note || n.Note_Detail}&quot;</p>
-                        <div className="flex justify-between items-center text-[9px] font-bold uppercase text-slate-500 mt-3 pt-3 border-t border-slate-200"><span>BY: {n.Recorded_By}</span><span>{toMMTDateStr(n.Date)}</span></div>
+                        <div className="flex justify-between items-center text-[10px] font-bold uppercase text-slate-500 mt-3 pt-3 border-t border-slate-200"><span>BY: {n.Recorded_By}</span><span>{toMMTDateStr(n.Date)}</span></div>
                       </div>
                     )) : <p className="text-slate-400 text-xs font-bold italic text-center py-6">No Behavioral Archive.</p>}
                   </div>
@@ -661,7 +661,7 @@ export default function StudentDetailPage() {
                             return (
                               <td key={m} className="p-3 text-center text-sm md:text-base font-black">
                                 <div className="text-indigo-700">{info.rank} / {info.totalInGroup}</div>
-                                <div className="text-[9px] font-bold text-slate-400 mt-0.5">
+                                <div className="text-[10px] font-bold text-slate-400 mt-0.5">
                                   {info.total} pts{info.failCount > 0 ? ` · ${info.failCount}✗` : ' · ✓'}
                                 </div>
                               </td>
@@ -694,14 +694,14 @@ function PhoneLink({ label, phoneStr, align = "left" }) {
   const cleanPhoneStr = phoneStr ? phoneStr.replace(/[^0-9+]/g, '') : "";
   if (!phoneStr || phoneStr === "—") return (
     <div className={`flex flex-col min-w-0 flex-1 ${align === "center" ? "items-center text-center" : "items-start text-left"}`}>
-      <span className="text-[8px] uppercase text-slate-400 font-bold tracking-widest">{label}</span>
+      <span className="text-[10px] uppercase text-slate-400 font-bold tracking-widest">{label}</span>
       <span className="text-sm md:text-base font-bold text-slate-400">—</span>
     </div>
   );
   return (
     <div className={`flex items-center gap-3 bg-slate-50 p-2.5 pl-4 rounded-xl border border-slate-200 max-w-full ${align === "center" ? "justify-center" : "justify-between"}`}>
       <div className={`flex flex-col min-w-0 flex-1 ${align === "center" ? "items-center text-center" : "items-start text-left"}`}>
-        <span className="text-[8px] uppercase text-slate-400 font-bold tracking-widest">{label}</span>
+        <span className="text-[10px] uppercase text-slate-400 font-bold tracking-widest">{label}</span>
         <span className="text-sm md:text-base font-bold text-slate-900 tracking-wider truncate w-full">{phoneStr}</span>
       </div>
       <a href={`tel:${cleanPhoneStr}`} className="flex-shrink-0 bg-emerald-100 p-2.5 rounded-lg border border-emerald-200 text-emerald-600 shadow-sm">
@@ -714,9 +714,9 @@ function PhoneLink({ label, phoneStr, align = "left" }) {
 function StatCard({ label, value, unit, color }) {
   return (
     <div className="bg-white p-6 md:p-8 rounded-[2rem] border-2 border-slate-100 shadow-sm flex flex-col justify-center min-w-0">
-      <p className="text-[9px] md:text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2 truncate">{label}</p>
+      <p className="text-[10px] md:text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2 truncate">{label}</p>
       <p className={`text-3xl md:text-5xl font-black font-serif-numbers italic tracking-tighter ${color} truncate`}>{value}</p>
-      <p className="text-[8px] md:text-[9px] font-bold uppercase text-slate-300 italic tracking-widest mt-2 truncate">{unit}</p>
+      <p className="text-[10px] md:text-[10px] font-bold uppercase text-slate-300 italic tracking-widest mt-2 truncate">{unit}</p>
     </div>
   );
 }

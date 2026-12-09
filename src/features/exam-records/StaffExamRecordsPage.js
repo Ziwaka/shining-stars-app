@@ -8,7 +8,7 @@ const S = {
   header: { zIndex:40, background:'rgba(10,15,30,0.97)', backdropFilter:'blur(12px)', borderBottom:'1px solid rgba(255,255,255,0.07)', padding:'12px 16px', display:'flex', alignItems:'center', justifyContent:'space-between' },
   card:   { background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.08)', borderRadius:'16px', padding:'16px' },
   input:  { width:'100%', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)', borderRadius:'10px', padding:'8px 12px', color:'#fff', fontSize:'12px', outline:'none', boxSizing:'border-box', textAlign:'center' },
-  label:  { display:'block', fontSize:'9px', color:'rgba(255,255,255,0.35)', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:'6px' },
+  label:  { display:'block', fontSize:'10px', color:'rgba(255,255,255,0.35)', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:'6px' },
   select: { width:'100%', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)', borderRadius:'12px', padding:'10px 14px', color:'#fff', fontSize:'13px', outline:'none', boxSizing:'border-box', cursor:'pointer' },
   tabOn:  { background:'#fbbf24', color:'#0a0f1e', border:'none', borderRadius:'10px', padding:'7px 16px', fontSize:'10px', fontWeight:900, textTransform:'uppercase', cursor:'pointer', whiteSpace:'nowrap' },
   tabOff: { background:'rgba(255,255,255,0.06)', color:'rgba(255,255,255,0.4)', border:'none', borderRadius:'10px', padding:'7px 16px', fontSize:'10px', fontWeight:900, textTransform:'uppercase', cursor:'pointer', whiteSpace:'nowrap' },
@@ -258,12 +258,12 @@ export default function ExamRecordsPage() {
       `}</style>
 
       <div style={S.header}>
-        <button onClick={()=>router.back()} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'14px'}}>← Back</button>
+        <button onClick={()=>router.back()} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'14px'}}>← Back</button>
         <div style={{textAlign:'center'}}>
           <p style={{fontWeight:900,fontSize:'13px',textTransform:'uppercase',letterSpacing:'0.1em',margin:0}}>Exam Records</p>
-          <p style={{fontSize:'9px',color:'rgba(255,255,255,0.25)',textTransform:'uppercase',letterSpacing:'0.12em',margin:0}}>Shining Stars</p>
+          <p style={{fontSize:'10px',color:'rgba(255,255,255,0.25)',textTransform:'uppercase',letterSpacing:'0.12em',margin:0}}>Shining Stars</p>
         </div>
-        <button onClick={()=>fetchConfig(user)} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'18px'}}>↻</button>
+        <button onClick={()=>fetchConfig(user)} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'18px'}}>↻</button>
       </div>
       <div style={{flex:1, overflowY:'auto', WebkitOverflowScrolling:'touch', paddingBottom:'80px'}}>
 
@@ -308,7 +308,7 @@ export default function ExamRecordsPage() {
                       <div style={{display:'grid',gridTemplateColumns:`repeat(${Math.min(subjects.length,4)},1fr)`,gap:'6px'}}>
                         {subjects.map(sub=>(
                           <div key={sub}>
-                            <label style={{...S.label,fontSize:'8px'}}>{sub}</label>
+                            <label style={{...S.label,fontSize:'10px'}}>{sub}</label>
                             <input type="number" value={maxScores[sub]||'100'}
                               onChange={e=>setMaxScores(p=>({...p,[sub]:e.target.value}))}
                               style={S.input}/>
@@ -322,13 +322,13 @@ export default function ExamRecordsPage() {
                       <table style={{width:'100%',borderCollapse:'collapse',fontSize:'11px'}}>
                         <thead>
                           <tr style={{background:'rgba(255,255,255,0.04)'}}>
-                            <th style={{padding:'8px 10px',textAlign:'left',color:'rgba(255,255,255,0.4)',fontWeight:900,fontSize:'9px',textTransform:'uppercase',whiteSpace:'nowrap',borderBottom:'1px solid rgba(255,255,255,0.08)',position:'sticky',left:0,background:'rgba(10,15,30,0.98)',zIndex:5}}>Name</th>
+                            <th style={{padding:'8px 10px',textAlign:'left',color:'rgba(255,255,255,0.4)',fontWeight:900,fontSize:'10px',textTransform:'uppercase',whiteSpace:'nowrap',borderBottom:'1px solid rgba(255,255,255,0.08)',position:'sticky',left:0,background:'rgba(10,15,30,0.98)',zIndex:5}}>Name</th>
                             {subjects.map(sub=>(
-                              <th key={sub} style={{padding:'8px 6px',textAlign:'center',color:'rgba(255,255,255,0.4)',fontWeight:900,fontSize:'9px',textTransform:'uppercase',whiteSpace:'nowrap',borderBottom:'1px solid rgba(255,255,255,0.08)',minWidth:'64px'}}>
+                              <th key={sub} style={{padding:'8px 6px',textAlign:'center',color:'rgba(255,255,255,0.4)',fontWeight:900,fontSize:'10px',textTransform:'uppercase',whiteSpace:'nowrap',borderBottom:'1px solid rgba(255,255,255,0.08)',minWidth:'64px'}}>
                                 {sub}
                               </th>
                             ))}
-                            <th style={{padding:'8px 6px',textAlign:'center',color:'rgba(255,255,255,0.3)',fontSize:'9px',borderBottom:'1px solid rgba(255,255,255,0.08)',whiteSpace:'nowrap'}}>Total</th>
+                            <th style={{padding:'8px 6px',textAlign:'center',color:'rgba(255,255,255,0.3)',fontSize:'10px',borderBottom:'1px solid rgba(255,255,255,0.08)',whiteSpace:'nowrap'}}>Total</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -351,7 +351,7 @@ export default function ExamRecordsPage() {
                               <tr key={sid} style={{borderBottom:'1px solid rgba(255,255,255,0.04)',background:i%2===0?'transparent':'rgba(255,255,255,0.015)'}}>
                                 <td style={{padding:'6px 10px',position:'sticky',left:0,background:i%2===0?'#0a0f1e':'rgba(255,255,255,0.015)',zIndex:4}}>
                                   <p style={{fontWeight:700,fontSize:'11px',color:'#fff',margin:0,whiteSpace:'nowrap'}}>{name}</p>
-                                  <p style={{fontSize:'8px',color:'rgba(255,255,255,0.3)',margin:0}}>{sid}</p>
+                                  <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:0}}>{sid}</p>
                                 </td>
                                 {subjects.map(sub=>{
                                   const val = row[sub]!==undefined ? row[sub] : '';
@@ -371,8 +371,8 @@ export default function ExamRecordsPage() {
                                   {totScore>0 && (
                                     <div>
                                       <span style={{fontWeight:900,fontSize:'12px',color:GRADE_COLOR[lg]||'#fff'}}>{lg}</span>
-                                      <p style={{fontSize:'8px',color:'rgba(255,255,255,0.3)',margin:0}}>{totPct}%</p>
-                                      {failCount>0&&<p style={{fontSize:'8px',color:'#f87171',margin:0}}>{failCount}F</p>}
+                                      <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:0}}>{totPct}%</p>
+                                      {failCount>0&&<p style={{fontSize:'10px',color:'#f87171',margin:0}}>{failCount}F</p>}
                                     </div>
                                   )}
                                 </td>
@@ -414,25 +414,25 @@ export default function ExamRecordsPage() {
                         <div>
                           <div style={{display:'flex',alignItems:'center',gap:'8px'}}>
                             <span style={{fontWeight:900,fontSize:'13px',color:'#fff'}}>{stu.Name}</span>
-                            {stu.Section&&<span style={{fontSize:'8px',padding:'1px 8px',borderRadius:'99px',background:'rgba(255,255,255,0.08)',color:'rgba(255,255,255,0.4)'}}>{stu.Section}</span>}
-                            {distinction&&<span style={{fontSize:'8px',padding:'1px 8px',borderRadius:'99px',background:'rgba(251,191,36,0.15)',color:'#fbbf24',fontWeight:900}}>⭐ Distinction</span>}
+                            {stu.Section&&<span style={{fontSize:'10px',padding:'1px 8px',borderRadius:'99px',background:'rgba(255,255,255,0.08)',color:'rgba(255,255,255,0.4)'}}>{stu.Section}</span>}
+                            {distinction&&<span style={{fontSize:'10px',padding:'1px 8px',borderRadius:'99px',background:'rgba(251,191,36,0.15)',color:'#fbbf24',fontWeight:900}}>⭐ Distinction</span>}
                           </div>
-                          <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:'2px 0 0'}}>{stu.Student_ID}</p>
+                          <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:'2px 0 0'}}>{stu.Student_ID}</p>
                         </div>
                         <div style={{textAlign:'right'}}>
                           <div style={{display:'flex',alignItems:'center',gap:'6px'}}>
-                            {stu.rank&&<span style={{fontSize:'9px',color:'rgba(255,255,255,0.4)'}}>Rank {stu.rank}</span>}
+                            {stu.rank&&<span style={{fontSize:'10px',color:'rgba(255,255,255,0.4)'}}>Rank {stu.rank}</span>}
                             <span style={{fontWeight:900,fontSize:'22px',color:GRADE_COLOR[overallGrade]||'#fff'}}>{overallGrade}</span>
                           </div>
-                          <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:0}}>{totalPct}% · {stu.totalScore}/{stu.totalMax}</p>
+                          <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:0}}>{totalPct}% · {stu.totalScore}/{stu.totalMax}</p>
                         </div>
                       </div>
                       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(90px,1fr))',gap:'5px'}}>
                         {Object.entries(stu.subjects||{}).map(([sub,v])=>(
                           <div key={sub} style={{background:'rgba(255,255,255,0.03)',border:`1px solid ${v.result==='Fail'?'rgba(239,68,68,0.2)':'rgba(255,255,255,0.06)'}`,borderRadius:'8px',padding:'6px 8px',textAlign:'center'}}>
-                            <p style={{fontSize:'8px',color:'rgba(255,255,255,0.35)',margin:'0 0 2px',textOverflow:'ellipsis',overflow:'hidden',whiteSpace:'nowrap'}}>{sub}</p>
+                            <p style={{fontSize:'10px',color:'rgba(255,255,255,0.35)',margin:'0 0 2px',textOverflow:'ellipsis',overflow:'hidden',whiteSpace:'nowrap'}}>{sub}</p>
                             <p style={{fontWeight:900,fontSize:'14px',color:GRADE_COLOR[v.grade]||'#fff',margin:0}}>{v.grade}</p>
-                            <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:0}}>{v.score}/{v.max}</p>
+                            <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:0}}>{v.score}/{v.max}</p>
                           </div>
                         ))}
                       </div>
@@ -471,17 +471,17 @@ export default function ExamRecordsPage() {
                           <div style={{flex:1,minWidth:0}}>
                             <div style={{display:'flex',alignItems:'center',gap:'6px'}}>
                               <span style={{fontWeight:900,fontSize:'13px',color:'#fff',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{stu.Name}</span>
-                              {stu.Section&&<span style={{fontSize:'8px',color:'rgba(255,255,255,0.3)',flexShrink:0}}>{stu.Section}</span>}
+                              {stu.Section&&<span style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',flexShrink:0}}>{stu.Section}</span>}
                             </div>
                             <div style={{display:'flex',gap:'8px',marginTop:'2px',flexWrap:'wrap'}}>
-                              <span style={{fontSize:'9px',color:'rgba(255,255,255,0.3)'}}>Total: {stu.totalScore}/{stu.totalMax}</span>
-                              {failCount>0&&<span style={{fontSize:'9px',color:'#f87171',fontWeight:900}}>{failCount} Fail</span>}
-                              {failCount===0&&totalPct>=(config?.distinctionMark||80)&&<span style={{fontSize:'9px',color:'#fbbf24',fontWeight:900}}>⭐ Distinction</span>}
+                              <span style={{fontSize:'10px',color:'rgba(255,255,255,0.3)'}}>Total: {stu.totalScore}/{stu.totalMax}</span>
+                              {failCount>0&&<span style={{fontSize:'10px',color:'#f87171',fontWeight:900}}>{failCount} Fail</span>}
+                              {failCount===0&&totalPct>=(config?.distinctionMark||80)&&<span style={{fontSize:'10px',color:'#fbbf24',fontWeight:900}}>⭐ Distinction</span>}
                             </div>
                           </div>
                           <div style={{textAlign:'right',flexShrink:0}}>
                             <span style={{fontWeight:900,fontSize:'20px',color:GRADE_COLOR[lg]||'#fff'}}>{lg}</span>
-                            <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:0}}>{totalPct}%</p>
+                            <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:0}}>{totalPct}%</p>
                           </div>
                         </div>
                       );
@@ -535,11 +535,11 @@ export default function ExamRecordsPage() {
                       style={{...S.card,cursor:'pointer',display:'flex',justifyContent:'space-between',alignItems:'center',width:'100%',textAlign:'left',border:`1px solid ${row.Result==='Fail'?'rgba(239,68,68,0.2)':'rgba(255,255,255,0.07)'}`}}>
                       <div>
                         <p style={{fontWeight:900,fontSize:'12px',color:'#fff',margin:0}}>{row.Name}</p>
-                        <p style={{fontSize:'9px',color:'rgba(255,255,255,0.35)',margin:'2px 0 0'}}>{row.Subject}</p>
+                        <p style={{fontSize:'10px',color:'rgba(255,255,255,0.35)',margin:'2px 0 0'}}>{row.Subject}</p>
                       </div>
                       <div style={{textAlign:'right'}}>
                         <span style={{fontWeight:900,fontSize:'16px',color:GRADE_COLOR[row.Grade]||'#fff'}}>{row.Grade}</span>
-                        <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',margin:0}}>{row.Score}/{row.Max_Score} · {row.Pct}%</p>
+                        <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:0}}>{row.Score}/{row.Max_Score} · {row.Pct}%</p>
                       </div>
                     </button>
                   ))}

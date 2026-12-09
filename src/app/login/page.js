@@ -23,6 +23,12 @@ export default function LoginPage() {
   // used verbatim here. On any failure: clear local state and stay on /login.
   useEffect(() => {
     setTimeout(() => setReady(true), 100);
+    try {
+      if (sessionStorage.getItem('ssmt_session_expired') === '1') {
+        sessionStorage.removeItem('ssmt_session_expired');
+        setError('အကောင့်ဝင်ထားမှု သက်တမ်းကုန်သွားပါပြီ — ထပ်မံ ဝင်ရောက်ပါ။');
+      }
+    } catch { /* best effort */ }
     const stored = readStoredUser();
     if (!stored) return;
     let cancelled = false;
@@ -149,10 +155,10 @@ export default function LoginPage() {
       {/* HEADER */}
       <div className={`flex items-center justify-between px-6 pt-6 transition-all duration-500 ${ready ? 'opacity-100' : 'opacity-0'}`}>
         <button onClick={() => router.push('/')} className="group flex items-center gap-2">
-          <span style={{color:'rgba(212,175,55,0.4)', fontSize:'1.1rem', lineHeight:1}}>‹</span>
-          <span style={{fontFamily:'Georgia,serif', fontSize:'0.6rem', letterSpacing:'0.3em', textTransform:'uppercase', color:'rgba(255,255,255,0.2)'}}>Home</span>
+          <span style={{color:'rgba(212,175,55,0.85)', fontSize:'1.1rem', lineHeight:1}}>‹</span>
+          <span style={{fontFamily:'Georgia,serif', fontSize:'0.6rem', letterSpacing:'0.3em', textTransform:'uppercase', color:'rgba(255,255,255,0.6)'}}>Home</span>
         </button>
-        <p style={{fontFamily:'Georgia,serif', fontStyle:'italic', fontSize:'0.65rem', color:'rgba(212,175,55,0.4)', letterSpacing:'0.15em'}}>
+        <p style={{fontFamily:'Georgia,serif', fontStyle:'italic', fontSize:'0.65rem', color:'rgba(212,175,55,0.85)', letterSpacing:'0.15em'}}>
           Shining Stars - Ma Thwe
         </p>
         <div style={{width:'3rem'}} />
@@ -179,7 +185,7 @@ export default function LoginPage() {
               fontSize:'2.4rem', fontWeight:700, color:'#fff',
               letterSpacing:'-0.02em', lineHeight:1, marginBottom:'0.5rem'
             }}>Sign In</h1>
-            <p style={{fontFamily:'Georgia,serif', fontSize:'0.55rem', color:'rgba(255,255,255,0.2)', letterSpacing:'0.45em', textTransform:'uppercase'}}>
+            <p style={{fontFamily:'Georgia,serif', fontSize:'0.55rem', color:'rgba(255,255,255,0.6)', letterSpacing:'0.45em', textTransform:'uppercase'}}>
               Authorized Access Only
             </p>
           </div>
@@ -201,12 +207,12 @@ export default function LoginPage() {
                 <span style={{
                   fontFamily:'Georgia,serif', fontSize:'0.65rem', fontWeight:700,
                   textTransform:'uppercase', letterSpacing:'0.08em',
-                  color: role === r.id ? '#d4af37' : 'rgba(255,255,255,0.3)',
+                  color: role === r.id ? '#d4af37' : 'rgba(255,255,255,0.6)',
                   marginBottom:'0.2rem'
                 }}>{r.label}</span>
                 <span style={{
                   fontFamily:'sans-serif', fontSize:'0.55rem',
-                  color: role === r.id ? 'rgba(212,175,55,0.5)' : 'rgba(255,255,255,0.15)',
+                  color: role === r.id ? 'rgba(212,175,55,0.85)' : 'rgba(255,255,255,0.6)',
                 }}>{r.sub}</span>
               </button>
             ))}
@@ -215,7 +221,7 @@ export default function LoginPage() {
           {/* INPUTS — underline style */}
           <div style={{marginBottom:'1.25rem'}}>
             <div style={{marginBottom:'1.25rem'}}>
-              <label style={{display:'block', fontFamily:'Georgia,serif', fontSize:'0.55rem', letterSpacing:'0.4em', textTransform:'uppercase', color:'rgba(212,175,55,0.5)', marginBottom:'0.5rem'}}>
+              <label style={{display:'block', fontFamily:'Georgia,serif', fontSize:'0.55rem', letterSpacing:'0.4em', textTransform:'uppercase', color:'rgba(212,175,55,0.85)', marginBottom:'0.5rem'}}>
                 Username
               </label>
               <input type="text" required value={username} onChange={e => { setUsername(e.target.value); setUsernameError(''); }}
@@ -234,7 +240,7 @@ export default function LoginPage() {
               {usernameError && (<p style={{ color:'rgba(252,165,165,0.9)', fontSize:'0.65rem', marginTop:'0.4rem', fontFamily:'Georgia,serif', fontStyle:'italic' }}>{usernameError}</p>)}
             </div>
             <div>
-              <label style={{display:'block', fontFamily:'Georgia,serif', fontSize:'0.55rem', letterSpacing:'0.4em', textTransform:'uppercase', color:'rgba(212,175,55,0.5)', marginBottom:'0.5rem'}}>
+              <label style={{display:'block', fontFamily:'Georgia,serif', fontSize:'0.55rem', letterSpacing:'0.4em', textTransform:'uppercase', color:'rgba(212,175,55,0.85)', marginBottom:'0.5rem'}}>
                 Password
               </label>
               <div style={{position:'relative'}}>
@@ -254,7 +260,7 @@ export default function LoginPage() {
                 <button type="button" aria-label={showPw ? 'Hide password' : 'Show password'} onClick={() => setShowPw(!showPw)}
                   style={{position:'absolute', right:0, top:'50%', transform:'translateY(-50%)',
                     fontFamily:'Georgia,serif', fontSize:'0.55rem', letterSpacing:'0.2em',
-                    textTransform:'uppercase', color:'rgba(212,175,55,0.4)',
+                    textTransform:'uppercase', color:'rgba(212,175,55,0.85)',
                     background:'none', border:'none', cursor:'pointer', padding:'0.25rem'}}>
                   {showPw ? 'Hide' : 'Show'}
                 </button>
@@ -287,7 +293,7 @@ export default function LoginPage() {
               <>
                 <span className="w-4 h-4 rounded-full animate-spin inline-block"
                   style={{border:'2px solid rgba(0,0,0,0.2)', borderTopColor:'rgba(0,0,0,0.5)'}} />
-                <span style={{fontFamily:'Georgia,serif', fontSize:'0.7rem', letterSpacing:'0.25em', textTransform:'uppercase', color:'rgba(0,0,0,0.4)'}}>
+                <span style={{fontFamily:'Georgia,serif', fontSize:'0.7rem', letterSpacing:'0.25em', textTransform:'uppercase', color:'rgba(0,0,0,0.75)'}}>
                   Verifying...
                 </span>
               </>
@@ -307,7 +313,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <p className="pb-5 text-center" style={{fontFamily:'Georgia,serif', fontSize:'0.5rem', color:'rgba(255,255,255,0.08)', letterSpacing:'0.4em', textTransform:'uppercase'}}>
+      <p className="pb-5 text-center" style={{fontFamily:'Georgia,serif', fontSize:'0.5rem', color:'rgba(255,255,255,0.6)', letterSpacing:'0.4em', textTransform:'uppercase'}}>
         Shining Stars - Ma Thwe · Est. 2019
       </p>
 

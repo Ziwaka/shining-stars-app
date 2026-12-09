@@ -255,7 +255,7 @@ export default function StudentDirectoryOnly() {
             <span className="absolute inset-0 flex items-center justify-center text-3xl opacity-20 text-white z-[-1]">👤</span>
           </div>
           <div className="flex-1 min-w-0 pr-1">
-            <p style={{ fontSize: '9px', color: inactive ? '#888' : '#a78bfa', fontWeight: 900, letterSpacing: '0.08em', marginBottom: '2px' }}>
+            <p style={{ fontSize: '10px', color: inactive ? '#888' : '#a78bfa', fontWeight: 900, letterSpacing: '0.08em', marginBottom: '2px' }}>
               {s['အမည်'] || ''}
             </p>
             <h3 className="text-sm md:text-base uppercase font-black italic whitespace-normal break-words line-clamp-2 leading-tight mb-2"
@@ -264,28 +264,28 @@ export default function StudentDirectoryOnly() {
             </h3>
             <div className="flex flex-wrap gap-1 mt-1">
               <span className="font-bold tracking-widest uppercase bg-black/40 px-2 py-1 rounded border border-white/5"
-                style={{ fontSize: '8px', color: inactive ? '#888' : '#c4b5fd' }}>
+                style={{ fontSize: '10px', color: inactive ? '#888' : '#c4b5fd' }}>
                 {studentId}
               </span>
               <span className="font-black tracking-widest uppercase bg-black/40 px-2 py-1 rounded border border-white/5"
-                style={{ fontSize: '8px', color: inactive ? '#888' : '#FFD700' }}>
+                style={{ fontSize: '10px', color: inactive ? '#888' : '#FFD700' }}>
                 G{getGrade(s)} {getClass(s) && `• ${getClass(s)}`}
               </span>
               {getHouse(s) ? (
                 <span className="font-black tracking-widest uppercase bg-black/40 px-2 py-1 rounded border border-white/5"
-                  style={{ fontSize: '8px', color: inactive ? '#888' : '#34d399' }}>
+                  style={{ fontSize: '10px', color: inactive ? '#888' : '#34d399' }}>
                   🏠 {getHouse(s)}
                 </span>
               ) : null}
               {getType(s) ? (
                 <span className="font-black tracking-widest uppercase bg-black/40 px-2 py-1 rounded border border-white/5"
-                  style={{ fontSize: '8px', color: '#888' }}>
+                  style={{ fontSize: '10px', color: '#888' }}>
                   {getType(s) === 'Hostel' ? '🏠 Hostel' : '🏫 Day'}
                 </span>
               ) : null}
               {inactive && (
                 <span className="font-black tracking-widest uppercase px-2 py-1 rounded border"
-                  style={{ fontSize: '8px', color: '#777', borderColor: '#444', background: '#222', letterSpacing: '0.12em' }}>
+                  style={{ fontSize: '10px', color: '#777', borderColor: '#444', background: '#222', letterSpacing: '0.12em' }}>
                   ARCHIVED
                 </span>
               )}
@@ -342,11 +342,11 @@ export default function StudentDirectoryOnly() {
           <div className="z-10 min-w-0">
             <h1 className="text-3xl sm:text-4xl md:text-6xl italic uppercase font-black text-white tracking-tighter leading-none truncate">Student Hub</h1>
             <p className="mt-2 uppercase bg-black/30 inline-block px-3 md:px-4 py-1.5 rounded-full border border-white/10 truncate max-w-full"
-              style={{ color: '#FFD700', letterSpacing: '0.2em', fontSize: '8px' }}>
+              style={{ color: '#FFD700', letterSpacing: '0.2em', fontSize: '10px' }}>
               {gradeFilter === "ALL" ? "Master Directory" : gradeFilter === "INACTIVE_ARCHIVE" ? "Inactive Archive" : `GRADE ${gradeFilter} ${classFilter !== "ALL" ? `/ CLASS ${classFilter}` : ""}`}
             </p>
-            <p className="mt-2 text-[8px] uppercase tracking-widest text-white/70">Active {displayActive} · Archived {displayArchived} · Total {displayTotal}</p>
-            {snapshotFailed && (<p className="mt-2 text-[8px] uppercase tracking-widest text-white/70">Student totals unavailable - snapshot could not be loaded.</p>)}
+            <p className="mt-2 text-[10px] uppercase tracking-widest text-white/70">Active {displayActive} · Archived {displayArchived} · Total {displayTotal}</p>
+            {snapshotFailed && (<p className="mt-2 text-[10px] uppercase tracking-widest text-white/70">Student totals unavailable - snapshot could not be loaded.</p>)}
           </div>
           <div className="absolute -right-10 -bottom-10 opacity-5" style={{ fontSize: '150px' }}>🎓</div>
         </div>
@@ -398,7 +398,7 @@ export default function StudentDirectoryOnly() {
                 </div>
                 <h2 className="text-lg md:text-2xl font-black text-white italic mt-1 text-center">GRADE {g}</h2>
                 <div className="bg-black/50 px-3 py-1 rounded-full">
-                  <p className="tracking-widest uppercase font-bold" style={{ color: '#FFD700', fontSize: '8px' }}>{snapshotCounts ? (snapshotCounts.gradeCounts['G' + normalizeGradeKey(g)] || 0) : '—'} Active</p>
+                  <p className="tracking-widest uppercase font-bold" style={{ color: '#FFD700', fontSize: '10px' }}>{snapshotCounts ? (snapshotCounts.gradeCounts['G' + normalizeGradeKey(g)] || 0) : '—'} Active</p>
                 </div>
               </button>
             ))}
@@ -408,7 +408,7 @@ export default function StudentDirectoryOnly() {
               <div className="text-4xl filter grayscale">📂</div>
               <h2 className="text-lg md:text-2xl font-black text-rose-500 italic mt-1 text-center">ARCHIVE</h2>
               <div className="bg-rose-500/20 px-3 py-1 rounded-full">
-                <p className="tracking-widest uppercase font-bold text-rose-500" style={{ fontSize: '8px' }}>{snapshotCounts ? snapshotCounts.archived : '—'} Inactive</p>
+                <p className="tracking-widest uppercase font-bold text-rose-500" style={{ fontSize: '10px' }}>{snapshotCounts ? snapshotCounts.archived : '—'} Inactive</p>
               </div>
             </button>
           </div>

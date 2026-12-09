@@ -419,14 +419,14 @@ function MiniStatCard({ label, value, tone = 'white', sub }) {
 
   return (
     <div className={`rounded-[1.5rem] p-4 md:p-5 shadow-lg border-b-[6px] ${toneClass}`}>
-      <div className="text-[9px] md:text-[10px] uppercase tracking-widest font-black opacity-60 mb-2">
+      <div className="text-[10px] md:text-[10px] uppercase tracking-widest font-black opacity-60 mb-2">
         {label}
       </div>
       <div className="text-2xl md:text-3xl font-black leading-none">
         {value}
       </div>
       {sub && (
-        <div className="mt-2 text-[9px] md:text-[10px] uppercase tracking-wider opacity-60">
+        <div className="mt-2 text-[10px] md:text-[10px] uppercase tracking-wider opacity-60">
           {sub}
         </div>
       )}
@@ -610,7 +610,7 @@ function StudentPopulationDashboard({ loading, overview, onOpenGroup }) {
           <div className="overflow-x-auto">
             <table className="min-w-full text-left border-separate border-spacing-y-2">
               <thead>
-                <tr className="text-[9px] md:text-[10px] uppercase text-slate-400 tracking-widest">
+                <tr className="text-[10px] md:text-[10px] uppercase text-slate-400 tracking-widest">
                   <th className="px-3 py-2">အတန်း</th>
                   <th className="px-3 py-2">အခန်း</th>
                   <th className="px-3 py-2">စုစုပေါင်း</th>
@@ -981,7 +981,7 @@ export default function StaffAccessHub() {
                           <button
                             key={i}
                             onClick={() => openAbsentModal(c.grade || 'Unknown')}
-                            className={`px-3 py-2 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all hover:opacity-80 ${
+                            className={`px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all hover:opacity-80 ${
                               c.color === 'red'
                                 ? 'bg-rose-100 text-rose-700'
                                 : c.color === 'yellow'
@@ -1004,7 +1004,7 @@ export default function StaffAccessHub() {
                     Attendance Trend (Last 30 Days)
                   </h3>
 
-                  <span className="text-[9px] bg-white/10 px-3 py-1 rounded-full text-slate-300">
+                  <span className="text-[10px] bg-white/10 px-3 py-1 rounded-full text-slate-300">
                     Daily Breakdown
                   </span>
                 </div>
@@ -1017,7 +1017,7 @@ export default function StaffAccessHub() {
                   <TrendChart trend={trend} />
                 )}
 
-                <div className="flex justify-between mt-4 text-[9px] font-black text-slate-500 uppercase tracking-widest">
+                <div className="flex justify-between mt-4 text-[10px] font-black text-slate-500 uppercase tracking-widest">
                   <span>30 Days Ago</span>
                   <span>Today</span>
                 </div>

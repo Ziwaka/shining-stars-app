@@ -92,12 +92,12 @@ function AbsentModal({ persons, title, onClose, onPersonClick }) {
           flexShrink:0
         }}>
           <div>
-            <p style={{fontSize:'9px',color:'#94A3B8',textTransform:'uppercase',letterSpacing:'0.15em',fontWeight:900,margin:'0 0 3px'}}>Absent Detail</p>
+            <p style={{fontSize:'10px',color:'#94A3B8',textTransform:'uppercase',letterSpacing:'0.15em',fontWeight:900,margin:'0 0 3px'}}>Absent Detail</p>
             <p style={{fontSize:'16px',fontWeight:900,color:'#1A1A2E',margin:0}}>{title}</p>
           </div>
           <button onClick={onClose} style={{
             background:'#F1F5F9',border:'none',borderRadius:'10px',
-            width:'36px',height:'36px',cursor:'pointer',
+            width:'44px',height:'44px',cursor:'pointer',
             fontSize:'14px',color:'#64748B',display:'flex',alignItems:'center',justifyContent:'center',
           }}>✕</button>
         </div>
@@ -121,15 +121,15 @@ function AbsentModal({ persons, title, onClose, onPersonClick }) {
                   <div>
                     <p style={{fontSize:'14px',fontWeight:900,color:'#1A1A2E',margin:0}}>
                       {p.name || p.id}
-                      {onPersonClick && <span style={{fontSize:'8px',color:'#94A3B8',marginLeft:6,fontWeight:600}}>History ›</span>}
+                      {onPersonClick && <span style={{fontSize:'10px',color:'#94A3B8',marginLeft:6,fontWeight:600}}>History ›</span>}
                     </p>
-                    {p.grade && <p style={{fontSize:'9px',color:'#64748b',margin:'2px 0 0',fontWeight:900,textTransform:'uppercase',letterSpacing:'0.05em'}}>
+                    {p.grade && <p style={{fontSize:'10px',color:'#64748b',margin:'2px 0 0',fontWeight:900,textTransform:'uppercase',letterSpacing:'0.05em'}}>
                       {p.grade === 'Unknown' ? 'Class Unknown' : `Grade ${p.grade}`}{p.section ? ` · ${p.section}` : ''}
                     </p>}
                   </div>
                 </div>
                 <span style={{
-                  fontSize:'9px',fontWeight:900,padding:'4px 10px',borderRadius:'8px',
+                  fontSize:'10px',fontWeight:900,padding:'4px 10px',borderRadius:'8px',
                   background: p.status === 'Approved' ? '#FEE2E2' : '#FEF3C7',
                   color:      p.status === 'Approved' ? '#DC2626'  : '#D97706',
                   textTransform:'uppercase', letterSpacing:'0.06em', flexShrink:0,
@@ -137,7 +137,7 @@ function AbsentModal({ persons, title, onClose, onPersonClick }) {
               </div>
               <div style={{ background:'#F8FAFC', borderRadius:'12px', padding:'12px', display:'flex', flexDirection:'column', gap:'6px' }}>
                 <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:'6px'}}>
-                  <span style={{ fontSize:'9px',fontWeight:900,color:'#4338CA', background:'#EEF2FF',padding:'3px 8px',borderRadius:'6px',textTransform:'uppercase' }}>{p.leave_type || 'Leave'}</span>
+                  <span style={{ fontSize:'10px',fontWeight:900,color:'#4338CA', background:'#EEF2FF',padding:'3px 8px',borderRadius:'6px',textTransform:'uppercase' }}>{p.leave_type || 'Leave'}</span>
                   {p.start_date && (
                     <span style={{fontSize:'10px',color:'#475569',fontWeight:700}}>
                       📅 {p.start_date} {p.end_date && p.end_date !== p.start_date ? ` → ${p.end_date}` : ''} {p.total_days ? ` (${p.total_days} day${Number(p.total_days)>1?'s':''})` : ''}
@@ -574,13 +574,13 @@ export default function ManagementDashboard() {
                                 display:'flex', alignItems:'center', justifyContent:'center',
                                 fontSize:30, boxShadow:'0 6px 20px rgba(212,175,55,0.4)', flexShrink:0 }}>🏫</div>
                   <div>
-                    <p style={{ fontSize:9, color:'rgba(212,175,55,0.65)', textTransform:'uppercase',
+                    <p style={{ fontSize:10, color:'rgba(212,175,55,0.65)', textTransform:'uppercase',
                                 letterSpacing:'0.2em', fontWeight:600, marginBottom:3 }}>
                       Shining Stars - Ma Thwe
                     </p>
                     <p style={{ fontFamily:"'Playfair Display',serif", fontSize:20, fontWeight:700,
                                 color:'#fff', lineHeight:1.2 }}>{name}</p>
-                    <p style={{ fontSize:9, color:'rgba(255,255,255,0.28)', marginTop:3, letterSpacing:'0.06em' }}>
+                    <p style={{ fontSize:10, color:'rgba(255,255,255,0.28)', marginTop:3, letterSpacing:'0.06em' }}>
                       Full Administrative Authority
                     </p>
                   </div>
@@ -592,15 +592,15 @@ export default function ManagementDashboard() {
                               animation:'fadeUp 0.35s ease 0.05s both' }}>
                   <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:10 }}>
                     <div>
-                      <p style={{ fontSize:9, color:'rgba(255,255,255,0.35)', textTransform:'uppercase',
+                      <p style={{ fontSize:10, color:'rgba(255,255,255,0.35)', textTransform:'uppercase',
                                   letterSpacing:'0.12em', fontWeight:600, marginBottom:2 }}>Total Active Students</p>
                       <p style={{ fontFamily:"'Playfair Display',serif", fontSize:34, fontWeight:900,
                                   color:'#D4AF37', lineHeight:1 }}>{displayActive}</p>
-                      <p style={{ fontSize:9, color:'rgba(255,255,255,0.45)', marginTop:4 }}>Archived: {displayArchived} · Total: {displayTotal}</p>
+                      <p style={{ fontSize:10, color:'rgba(255,255,255,0.45)', marginTop:4 }}>Archived: {displayArchived} · Total: {displayTotal}</p>
                     </div>
                     <div style={{ display:'flex', flexDirection:'column', gap:5 }}>
                       <div>
-                        <p style={{ fontSize:8, color:'rgba(255,255,255,0.32)', textTransform:'uppercase',
+                        <p style={{ fontSize:10, color:'rgba(255,255,255,0.32)', textTransform:'uppercase',
                                     letterSpacing:'0.1em', marginBottom:2 }}>Male</p>
                         <div style={{ display:'flex', alignItems:'center', gap:8 }}>
                           <span style={{ fontFamily:"'Playfair Display',serif", fontSize:16, fontWeight:900,
@@ -613,7 +613,7 @@ export default function ManagementDashboard() {
                         </div>
                       </div>
                       <div>
-                        <p style={{ fontSize:8, color:'rgba(255,255,255,0.32)', textTransform:'uppercase',
+                        <p style={{ fontSize:10, color:'rgba(255,255,255,0.32)', textTransform:'uppercase',
                                     letterSpacing:'0.1em', marginBottom:2 }}>Female</p>
                         <div style={{ display:'flex', alignItems:'center', gap:8 }}>
                           <span style={{ fontFamily:"'Playfair Display',serif", fontSize:16, fontWeight:900,
@@ -627,16 +627,16 @@ export default function ManagementDashboard() {
                       </div>
                     </div>
                     {snapshotFailed && (
-                      <p style={{ fontSize:9, color:'rgba(255,255,255,0.45)', marginTop:6 }}>Student totals unavailable - the snapshot could not be loaded.</p>
+                      <p style={{ fontSize:10, color:'rgba(255,255,255,0.45)', marginTop:6 }}>Student totals unavailable - the snapshot could not be loaded.</p>
                     )}
                     {displayUnknownSex > 0 && (
-                      <p style={{ fontSize:9, color:'rgba(255,255,255,0.45)', marginTop:6 }}>Unclassified sex: {displayUnknownSex} (not counted as male or female)</p>
+                      <p style={{ fontSize:10, color:'rgba(255,255,255,0.45)', marginTop:6 }}>Unclassified sex: {displayUnknownSex} (not counted as male or female)</p>
                     )}
                   </div>
 
                   {/* Grade-wise gender breakdown (Active only) */}
                   <div style={{ marginTop:12, borderTop:'1px solid rgba(255,255,255,0.08)', paddingTop:10 }}>
-                    <p style={{ fontSize:8, color:'rgba(255,255,255,0.4)', textTransform:'uppercase',
+                    <p style={{ fontSize:10, color:'rgba(255,255,255,0.4)', textTransform:'uppercase',
                                 letterSpacing:'0.1em', marginBottom:8 }}>📊 Grade-wise Gender (Active Students)</p>
                     <div style={{ maxHeight:200, overflowY:'auto', paddingRight:4 }}>
                       {gradeGenderStats.sortedGrades.map(grade => {
@@ -659,7 +659,7 @@ export default function ManagementDashboard() {
                                 <span style={{ fontSize:12, fontWeight:900, color:'#F472B6' }}>{data.female}</span>
                               </div>
                             </div>
-                            <span style={{ fontSize:9, color:'rgba(255,255,255,0.3)' }}>active</span>
+                            <span style={{ fontSize:10, color:'rgba(255,255,255,0.3)' }}>active</span>
                           </div>
                         );
                       })}
@@ -675,11 +675,11 @@ export default function ManagementDashboard() {
                               borderRadius:16, padding:'14px 16px', marginBottom:10,
                               animation:'fadeUp 0.35s ease 0.07s both' }}>
                   <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:10 }}>
-                    <p style={{ fontSize:9, color:'rgba(212,175,55,0.65)', textTransform:'uppercase',
+                    <p style={{ fontSize:10, color:'rgba(212,175,55,0.65)', textTransform:'uppercase',
                                 letterSpacing:'0.12em', fontWeight:600 }}>🏠 Hostel Students (Active)</p>
                     <p style={{ fontFamily:"'Playfair Display',serif", fontSize:14, fontWeight:700,
                                 color:'#D4AF37' }}>{displayHostel} total</p>
-                    <p style={{ fontSize:9, color:'rgba(255,255,255,0.45)', marginTop:2 }}>Day: {displayDay} · Unclassified: {displayUnknownHostel}</p>
+                    <p style={{ fontSize:10, color:'rgba(255,255,255,0.45)', marginTop:2 }}>Day: {displayDay} · Unclassified: {displayUnknownHostel}</p>
                   </div>
                   <div style={{ maxHeight:200, overflowY:'auto', paddingRight:4 }}>
                     {hostelStats.sortedGrades.map(grade => {
@@ -717,7 +717,7 @@ export default function ManagementDashboard() {
                                 borderRadius:16, padding:'12px 14px', marginBottom:10,
                                 animation:'fadeUp 0.35s ease 0.1s both' }}>
                     <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:10 }}>
-                      <p style={{ fontSize:9, color:'rgba(255,255,255,0.35)', textTransform:'uppercase',
+                      <p style={{ fontSize:10, color:'rgba(255,255,255,0.35)', textTransform:'uppercase',
                                   letterSpacing:'0.12em', fontWeight:600 }}>Events This Month</p>
                       <p style={{ fontFamily:"'Playfair Display',serif", fontSize:11, fontWeight:700,
                                   color:'#D4AF37' }}>{events.length} events</p>
@@ -730,7 +730,7 @@ export default function ManagementDashboard() {
                                        flex:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
                           {e.title||e.Title||e.Event_Title}
                         </span>
-                        <span style={{ fontSize:9, color:'rgba(255,255,255,0.28)', flexShrink:0 }}>
+                        <span style={{ fontSize:10, color:'rgba(255,255,255,0.28)', flexShrink:0 }}>
                           {e.endDate
                             ? `${fmtDate(e.date)} → ${fmtDate(e.endDate)}`
                             : fmtDate(e.date||e.Date||'')}
@@ -744,7 +744,7 @@ export default function ManagementDashboard() {
                 {!loading && leaderboard.length > 0 && (
                   <div style={{ background:'rgba(255,255,255,0.07)', border:'1px solid rgba(212,175,55,0.18)',
                                 borderRadius:16, padding:'12px 14px', animation:'fadeUp 0.35s ease 0.15s both' }}>
-                    <p style={{ fontSize:9, color:'rgba(255,255,255,0.35)', textTransform:'uppercase',
+                    <p style={{ fontSize:10, color:'rgba(255,255,255,0.35)', textTransform:'uppercase',
                                 letterSpacing:'0.12em', fontWeight:600, marginBottom:10 }}>
                       House Points Leaderboard
                     </p>
@@ -771,7 +771,7 @@ export default function ManagementDashboard() {
                   </div>
                 )}
 
-                <p style={{ fontSize:9, color:'rgba(255,255,255,0.15)', marginTop:14, letterSpacing:'0.06em' }}>
+                <p style={{ fontSize:10, color:'rgba(255,255,255,0.15)', marginTop:14, letterSpacing:'0.06em' }}>
                   {dateStr}
                 </p>
               </div>
@@ -790,12 +790,12 @@ export default function ManagementDashboard() {
                     <span style={{ fontSize:10, fontWeight:700, color:'#D4AF37',
                                    textTransform:'uppercase', letterSpacing:'0.15em' }}>Today&apos;s Attendance</span>
                     <span style={{ background:'rgba(255,255,255,0.08)', color:'rgba(255,255,255,0.45)',
-                                   fontSize:8, fontWeight:600, padding:'1px 7px', borderRadius:99 }}>
+                                   fontSize:10, fontWeight:600, padding:'1px 7px', borderRadius:99 }}>
                       {new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Asia/Yangon'})}
                     </span>
                   </div>
                   <button onClick={fetchAttendance}
-                    style={{ background:'none', border:'none', cursor:'pointer', fontSize:9,
+                    style={{ background:'none', border:'none', cursor:'pointer', fontSize:10,
                              color:'rgba(212,175,55,0.55)', fontWeight:600,
                              textTransform:'uppercase', letterSpacing:'0.1em' }}>
                     ↻ Refresh
@@ -855,30 +855,30 @@ export default function ManagementDashboard() {
                               <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:3 }}>
                                 <span style={{ fontSize:12 }}>{r.icon}</span>
                                 <span style={{ fontSize:11, fontWeight:700, color:'#1A1A2E' }}>{r.label}</span>
-                                <span style={{ fontSize:8, fontWeight:700, padding:'2px 7px',
+                                <span style={{ fontSize:10, fontWeight:700, padding:'2px 7px',
                                   borderRadius:99, background:bb, color:col,
                                   textTransform:'uppercase', letterSpacing:'0.06em' }}>{lb}</span>
                                 {hasAbsent && (
-                                  <span style={{ fontSize:8, color:'#94A3B8', fontWeight:600 }}>
+                                  <span style={{ fontSize:10, color:'#94A3B8', fontWeight:600 }}>
                                     (tap for details)
                                   </span>
                                 )}
                               </div>
                               <div style={{ display:'flex', gap:14, flexWrap:'wrap' }}>
-                                <span style={{ fontSize:9, color:'#16a34a', fontWeight:700 }}>
+                                <span style={{ fontSize:10, color:'#16a34a', fontWeight:700 }}>
                                   ✓ {r.data.present} present
                                 </span>
                                 {r.data.absent > 0 && (
-                                  <span style={{ fontSize:9, color:col, fontWeight:700 }}>
+                                  <span style={{ fontSize:10, color:col, fontWeight:700 }}>
                                     ✗ {r.data.absent} absent
                                   </span>
                                 )}
                                 {r.data.pending > 0 && (
-                                  <span style={{ fontSize:9, color:'#d97706', fontWeight:700 }}>
+                                  <span style={{ fontSize:10, color:'#d97706', fontWeight:700 }}>
                                     ⏳ {r.data.pending} pending
                                   </span>
                                 )}
-                                <span style={{ fontSize:9, color:'#A0AEC0' }}>/ {r.data.total} total</span>
+                                <span style={{ fontSize:10, color:'#A0AEC0' }}>/ {r.data.total} total</span>
                               </div>
                             </div>
                             {hasAbsent && <span style={{ color:'#CBD5E1', fontSize:14 }}>›</span>}
@@ -889,7 +889,7 @@ export default function ManagementDashboard() {
                       {/* Grade breakdown pills */}
                       {att.classes?.some(c => c.absent > 0 || c.pending > 0) && (
                         <div style={{ padding:'10px 16px 14px', borderTop:'1px solid #F7F2E8' }}>
-                          <p style={{ fontSize:'8px', color:'#94A3B8', fontWeight:700, textTransform:'uppercase',
+                          <p style={{ fontSize:'10px', color:'#94A3B8', fontWeight:700, textTransform:'uppercase',
                                       letterSpacing:'0.1em', marginBottom:'8px' }}>
                             By Class — tap to see who
                           </p>
@@ -900,7 +900,7 @@ export default function ManagementDashboard() {
                               return (
                                 <button key={i} className="abs-pill" onClick={() => openAbsentModal(c.grade || 'Unknown')}
                                   style={{
-                                    fontSize:9, fontWeight:900, padding:'6px 12px', borderRadius:99,
+                                    fontSize:10, fontWeight:900, padding:'6px 12px', borderRadius:99,
                                     border:'none', cursor:'pointer',
                                     background: c.color==='red'?'#fee2e2':c.color==='yellow'?'#fef3c7':'#f0fdf4',
                                     color:      c.color==='red'?'#dc2626':c.color==='yellow'?'#d97706':'#16a34a',
@@ -935,11 +935,11 @@ export default function ManagementDashboard() {
                       <div style={{ width:7, height:7, borderRadius:'50%', background:'#D4AF37' }}/>
                       <span style={{ fontSize:10, fontWeight:700, color:'#D4AF37',
                                      textTransform:'uppercase', letterSpacing:'0.15em' }}>Leave Requests</span>
-                      <span style={{ background:'#D4AF37', color:'#12122A', fontSize:9,
+                      <span style={{ background:'#D4AF37', color:'#12122A', fontSize:10,
                                      fontWeight:800, padding:'1px 8px', borderRadius:99 }}>{pendingL}</span>
                     </div>
                     <button onClick={() => router.push('/management/leave')}
-                      style={{ background:'none', border:'none', cursor:'pointer', fontSize:9,
+                      style={{ background:'none', border:'none', cursor:'pointer', fontSize:10,
                                color:'rgba(212,175,55,0.55)', fontWeight:600,
                                textTransform:'uppercase', letterSpacing:'0.1em' }}>
                       View All →
@@ -952,9 +952,9 @@ export default function ManagementDashboard() {
                                borderBottom: i<leaves.length-1?'1px solid #F7F2E8':'none' }}>
                       <div>
                         <p style={{ fontSize:13, fontWeight:600, color:'#1A1A2E', marginBottom:2 }}>{l.Name}</p>
-                        <p style={{ fontSize:9, color:'#A0AEC0' }}>{l.Leave_Type} · {fmtDate(l.Start_Date)}</p>
+                        <p style={{ fontSize:10, color:'#A0AEC0' }}>{l.Leave_Type} · {fmtDate(l.Start_Date)}</p>
                       </div>
-                      <span style={{ fontSize:8, fontWeight:700, color:'#A07020', background:'#FEF9E7',
+                      <span style={{ fontSize:10, fontWeight:700, color:'#A07020', background:'#FEF9E7',
                                      border:'1px solid #E8D060', borderRadius:6, padding:'3px 9px',
                                      textTransform:'uppercase', letterSpacing:'0.08em' }}>Pending</span>
                     </div>
@@ -1026,7 +1026,7 @@ export default function ManagementDashboard() {
                                     justifyContent:'center', fontSize:40 }}>{t.icon}</div>
                       <div style={{ background:'#fff', padding:'10px 12px 12px' }}>
                         <p style={{ fontSize:12, fontWeight:700, color:'#1E293B', marginBottom:1 }}>{t.name}</p>
-                        <p style={{ fontSize:9, color:'#94A3B8' }}>{t.desc}</p>
+                        <p style={{ fontSize:10, color:'#94A3B8' }}>{t.desc}</p>
                       </div>
                     </div>
                   ))}

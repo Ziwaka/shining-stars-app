@@ -61,8 +61,8 @@ export default function PublicZoneMenu() {
         {urgent.length > 0 && (
           <div style={{background:'#fef2f2',border:'2px solid #fca5a5',borderLeft:'6px solid #dc2626',borderRadius:'16px',padding:'14px 16px'}}>
             <div style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'6px'}}>
-              <span style={{background:'#dc2626',color:'#fff',fontSize:'9px',fontWeight:900,padding:'2px 8px',borderRadius:'99px',textTransform:'uppercase'}}>URGENT</span>
-              <span style={{fontSize:'9px',color:'#ef4444'}}>{urgent[0].Date}</span>
+              <span style={{background:'#dc2626',color:'#fff',fontSize:'10px',fontWeight:900,padding:'2px 8px',borderRadius:'99px',textTransform:'uppercase'}}>URGENT</span>
+              <span style={{fontSize:'10px',color:'#ef4444'}}>{urgent[0].Date}</span>
             </div>
             <p style={{fontWeight:900,fontSize:'14px',color:'#020617',marginBottom:'4px'}}>{urgent[0].Title}</p>
             <p style={{fontSize:'12px',color:'#6b7280',lineHeight:1.6}}>{urgent[0].Message}</p>
@@ -76,7 +76,7 @@ export default function PublicZoneMenu() {
             <div>
               <p style={{fontWeight:900,fontSize:'15px',color:'#020617',marginBottom:'3px'}}>ကျောင်းကြေညာချက်များ</p>
               <p style={{fontSize:'11px',color:'#64748b'}}>နောက်ဆုံးရ သတင်းများနှင့် အသိပေးချက်များ</p>
-              {announcements.length > 0 && <p style={{fontSize:'9px',color:'#fbbf24',fontWeight:900,marginTop:'4px',textTransform:'uppercase',letterSpacing:'0.1em'}}>{announcements.length}+ announcements →</p>}
+              {announcements.length > 0 && <p style={{fontSize:'10px',color:'#b45309',fontWeight:900,marginTop:'4px',textTransform:'uppercase',letterSpacing:'0.1em'}}>{announcements.length}+ announcements →</p>}
             </div>
           </div>
         </Link>
@@ -87,7 +87,7 @@ export default function PublicZoneMenu() {
             <div>
               <p style={{fontWeight:900,fontSize:'15px',color:'#020617',marginBottom:'3px'}}>မေးမြန်းချက် / Shoutbox</p>
               <p style={{fontSize:'11px',color:'#64748b'}}>ကျောင်းနှင့်ပတ်သက်ပြီး မေးမြန်းရန်</p>
-              <p style={{fontSize:'9px',color:'#10b981',fontWeight:900,marginTop:'4px',textTransform:'uppercase',letterSpacing:'0.1em'}}>ကျောင်းဝန်ထမ်းများ ဖတ်ရှုမည် →</p>
+              <p style={{fontSize:'10px',color:'#047857',fontWeight:900,marginTop:'4px',textTransform:'uppercase',letterSpacing:'0.1em'}}>ကျောင်းဝန်ထမ်းများ ဖတ်ရှုမည် →</p>
             </div>
           </div>
         </Link>
@@ -98,7 +98,7 @@ export default function PublicZoneMenu() {
             <div>
               <p style={{fontWeight:900,fontSize:'15px',color:'#020617',marginBottom:'3px'}}>ဗားရှင်းမှတ်တမ်း</p>
               <p style={{fontSize:'11px',color:'#64748b'}}>အပ်ဒိတ်မှတ်တမ်းနှင့် ဗားရှင်းနံပါတ်ကို ကြည့်ရန်</p>
-              <p style={{fontSize:'9px',color:'#6366f1',fontWeight:900,marginTop:'4px',textTransform:'uppercase',letterSpacing:'0.1em'}}>ကြည့်ရှုရန် →</p>
+              <p style={{fontSize:'10px',color:'#4f46e5',fontWeight:900,marginTop:'4px',textTransform:'uppercase',letterSpacing:'0.1em'}}>ကြည့်ရှုရန် →</p>
             </div>
           </div>
         </Link>
@@ -112,8 +112,8 @@ export default function PublicZoneMenu() {
                 <Link key={i} href="/public-zone/announcements">
                   <div style={{...S.card,padding:'12px 16px',cursor:'pointer',borderLeft:`4px solid ${a.Is_Priority==='TRUE'||a.Is_Priority===true?'#dc2626':'#fbbf24'}`}}>
                     <p style={{fontWeight:900,fontSize:'13px',color:'#020617',marginBottom:'3px'}}>{a.Title}</p>
-                    <p style={{fontSize:'11px',color:'#94a3b8',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{a.Message}</p>
-                    <p style={{fontSize:'9px',color:'#cbd5e1',marginTop:'4px'}}>✍ {a.Posted_By} · {a.Date}</p>
+                    <p style={{fontSize:'11px',color:'#64748b',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{a.Message}</p>
+                    <p style={{fontSize:'10px',color:'#64748b',marginTop:'4px'}}>✍ {a.Posted_By} · {a.Date}</p>
                   </div>
                 </Link>
               ))}
@@ -121,7 +121,7 @@ export default function PublicZoneMenu() {
           </div>
         )}
 
-        <Link href="/" style={{textAlign:'center',color:'#94a3b8',fontSize:'12px',display:'block',padding:'8px'}}>
+        <Link href="/" style={{textAlign:'center',color:'#64748b',fontSize:'12px',display:'block',padding:'8px'}}>
           ◀ ပင်မစာမျက်နှာသို့
         </Link>
       </div>

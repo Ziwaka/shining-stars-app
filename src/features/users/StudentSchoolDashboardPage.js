@@ -294,7 +294,7 @@ export default function StudentSchoolDashboard() {
                   );
                 })}
                 <div style={{ textAlign: 'center', marginTop: '8px' }}>
-                  <span style={{ fontSize: '9px', color: '#475569', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+                  <span style={{ fontSize: '10px', color: '#475569', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
                     Max: ±{maxAbs} pts · Center = 0
                   </span>
                 </div>
@@ -316,7 +316,7 @@ export default function StudentSchoolDashboard() {
                    <div key={i} className="p-6 rounded-[2rem] flex justify-between items-center gap-4" style={{ backgroundColor: '#ECFDF5', border: '2px solid #6EE7B7' }}>
                       <div className="flex-1">
                          <div className="flex items-center gap-2 mb-2">
-                            <span className="text-white px-3 py-1 rounded-lg text-[9px] uppercase tracking-widest font-black" style={{ backgroundColor: '#020617' }}>{pt.Verified_House}</span>
+                            <span className="text-white px-3 py-1 rounded-lg text-[10px] uppercase tracking-widest font-black" style={{ backgroundColor: '#020617' }}>{pt.Verified_House}</span>
                             <p className="text-sm font-black uppercase" style={{ color: '#020617' }}>{pt.Name}</p>
                          </div>
                          <p className="text-lg uppercase italic font-black leading-tight" style={{ color: '#020617' }}>★ {pt.Event_Name}</p>
@@ -339,7 +339,7 @@ export default function StudentSchoolDashboard() {
                    <div key={i} className="p-6 rounded-[2rem] flex justify-between items-center gap-4" style={{ backgroundColor: '#FFF1F2', border: '2px solid #FDA4AF' }}>
                       <div className="flex-1">
                          <div className="flex items-center gap-2 mb-2">
-                            <span className="text-white px-3 py-1 rounded-lg text-[9px] uppercase tracking-widest font-black" style={{ backgroundColor: '#020617' }}>{pt.Verified_House}</span>
+                            <span className="text-white px-3 py-1 rounded-lg text-[10px] uppercase tracking-widest font-black" style={{ backgroundColor: '#020617' }}>{pt.Verified_House}</span>
                             <p className="text-sm font-black uppercase" style={{ color: '#020617' }}>{pt.Name}</p>
                          </div>
                          <p className="text-lg uppercase italic font-black leading-tight" style={{ color: '#020617' }}>⚠ {pt.Event_Name}</p>

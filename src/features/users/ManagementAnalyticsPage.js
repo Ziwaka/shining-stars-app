@@ -68,8 +68,8 @@ const KpiCard = ({ icon, label, value, color, sub }) => (
     <div style={{position:'absolute',top:0,right:0,width:'50px',height:'50px',background:color,opacity:0.1,borderRadius:'50%',filter:'blur(20px)',transform:'translate(20%, -20%)'}}/>
     <span style={{fontSize:'20px',marginBottom:'4px'}}>{icon}</span>
     <span style={{fontSize:'28px',fontWeight:900,color,lineHeight:1,fontVariantNumeric:'tabular-nums'}}>{value}</span>
-    <span style={{fontSize:'9px',color:C.text,textTransform:'uppercase',letterSpacing:'0.1em',fontWeight:700}}>{label}</span>
-    {sub && <span style={{fontSize:'8px',color:C.muted,fontWeight:600}}>{sub}</span>}
+    <span style={{fontSize:'10px',color:C.text,textTransform:'uppercase',letterSpacing:'0.1em',fontWeight:700}}>{label}</span>
+    {sub && <span style={{fontSize:'10px',color:C.muted,fontWeight:600}}>{sub}</span>}
   </div>
 );
 
@@ -82,7 +82,7 @@ const HBar = ({ label, count, max, color, showPct, total }) => {
         <span style={{color:C.text,flex:1,minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',paddingRight:'8px',fontWeight:600}}>{label}</span>
         <div style={{textAlign:'right'}}>
           <span style={{fontWeight:900,color,fontSize:'14px'}}>{count}</span>
-          {pctOfTotal !== null && showPct && <span style={{color:C.muted,fontWeight:600,fontSize:'9px',marginLeft:'6px',background:C.surf2,padding:'2px 6px',borderRadius:'6px'}}>{pctOfTotal}%</span>}
+          {pctOfTotal !== null && showPct && <span style={{color:C.muted,fontWeight:600,fontSize:'10px',marginLeft:'6px',background:C.surf2,padding:'2px 6px',borderRadius:'6px'}}>{pctOfTotal}%</span>}
         </div>
       </div>
       <div style={{height:'6px',background:'rgba(255,255,255,0.05)',borderRadius:'99px',overflow:'hidden',boxShadow:'inset 0 1px 2px rgba(0,0,0,0.2)'}}>
@@ -106,7 +106,7 @@ const DonutChart = ({ percentage, color, label, size = 100, strokeWidth = 8 }) =
       </svg>
       <div style={{position:'absolute',textAlign:'center'}}>
         <div style={{fontSize:size/4,fontWeight:900,color,lineHeight:1}}>{percentage}%</div>
-        {label && <div style={{fontSize:'8px',color:C.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginTop:'2px'}}>{label}</div>}
+        {label && <div style={{fontSize:'10px',color:C.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginTop:'2px'}}>{label}</div>}
       </div>
     </div>
   );
@@ -124,7 +124,7 @@ const RankList = ({ items, color, total, emptyMsg }) => {
       ))}
       {items.length > 5 && (
         <button onClick={() => setExpanded(e=>!e)}
-          style={{background:C.surf2,border:`1px solid ${C.border}`,color:C.text,borderRadius:'10px',padding:'8px 16px',fontSize:'9px',textTransform:'uppercase',letterSpacing:'0.15em',cursor:'pointer',width:'100%',marginTop:'8px',fontWeight:900,transition:'all 0.2s'}}>
+          style={{background:C.surf2,border:`1px solid ${C.border}`,color:C.text,borderRadius:'10px',padding:'8px 16px',fontSize:'10px',textTransform:'uppercase',letterSpacing:'0.15em',cursor:'pointer',width:'100%',marginTop:'8px',fontWeight:900,transition:'all 0.2s'}}>
           {expanded ? '▲ Show Less' : `▼ View All (${items.length})`}
         </button>
       )}
@@ -266,7 +266,7 @@ export default function AnalyticsPage() {
         </button>
         <div style={{textAlign:'center'}}>
           <p style={{fontWeight:900,fontSize:'14px',textTransform:'uppercase',letterSpacing:'0.2em',margin:0,color:C.gold}}>Intelligence</p>
-          {updated && <p style={{fontSize:'10px',color:C.muted,margin:'2px 0 0',letterSpacing:'0.05em'}}>Synced {updated}</p>}
+          {updated && <p style={{fontSize:'10px',color:'rgba(255,255,255,0.6)',margin:'2px 0 0',letterSpacing:'0.05em'}}>Synced {updated}</p>}
         </div>
         <button onClick={fetchData} style={{background:C.surf2,border:`1px solid ${C.border}`,color:C.text,borderRadius:'10px',cursor:'pointer',fontSize:'14px',width:'36px',height:'36px',display:'flex',alignItems:'center',justifyContent:'center'}}>
           ↻
@@ -355,8 +355,8 @@ export default function AnalyticsPage() {
                         <p style={{fontSize:'10px',color:C.muted,fontWeight:900,letterSpacing:'0.1em',marginBottom:'16px'}}>GENDER RATIO</p>
                         <DonutChart percentage={total?Math.round((sc.male/total)*100):0} color={C.blue} size={110} label="Boys"/>
                         <div style={{display:'flex',gap:'16px',marginTop:'20px',width:'100%',justifyContent:'center'}}>
-                          <div><p style={{fontSize:'16px',fontWeight:900,color:C.blue}}>{sc.male ?? '—'}</p><p style={{fontSize:'8px',color:C.muted,textTransform:'uppercase'}}>Boys</p></div>
-                          <div><p style={{fontSize:'16px',fontWeight:900,color:C.pink}}>{sc.female ?? '—'}</p><p style={{fontSize:'8px',color:C.muted,textTransform:'uppercase'}}>Girls</p></div>
+                          <div><p style={{fontSize:'16px',fontWeight:900,color:C.blue}}>{sc.male ?? '—'}</p><p style={{fontSize:'10px',color:C.muted,textTransform:'uppercase'}}>Boys</p></div>
+                          <div><p style={{fontSize:'16px',fontWeight:900,color:C.pink}}>{sc.female ?? '—'}</p><p style={{fontSize:'10px',color:C.muted,textTransform:'uppercase'}}>Girls</p></div>
                         </div>
                       </Card>
 
@@ -364,8 +364,8 @@ export default function AnalyticsPage() {
                         <p style={{fontSize:'10px',color:C.muted,fontWeight:900,letterSpacing:'0.1em',marginBottom:'16px'}}>BOARDING</p>
                         <DonutChart percentage={total?Math.round((sc.hostel/total)*100):0} color={C.purple} size={110} label="Hostel"/>
                         <div style={{display:'flex',gap:'16px',marginTop:'20px',width:'100%',justifyContent:'center'}}>
-                          <div><p style={{fontSize:'16px',fontWeight:900,color:C.purple}}>{sc.hostel ?? '—'}</p><p style={{fontSize:'8px',color:C.muted,textTransform:'uppercase'}}>Hostel</p></div>
-                          <div><p style={{fontSize:'16px',fontWeight:900,color:C.cyan}}>{sc.day ?? '—'}</p><p style={{fontSize:'8px',color:C.muted,textTransform:'uppercase'}}>Day</p></div>
+                          <div><p style={{fontSize:'16px',fontWeight:900,color:C.purple}}>{sc.hostel ?? '—'}</p><p style={{fontSize:'10px',color:C.muted,textTransform:'uppercase'}}>Hostel</p></div>
+                          <div><p style={{fontSize:'16px',fontWeight:900,color:C.cyan}}>{sc.day ?? '—'}</p><p style={{fontSize:'10px',color:C.muted,textTransform:'uppercase'}}>Day</p></div>
                         </div>
                       </Card>
                     </div>
@@ -380,7 +380,7 @@ export default function AnalyticsPage() {
                               <div key={i} style={{flex:'1',minWidth:'30px',display:'flex',flexDirection:'column',alignItems:'center',gap:'8px'}}>
                                 <span style={{fontSize:'10px',fontWeight:900,color:C.text}}>{g.count}</span>
                                 <div style={{width:'100%',maxWidth:'24px',height:`${hPct}%`,background:`linear-gradient(to top, ${C.cyan}44, ${C.cyan})`,borderRadius:'6px 6px 0 0',transition:'height 1s'}}/>
-                                <span style={{fontSize:'9px',color:C.muted,fontWeight:700,whiteSpace:'nowrap',transform:'rotate(-45deg)',marginTop:'10px'}}>{g.grade.replace('Grade ','G')}</span>
+                                <span style={{fontSize:'10px',color:C.muted,fontWeight:700,whiteSpace:'nowrap',transform:'rotate(-45deg)',marginTop:'10px'}}>{g.grade.replace('Grade ','G')}</span>
                               </div>
                             )
                           })}
@@ -417,7 +417,7 @@ export default function AnalyticsPage() {
                       <RankList items={items} color={color} total={totalActive} emptyMsg={`No data for ${title}`}/>
                       {items && items.length > 0 && (
                         <div style={{marginTop:'16px',paddingTop:'12px',borderTop:`1px solid ${C.border}`,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-                          <span style={{fontSize:'9px',color:C.muted,fontWeight:700,textTransform:'uppercase'}}>Total</span>
+                          <span style={{fontSize:'10px',color:C.muted,fontWeight:700,textTransform:'uppercase'}}>Total</span>
                           <span style={{fontSize:'14px',fontWeight:900,color}}>{sectionTotal}</span>
                         </div>
                       )}
@@ -430,8 +430,8 @@ export default function AnalyticsPage() {
                     <div style={{display:'flex',gap:'8px',flexWrap:'wrap',padding:'4px 0'}}>
                       <button onClick={() => setSelectedGrade('__all__')}
                         style={selectedGrade === '__all__'
-                          ? {background:C.gold,color:'#000',border:'none',borderRadius:'10px',padding:'8px 14px',fontSize:'9px',fontWeight:900,cursor:'pointer',textTransform:'uppercase'}
-                          : {background:C.surf2,color:C.muted,border:`1px solid ${C.border}`,borderRadius:'10px',padding:'8px 14px',fontSize:'9px',fontWeight:900,cursor:'pointer',textTransform:'uppercase'}
+                          ? {background:C.gold,color:'#000',border:'none',borderRadius:'10px',padding:'8px 14px',fontSize:'10px',fontWeight:900,cursor:'pointer',textTransform:'uppercase'}
+                          : {background:C.surf2,color:C.muted,border:`1px solid ${C.border}`,borderRadius:'10px',padding:'8px 14px',fontSize:'10px',fontWeight:900,cursor:'pointer',textTransform:'uppercase'}
                         }
                       >
                         All Grades
@@ -439,8 +439,8 @@ export default function AnalyticsPage() {
                       {grades.map(g => (
                         <button key={g} onClick={() => setSelectedGrade(g)}
                           style={selectedGrade === g
-                            ? {background:C.gold,color:'#000',border:'none',borderRadius:'10px',padding:'8px 14px',fontSize:'9px',fontWeight:900,cursor:'pointer',textTransform:'uppercase'}
-                            : {background:C.surf2,color:C.muted,border:`1px solid ${C.border}`,borderRadius:'10px',padding:'8px 14px',fontSize:'9px',fontWeight:900,cursor:'pointer',textTransform:'uppercase'}
+                            ? {background:C.gold,color:'#000',border:'none',borderRadius:'10px',padding:'8px 14px',fontSize:'10px',fontWeight:900,cursor:'pointer',textTransform:'uppercase'}
+                            : {background:C.surf2,color:C.muted,border:`1px solid ${C.border}`,borderRadius:'10px',padding:'8px 14px',fontSize:'10px',fontWeight:900,cursor:'pointer',textTransform:'uppercase'}
                           }
                         >
                           {g}
@@ -455,7 +455,7 @@ export default function AnalyticsPage() {
                           <HBar key={i} label={`${r.range} yrs`} count={r.count} max={Math.max(...dm.ageRanges.map(x=>x.count),1)} color={[C.blue,C.cyan,C.green,C.amber,C.pink,C.purple][i%6]} showPct total={dm.ageTotal}/>
                         ))}
                         <div style={{marginTop:'16px',paddingTop:'12px',borderTop:`1px solid ${C.border}`,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-                          <span style={{fontSize:'9px',color:C.muted,fontWeight:700,textTransform:'uppercase'}}>Total</span>
+                          <span style={{fontSize:'10px',color:C.muted,fontWeight:700,textTransform:'uppercase'}}>Total</span>
                           <span style={{fontSize:'14px',fontWeight:900,color:C.amber}}>{dm.ageTotal}</span>
                         </div>
                       </Card>
@@ -471,7 +471,7 @@ export default function AnalyticsPage() {
                           <CardLabel icon="🎂">Birth Month Distribution</CardLabel>
                           <RankList items={dm.birthMonths} color={C.pink} total={totalActive} emptyMsg="No birth month data"/>
                           <div style={{marginTop:'16px',paddingTop:'12px',borderTop:`1px solid ${C.border}`,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-                            <span style={{fontSize:'9px',color:C.muted,fontWeight:700,textTransform:'uppercase'}}>Total</span>
+                            <span style={{fontSize:'10px',color:C.muted,fontWeight:700,textTransform:'uppercase'}}>Total</span>
                             <span style={{fontSize:'14px',fontWeight:900,color:C.pink}}>{sumItems(dm.birthMonths)}</span>
                           </div>
                         </Card>
@@ -486,7 +486,7 @@ export default function AnalyticsPage() {
                           <CardLabel icon="⚠️">Allergies & Intolerances</CardLabel>
                           <RankList items={dm.allergies} color={C.red} total={totalActive} emptyMsg="No allergy data recorded"/>
                           <div style={{marginTop:'16px',paddingTop:'12px',borderTop:`1px solid ${C.border}`,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-                            <span style={{fontSize:'9px',color:C.muted,fontWeight:700,textTransform:'uppercase'}}>Total</span>
+                            <span style={{fontSize:'10px',color:C.muted,fontWeight:700,textTransform:'uppercase'}}>Total</span>
                             <span style={{fontSize:'14px',fontWeight:900,color:C.red}}>{sumItems(dm.allergies)}</span>
                           </div>
                         </Card>
@@ -512,11 +512,11 @@ export default function AnalyticsPage() {
                   <>
                     {/* Exam Selector */}
                     <div style={{display:'flex',gap:'8px',flexWrap:'wrap',marginBottom:'12px'}}>
-                      <button onClick={()=>{setSelectedExam('__all__');}} style={selectedExam==='__all__'?{background:C.gold,color:'#000',border:'none',borderRadius:'10px',padding:'8px 14px',fontSize:'9px',fontWeight:900,cursor:'pointer'}:{background:C.surf2,color:C.muted,border:`1px solid ${C.border}`,borderRadius:'10px',padding:'8px 14px',fontSize:'9px',fontWeight:900,cursor:'pointer'}}>
+                      <button onClick={()=>{setSelectedExam('__all__');}} style={selectedExam==='__all__'?{background:C.gold,color:'#000',border:'none',borderRadius:'10px',padding:'8px 14px',fontSize:'10px',fontWeight:900,cursor:'pointer'}:{background:C.surf2,color:C.muted,border:`1px solid ${C.border}`,borderRadius:'10px',padding:'8px 14px',fontSize:'10px',fontWeight:900,cursor:'pointer'}}>
                         All Exams
                       </button>
                       {exams.map(ex => (
-                        <button key={ex} onClick={()=>setSelectedExam(ex)} style={selectedExam===ex?{background:C.gold,color:'#000',border:'none',borderRadius:'10px',padding:'8px 14px',fontSize:'9px',fontWeight:900,cursor:'pointer'}:{background:C.surf2,color:C.muted,border:`1px solid ${C.border}`,borderRadius:'10px',padding:'8px 14px',fontSize:'9px',fontWeight:900,cursor:'pointer'}}>
+                        <button key={ex} onClick={()=>setSelectedExam(ex)} style={selectedExam===ex?{background:C.gold,color:'#000',border:'none',borderRadius:'10px',padding:'8px 14px',fontSize:'10px',fontWeight:900,cursor:'pointer'}:{background:C.surf2,color:C.muted,border:`1px solid ${C.border}`,borderRadius:'10px',padding:'8px 14px',fontSize:'10px',fontWeight:900,cursor:'pointer'}}>
                           {ex}
                         </button>
                       ))}
@@ -524,11 +524,11 @@ export default function AnalyticsPage() {
 
                     {/* Grade Selector */}
                     <div style={{display:'flex',gap:'8px',flexWrap:'wrap',marginBottom:'16px'}}>
-                      <button onClick={()=>setSelectedAcadGrade('__all__')} style={selectedAcadGrade==='__all__'?{background:C.gold,color:'#000',border:'none',borderRadius:'10px',padding:'8px 14px',fontSize:'9px',fontWeight:900,cursor:'pointer'}:{background:C.surf2,color:C.muted,border:`1px solid ${C.border}`,borderRadius:'10px',padding:'8px 14px',fontSize:'9px',fontWeight:900,cursor:'pointer'}}>
+                      <button onClick={()=>setSelectedAcadGrade('__all__')} style={selectedAcadGrade==='__all__'?{background:C.gold,color:'#000',border:'none',borderRadius:'10px',padding:'8px 14px',fontSize:'10px',fontWeight:900,cursor:'pointer'}:{background:C.surf2,color:C.muted,border:`1px solid ${C.border}`,borderRadius:'10px',padding:'8px 14px',fontSize:'10px',fontWeight:900,cursor:'pointer'}}>
                         All Grades
                       </button>
                       {grades.map(g => (
-                        <button key={g} onClick={()=>setSelectedAcadGrade(g)} style={selectedAcadGrade===g?{background:C.gold,color:'#000',border:'none',borderRadius:'10px',padding:'8px 14px',fontSize:'9px',fontWeight:900,cursor:'pointer'}:{background:C.surf2,color:C.muted,border:`1px solid ${C.border}`,borderRadius:'10px',padding:'8px 14px',fontSize:'9px',fontWeight:900,cursor:'pointer'}}>
+                        <button key={g} onClick={()=>setSelectedAcadGrade(g)} style={selectedAcadGrade===g?{background:C.gold,color:'#000',border:'none',borderRadius:'10px',padding:'8px 14px',fontSize:'10px',fontWeight:900,cursor:'pointer'}:{background:C.surf2,color:C.muted,border:`1px solid ${C.border}`,borderRadius:'10px',padding:'8px 14px',fontSize:'10px',fontWeight:900,cursor:'pointer'}}>
                           {g}
                         </button>
                       ))}
@@ -592,7 +592,7 @@ export default function AnalyticsPage() {
                       <Card><p style={{textAlign:'center',color:C.muted,fontSize:'12px'}}>No subject data.</p></Card>
                     )}
 
-                    <p style={{textAlign:'center',fontSize:'9px',color:C.muted,marginTop:'8px'}}>
+                    <p style={{textAlign:'center',fontSize:'10px',color:C.muted,marginTop:'8px'}}>
                       Based on {totalStudentsWithScores} student{totalStudentsWithScores!==1?'s':''} in selection
                     </p>
                   </>
@@ -619,11 +619,11 @@ export default function AnalyticsPage() {
                           <DonutChart percentage={rate} color={rate>=80?C.green:rate>=50?C.amber:C.red} size={100}/>
                           <div style={{flex:1,display:'flex',flexDirection:'column',gap:'12px'}}>
                             <div style={{background:`${C.green}15`,padding:'12px',borderRadius:'12px',border:`1px solid ${C.green}33`}}>
-                              <p style={{fontSize:'9px',color:C.green,fontWeight:900,textTransform:'uppercase',margin:'0 0 4px'}}>Paid Students</p>
+                              <p style={{fontSize:'10px',color:C.green,fontWeight:900,textTransform:'uppercase',margin:'0 0 4px'}}>Paid Students</p>
                               <p style={{fontSize:'20px',fontWeight:900,color:C.text,margin:0}}>{f.paid || 0}</p>
                             </div>
                             <div style={{background:`${C.amber}15`,padding:'12px',borderRadius:'12px',border:`1px solid ${C.amber}33`}}>
-                              <p style={{fontSize:'9px',color:C.amber,fontWeight:900,textTransform:'uppercase',margin:'0 0 4px'}}>Pending Students</p>
+                              <p style={{fontSize:'10px',color:C.amber,fontWeight:900,textTransform:'uppercase',margin:'0 0 4px'}}>Pending Students</p>
                               <p style={{fontSize:'20px',fontWeight:900,color:C.text,margin:0}}>{f.pending || 0}</p>
                             </div>
                           </div>
@@ -663,7 +663,7 @@ export default function AnalyticsPage() {
                         ].map((x,i) => (
                           <div key={i} style={{background:`${x.color}15`,border:`1px solid ${x.color}33`,borderRadius:'14px',padding:'16px 10px',textAlign:'center'}}>
                             <div style={{fontSize:'24px',fontWeight:900,color:x.color}}>{x.value}</div>
-                            <div style={{fontSize:'8px',color:C.text,textTransform:'uppercase',letterSpacing:'0.1em',marginTop:'6px',fontWeight:700}}>{x.label}</div>
+                            <div style={{fontSize:'10px',color:C.text,textTransform:'uppercase',letterSpacing:'0.1em',marginTop:'6px',fontWeight:700}}>{x.label}</div>
                           </div>
                         ))}
                       </div>
@@ -678,21 +678,21 @@ export default function AnalyticsPage() {
                                   <div>
                                     <p style={{fontSize:'14px',fontWeight:900,color:C.text,margin:'0 0 6px'}}>{l.Name}</p>
                                     <div style={{display:'flex',gap:'6px',alignItems:'center',flexWrap:'wrap'}}>
-                                      <span style={{fontSize:'9px',color:C.gold,background:'rgba(251,191,36,0.1)',padding:'3px 8px',borderRadius:'6px',fontWeight:700}}>{l.Leave_Type}</span>
+                                      <span style={{fontSize:'10px',color:C.gold,background:'rgba(251,191,36,0.1)',padding:'3px 8px',borderRadius:'6px',fontWeight:700}}>{l.Leave_Type}</span>
                                       {(l.Grade || l.Class) && (
-                                        <span style={{fontSize:'9px',color:C.cyan,background:'rgba(34,211,238,0.1)',padding:'3px 8px',borderRadius:'6px',fontWeight:700}}>
+                                        <span style={{fontSize:'10px',color:C.cyan,background:'rgba(34,211,238,0.1)',padding:'3px 8px',borderRadius:'6px',fontWeight:700}}>
                                           {l.Grade ? `G-${l.Grade}` : ''}{l.Grade && l.Class ? ' · ' : ''}{l.Class || ''}
                                         </span>
                                       )}
                                     </div>
                                   </div>
                                   <div style={{textAlign:'right'}}>
-                                    <span style={{fontSize:'9px',fontWeight:900,padding:'5px 14px',borderRadius:'99px',textTransform:'uppercase',
+                                    <span style={{fontSize:'10px',fontWeight:900,padding:'5px 14px',borderRadius:'99px',textTransform:'uppercase',
                                       background:l.Status==='Approved'?`${C.green}22`:l.Status==='Rejected'?`${C.red}22`:`${C.amber}22`,
                                       color:l.Status==='Approved'?C.green:l.Status==='Rejected'?C.red:C.amber}}>
                                       {l.Status}
                                     </span>
-                                    <p style={{fontSize:'16px',fontWeight:900,color:C.text,margin:'8px 0 0',lineHeight:1}}>{displayLeaveDays(l)} <span style={{fontSize:'9px',color:C.muted,fontWeight:600}}>Day{displayLeaveDays(l) > 1 ? 's' : ''}</span></p>
+                                    <p style={{fontSize:'16px',fontWeight:900,color:C.text,margin:'8px 0 0',lineHeight:1}}>{displayLeaveDays(l)} <span style={{fontSize:'10px',color:C.muted,fontWeight:600}}>Day{displayLeaveDays(l) > 1 ? 's' : ''}</span></p>
                                   </div>
                                 </div>
                                 <div style={{background:'rgba(0,0,0,0.3)',padding:'12px',borderRadius:'10px',border:`1px solid rgba(255,255,255,0.05)`}}>

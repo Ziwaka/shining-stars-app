@@ -144,10 +144,10 @@ export default function StudentTimetablePage() {
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}*{box-sizing:border-box}`}</style>
 
       <div style={S.header}>
-        <button onClick={() => router.push('/student')} style={{ background:'none', border:'none', color:'rgba(255,255,255,0.4)', cursor:'pointer', fontSize:'14px' }}>← Home</button>
+        <button onClick={() => router.push('/student')} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0, background:'none', border:'none', color:'rgba(255,255,255,0.4)', cursor:'pointer', fontSize:'14px' }}>← Home</button>
         <div style={{ textAlign:'center' }}>
           <p style={{ fontWeight:900, fontSize:'13px', textTransform:'uppercase', letterSpacing:'0.1em', margin:0 }}>Timetable</p>
-          <p style={{ fontSize:'9px', color:'rgba(255,255,255,0.25)', margin:0 }}>{user?.Grade ? `Grade ${user.Grade} ${user?.Class||user?.Section||user?.section||''}`.trim() : ''}</p>
+          <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.25)', margin:0 }}>{user?.Grade ? `Grade ${user.Grade} ${user?.Class||user?.Section||user?.section||''}`.trim() : ''}</p>
         </div>
         <div style={{ width:'40px' }}/>
       </div>
@@ -176,7 +176,7 @@ export default function StudentTimetablePage() {
                       color: isSel ? '#0f172a' : isToday ? '#fbbf24' : 'rgba(255,255,255,0.4)',
                       outline: isToday && !isSel ? '1px solid rgba(251,191,36,0.3)' : 'none' }}>
                     {DAYS_SHORT[idx] || day.slice(0,3)}
-                    {isToday && <div style={{ fontSize:'7px', marginTop:'2px', opacity:0.7 }}>TODAY</div>}
+                    {isToday && <div style={{ fontSize:'10px', marginTop:'2px', opacity:0.7 }}>TODAY</div>}
                   </button>
                 );
               })}
@@ -195,9 +195,9 @@ export default function StudentTimetablePage() {
 
                 if (isBreak) return (
                   <div key={i} style={{ display:'flex', alignItems:'center', gap:'12px', padding:'6px 8px' }}>
-                    <div style={{ fontSize:'9px', color:'rgba(255,255,255,0.15)', minWidth:'80px', textAlign:'right' }}>{p.start}–{p.end}</div>
+                    <div style={{ fontSize:'10px', color:'rgba(255,255,255,0.15)', minWidth:'80px', textAlign:'right' }}>{p.start}–{p.end}</div>
                     <div style={{ flex:1, height:'1px', background:'rgba(255,255,255,0.05)' }}/>
-                    <div style={{ fontSize:'9px', color:'rgba(255,255,255,0.15)', fontStyle:'italic' }}>{p.label}</div>
+                    <div style={{ fontSize:'10px', color:'rgba(255,255,255,0.15)', fontStyle:'italic' }}>{p.label}</div>
                     <div style={{ flex:1, height:'1px', background:'rgba(255,255,255,0.05)' }}/>
                   </div>
                 );
@@ -212,17 +212,17 @@ export default function StudentTimetablePage() {
                     opacity: isPast ? 0.5 : 1,
                   }}>
                     <div style={{ flexShrink:0, textAlign:'center', minWidth:'52px' }}>
-                      <div style={{ fontSize:'9px', color:'rgba(255,255,255,0.25)', marginBottom:'2px' }}>{p.start}</div>
-                      <div style={{ fontSize:'9px', color: isCurrent ? '#fbbf24' : 'rgba(255,255,255,0.2)', fontWeight:900 }}>{p.label}</div>
-                      <div style={{ fontSize:'9px', color:'rgba(255,255,255,0.25)' }}>{p.end}</div>
+                      <div style={{ fontSize:'10px', color:'rgba(255,255,255,0.25)', marginBottom:'2px' }}>{p.start}</div>
+                      <div style={{ fontSize:'10px', color: isCurrent ? '#fbbf24' : 'rgba(255,255,255,0.2)', fontWeight:900 }}>{p.label}</div>
+                      <div style={{ fontSize:'10px', color:'rgba(255,255,255,0.25)' }}>{p.end}</div>
                     </div>
                     <div style={{ flex:1 }}>
                       {c ? (
                         <>
                           <p style={{ fontWeight:900, fontSize:'13px', color: isCurrent ? '#fbbf24' : '#fff', margin:'0 0 3px' }}>{c.Subject}</p>
                           <div style={{ display:'flex', gap:'10px', flexWrap:'wrap' }}>
-                            {c.Teacher && <span style={{ fontSize:'9px', color:'rgba(255,255,255,0.3)' }}>👤 {c.Teacher}</span>}
-                            {c.Room    && <span style={{ fontSize:'9px', color:'rgba(255,255,255,0.3)' }}>🚪 {c.Room}</span>}
+                            {c.Teacher && <span style={{ fontSize:'10px', color:'rgba(255,255,255,0.3)' }}>👤 {c.Teacher}</span>}
+                            {c.Room    && <span style={{ fontSize:'10px', color:'rgba(255,255,255,0.3)' }}>🚪 {c.Room}</span>}
                           </div>
                         </>
                       ) : (
@@ -230,7 +230,7 @@ export default function StudentTimetablePage() {
                       )}
                     </div>
                     {isCurrent && (
-                      <div style={{ flexShrink:0, background:'#fbbf24', color:'#0f172a', fontSize:'8px', fontWeight:900, padding:'3px 8px', borderRadius:'99px', textTransform:'uppercase' }}>Now</div>
+                      <div style={{ flexShrink:0, background:'#fbbf24', color:'#0f172a', fontSize:'10px', fontWeight:900, padding:'3px 8px', borderRadius:'99px', textTransform:'uppercase' }}>Now</div>
                     )}
                   </div>
                 );
@@ -240,14 +240,14 @@ export default function StudentTimetablePage() {
             {Object.keys(cells).length > 0 && (<>
             {/* Full week grid (compact, hidden when the week is empty) */}
             <div style={S.card}>
-              <p style={{ fontSize:'9px', color:'rgba(255,255,255,0.25)', textTransform:'uppercase', letterSpacing:'0.15em', fontWeight:900, margin:'0 0 12px' }}>Weekly Overview</p>
+              <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.25)', textTransform:'uppercase', letterSpacing:'0.15em', fontWeight:900, margin:'0 0 12px' }}>Weekly Overview</p>
               <div style={{ overflowX:'auto' }}>
                 <table style={{ width:'100%', borderCollapse:'collapse', minWidth:'420px' }}>
                   <thead>
                     <tr>
-                      <th style={{ padding:'4px 6px', fontSize:'8px', color:'rgba(255,255,255,0.25)', textAlign:'left', fontWeight:900, letterSpacing:'0.1em', textTransform:'uppercase' }}>Period</th>
+                      <th style={{ padding:'4px 6px', fontSize:'10px', color:'rgba(255,255,255,0.25)', textAlign:'left', fontWeight:900, letterSpacing:'0.1em', textTransform:'uppercase' }}>Period</th>
                       {activeDays.map(d => (
-                        <th key={d} style={{ padding:'4px 6px', fontSize:'8px', color: d===todayDay?'#fbbf24':'rgba(255,255,255,0.25)', textAlign:'center', fontWeight:900, textTransform:'uppercase' }}>
+                        <th key={d} style={{ padding:'4px 6px', fontSize:'10px', color: d===todayDay?'#fbbf24':'rgba(255,255,255,0.25)', textAlign:'center', fontWeight:900, textTransform:'uppercase' }}>
                           {DAYS_SHORT[DAYS.indexOf(d)] || d.slice(0,3)}
                         </th>
                       ))}
@@ -256,13 +256,13 @@ export default function StudentTimetablePage() {
                   <tbody>
                     {periods.filter(p=>!p.isBreak).map((p,i) => (
                       <tr key={i}>
-                        <td style={{ padding:'4px 6px', fontSize:'8px', color:'rgba(255,255,255,0.3)', whiteSpace:'nowrap' }}>{p.label}</td>
+                        <td style={{ padding:'4px 6px', fontSize:'10px', color:'rgba(255,255,255,0.3)', whiteSpace:'nowrap' }}>{p.label}</td>
                         {activeDays.map(day => {
                           const c = cells[`${day}_${String(p.no)}`];
                           const isNow = day===todayDay && currentPeriod===p.no;
                           return (
                             <td key={day} style={{ padding:'4px 6px', textAlign:'center' }}>
-                              <div style={{ fontSize:'9px', fontWeight:900, color: isNow ? '#fbbf24' : c ? '#60a5fa' : 'rgba(255,255,255,0.1)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', maxWidth:'60px' }}>
+                              <div style={{ fontSize:'10px', fontWeight:900, color: isNow ? '#fbbf24' : c ? '#60a5fa' : 'rgba(255,255,255,0.1)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', maxWidth:'60px' }}>
                                 {c?.Subject?.split(' ')[0] || '—'}
                               </div>
                             </td>

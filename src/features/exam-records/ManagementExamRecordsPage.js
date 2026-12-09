@@ -9,7 +9,7 @@ const S = {
   header: { zIndex:40, background:'rgba(10,15,30,0.97)', backdropFilter:'blur(12px)', borderBottom:'1px solid rgba(255,255,255,0.07)', padding:'12px 16px', display:'flex', alignItems:'center', justifyContent:'space-between' },
   card:   { background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.08)', borderRadius:'16px', padding:'16px' },
   input:  { width:'100%', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)', borderRadius:'10px', padding:'8px 12px', color:'#fff', fontSize:'12px', outline:'none', boxSizing:'border-box', textAlign:'center' },
-  label:  { display:'block', fontSize:'9px', color:'rgba(255,255,255,0.35)', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:'6px' },
+  label:  { display:'block', fontSize:'10px', color:'rgba(255,255,255,0.35)', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:'6px' },
   select: { width:'100%', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)', borderRadius:'12px', padding:'10px 14px', color:'#fff', fontSize:'13px', outline:'none', boxSizing:'border-box', cursor:'pointer' },
   tabOn:  { background:'#fbbf24', color:'#0a0f1e', border:'none', borderRadius:'10px', padding:'7px 16px', fontSize:'10px', fontWeight:900, textTransform:'uppercase', cursor:'pointer', whiteSpace:'nowrap' },
   tabOff: { background:'rgba(255,255,255,0.06)', color:'rgba(255,255,255,0.4)', border:'none', borderRadius:'10px', padding:'7px 16px', fontSize:'10px', fontWeight:900, textTransform:'uppercase', cursor:'pointer', whiteSpace:'nowrap' },
@@ -650,9 +650,9 @@ export default function ExamRecordsPage() {
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}*{box-sizing:border-box}select,input{font-family:inherit}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}input[type=number]{-moz-appearance:textfield}::-webkit-scrollbar{height:4px;background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px}`}</style>
 
       <div style={S.header}>
-        <button onClick={()=>router.back()} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'14px'}}>← Back</button>
-        <div style={{textAlign:'center'}}><p style={{fontWeight:900,fontSize:'13px',textTransform:'uppercase',letterSpacing:'0.1em',margin:0}}>Exam Records</p><p style={{fontSize:'9px',color:'rgba(255,255,255,0.25)',textTransform:'uppercase',letterSpacing:'0.12em',margin:0}}>Shining Stars</p></div>
-        <button onClick={()=>fetchConfig(user)} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'18px'}}>↻</button>
+        <button onClick={()=>router.back()} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'14px'}}>← Back</button>
+        <div style={{textAlign:'center'}}><p style={{fontWeight:900,fontSize:'13px',textTransform:'uppercase',letterSpacing:'0.1em',margin:0}}>Exam Records</p><p style={{fontSize:'10px',color:'rgba(255,255,255,0.6)',textTransform:'uppercase',letterSpacing:'0.12em',margin:0}}>Shining Stars</p></div>
+        <button onClick={()=>fetchConfig(user)} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:'18px'}}>↻</button>
       </div>
 
       <div style={{ flex: 1, overflowY: 'auto', WebkitOverflowScrolling: 'touch', paddingBottom: '80px' }}>
@@ -688,16 +688,16 @@ export default function ExamRecordsPage() {
                       <div style={{ ...S.card, marginBottom: '8px' }}>
                         <p style={{ ...S.label, marginBottom: '8px', color: '#fbbf24' }}>Max Score per Subject</p>
                         <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(displaySubjects.length, 4)},1fr)`, gap: '6px' }}>
-                          {displaySubjects.map(sub => <div key={sub}><label style={{ ...S.label, fontSize: '8px' }}>{sub}</label><input type="number" value={maxScores[sub] || '100'} onChange={e => setMaxScores(p => ({ ...p, [sub]: e.target.value }))} style={S.input} /></div>)}
+                          {displaySubjects.map(sub => <div key={sub}><label style={{ ...S.label, fontSize: '10px' }}>{sub}</label><input type="number" value={maxScores[sub] || '100'} onChange={e => setMaxScores(p => ({ ...p, [sub]: e.target.value }))} style={S.input} /></div>)}
                         </div>
                       </div>
                       <div style={{ overflowX: 'auto', marginBottom: '12px' }}>
                         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px' }}>
                           <thead><tr style={{ background: 'rgba(255,255,255,0.04)' }}>
-                            <th style={{ padding: '8px 10px', textAlign: 'left', color: 'rgba(255,255,255,0.4)', fontWeight: 900, fontSize: '9px', textTransform: 'uppercase', whiteSpace: 'nowrap', borderBottom: '1px solid rgba(255,255,255,0.08)', position: 'sticky', left: 0, background: 'rgba(10,15,30,0.98)', zIndex: 5 }}>Name</th>
-                            {displaySubjects.map(sub => <th key={sub} style={{ padding: '8px 6px', textAlign: 'center', color: 'rgba(255,255,255,0.4)', fontWeight: 900, fontSize: '9px', textTransform: 'uppercase', whiteSpace: 'nowrap', borderBottom: '1px solid rgba(255,255,255,0.08)', minWidth: '64px' }}>{sub}</th>)}
-                            <th style={{ padding: '8px 6px', textAlign: 'center', color: 'rgba(255,255,255,0.3)', fontSize: '9px', borderBottom: '1px solid rgba(255,255,255,0.08)', whiteSpace: 'nowrap' }}>Total</th>
-                            <th style={{ padding: '8px 6px', textAlign: 'center', color: 'rgba(251,191,36,0.6)', fontWeight: 900, fontSize: '9px', borderBottom: '1px solid rgba(251,191,36,0.2)', whiteSpace: 'nowrap' }}>🏆 Rank</th>
+                            <th style={{ padding: '8px 10px', textAlign: 'left', color: 'rgba(255,255,255,0.4)', fontWeight: 900, fontSize: '10px', textTransform: 'uppercase', whiteSpace: 'nowrap', borderBottom: '1px solid rgba(255,255,255,0.08)', position: 'sticky', left: 0, background: 'rgba(10,15,30,0.98)', zIndex: 5 }}>Name</th>
+                            {displaySubjects.map(sub => <th key={sub} style={{ padding: '8px 6px', textAlign: 'center', color: 'rgba(255,255,255,0.4)', fontWeight: 900, fontSize: '10px', textTransform: 'uppercase', whiteSpace: 'nowrap', borderBottom: '1px solid rgba(255,255,255,0.08)', minWidth: '64px' }}>{sub}</th>)}
+                            <th style={{ padding: '8px 6px', textAlign: 'center', color: 'rgba(255,255,255,0.3)', fontSize: '10px', borderBottom: '1px solid rgba(255,255,255,0.08)', whiteSpace: 'nowrap' }}>Total</th>
+                            <th style={{ padding: '8px 6px', textAlign: 'center', color: 'rgba(251,191,36,0.6)', fontWeight: 900, fontSize: '10px', borderBottom: '1px solid rgba(251,191,36,0.2)', whiteSpace: 'nowrap' }}>🏆 Rank</th>
                           </tr></thead>
                           <tbody>
                             {studentsWithData.length === 0 ? (
@@ -720,7 +720,7 @@ export default function ExamRecordsPage() {
                                   <tr key={sid} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)', background: i % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.015)' }}>
                                     <td style={{ padding: '6px 10px', position: 'sticky', left: 0, background: i % 2 === 0 ? '#0a0f1e' : 'rgba(255,255,255,0.015)', zIndex: 4 }}>
                                       <p style={{ fontWeight: 700, fontSize: '11px', color: '#fff', margin: 0, whiteSpace: 'nowrap' }}>{name}</p>
-                                      <p style={{ fontSize: '8px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>{sid}</p>
+                                      <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>{sid}</p>
                                     </td>
                                     {displaySubjects.map(sub => {
                                       const val = row[sub] !== undefined ? row[sub] : '';
@@ -730,15 +730,15 @@ export default function ExamRecordsPage() {
                                       const isDist = pct !== null ? getDistinction(sub, pct) : false;
                                       return (<td key={sub} style={{ padding: '4px 4px', textAlign: 'center' }}>
                                         <input type="number" value={val} onChange={e => handleBulkChange(sid, sub, e.target.value)} min="0" max={maxScores[sub] || 100} style={{ ...S.input, width: '58px', borderColor: isFail ? 'rgba(239,68,68,0.5)' : val !== '' ? 'rgba(134,239,172,0.3)' : 'rgba(255,255,255,0.12)', color: isFail ? '#f87171' : val !== '' ? '#86efac' : '#fff' }} />
-                                        {isDist && <span style={{ fontSize: '8px', color: '#fbbf24', display: 'block' }}>⭐</span>}
+                                        {isDist && <span style={{ fontSize: '10px', color: '#fbbf24', display: 'block' }}>⭐</span>}
                                       </td>);
                                     })}
                                     <td style={{ padding: '6px 8px', textAlign: 'center' }}>
                                       {totScore > 0 && (
                                         <div>
                                           <span style={{ fontWeight: 900, fontSize: '15px', color: '#fff' }}>{totScore}</span>
-                                          <p style={{ fontSize: '8px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>/{totMax}</p>
-                                          {failCount > 0 && <p style={{ fontSize: '8px', color: '#f87171', margin: 0 }}>{failCount}F</p>}
+                                          <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>/{totMax}</p>
+                                          {failCount > 0 && <p style={{ fontSize: '10px', color: '#f87171', margin: 0 }}>{failCount}F</p>}
                                         </div>
                                       )}
                                     </td>
@@ -809,18 +809,18 @@ export default function ExamRecordsPage() {
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
                           <div><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <span style={{ fontWeight: 900, fontSize: '13px', color: '#fff' }}>{stu.Name}</span>
-                            {stu.Section && <span style={{ fontSize: '8px', padding: '1px 8px', borderRadius: '99px', background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.4)' }}>{stu.Section}</span>}
-                            {allDistinction && <span style={{ fontSize: '8px', padding: '1px 8px', borderRadius: '99px', background: 'rgba(251,191,36,0.2)', color: '#fbbf24', fontWeight: 900 }}>🏆 All Distinction</span>}
-                          </div><p style={{ fontSize: '9px', color: 'rgba(255,255,255,0.3)', margin: '2px 0 0' }}>{stu.Student_ID}</p></div>
-                          <div style={{ textAlign: 'right' }}><div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>{stu.rank && <span style={{ fontSize: '9px', color: 'rgba(255,255,255,0.4)' }}>Rank {stu.rank}</span>}<span style={{ fontWeight: 900, fontSize: '22px', color: GRADE_COLOR[overallGrade] || '#fff' }}>{overallGrade}</span></div><p style={{ fontSize: '9px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>{totalPct}% · {stu.totalScore}/{stu.totalMax}</p></div>
+                            {stu.Section && <span style={{ fontSize: '10px', padding: '1px 8px', borderRadius: '99px', background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.4)' }}>{stu.Section}</span>}
+                            {allDistinction && <span style={{ fontSize: '10px', padding: '1px 8px', borderRadius: '99px', background: 'rgba(251,191,36,0.2)', color: '#fbbf24', fontWeight: 900 }}>🏆 All Distinction</span>}
+                          </div><p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)', margin: '2px 0 0' }}>{stu.Student_ID}</p></div>
+                          <div style={{ textAlign: 'right' }}><div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>{stu.rank && <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.4)' }}>Rank {stu.rank}</span>}<span style={{ fontWeight: 900, fontSize: '22px', color: GRADE_COLOR[overallGrade] || '#fff' }}>{overallGrade}</span></div><p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>{totalPct}% · {stu.totalScore}/{stu.totalMax}</p></div>
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(90px,1fr))', gap: '5px' }}>
                           {Object.entries(stu.subjects || {}).map(([sub, v]) => {
                             const isDist = getDistinction(sub, v.pct);
                             return (<div key={sub} style={{ background: 'rgba(255,255,255,0.03)', border: `1px solid ${v.result === 'Fail' ? 'rgba(239,68,68,0.2)' : isDist ? 'rgba(251,191,36,0.3)' : 'rgba(255,255,255,0.06)'}`, borderRadius: '8px', padding: '6px 8px', textAlign: 'center' }}>
-                              <p style={{ fontSize: '8px', color: 'rgba(255,255,255,0.35)', margin: '0 0 2px', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>{sub}</p>
+                              <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.35)', margin: '0 0 2px', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>{sub}</p>
                               <p style={{ fontWeight: 900, fontSize: '14px', color: GRADE_COLOR[v.grade] || '#fff', margin: 0 }}>{v.grade} {isDist && '⭐'}</p>
-                              <p style={{ fontSize: '9px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>{v.score}/{v.max}</p>
+                              <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>{v.score}/{v.max}</p>
                             </div>);
                           })}
                         </div>
@@ -844,9 +844,9 @@ export default function ExamRecordsPage() {
                         const allDist = Object.entries(stu.subjects || {}).every(([sub, v]) => getDistinction(sub, v.pct));
                         return (<div key={stu.Student_ID || i} style={{ ...S.card, display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px', background: isTop3 ? 'rgba(251,191,36,0.05)' : 'rgba(255,255,255,0.03)', border: isTop3 ? '1px solid rgba(251,191,36,0.15)' : '1px solid rgba(255,255,255,0.07)' }}>
                           <div style={{ flexShrink: 0, width: '36px', textAlign: 'center' }}>{stu.rank <= 3 ? <span style={{ fontSize: '22px' }}>{RANK_ICONS[(stu.rank || 1) - 1]}</span> : <span style={{ fontWeight: 900, fontSize: '16px', color: 'rgba(255,255,255,0.3)' }}>{stu.rank}</span>}</div>
-                          <div style={{ flex: 1, minWidth: 0 }}><div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><span style={{ fontWeight: 900, fontSize: '13px', color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{stu.Name}</span>{stu.Section && <span style={{ fontSize: '8px', color: 'rgba(255,255,255,0.3)', flexShrink: 0 }}>{stu.Section}</span>}{allDist && <span style={{ fontSize: '8px', color: '#fbbf24' }}>⭐</span>}</div>
-                            <div style={{ display: 'flex', gap: '8px', marginTop: '2px', flexWrap: 'wrap' }}><span style={{ fontSize: '9px', color: 'rgba(255,255,255,0.3)' }}>Total: {stu.totalScore}/{stu.totalMax}</span>{failCount > 0 && <span style={{ fontSize: '9px', color: '#f87171', fontWeight: 900 }}>{failCount} Fail</span>}</div></div>
-                          <div style={{ textAlign: 'right', flexShrink: 0 }}><span style={{ fontWeight: 900, fontSize: '20px', color: GRADE_COLOR[lg] || '#fff' }}>{lg}</span><p style={{ fontSize: '9px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>{totalPct}%</p></div>
+                          <div style={{ flex: 1, minWidth: 0 }}><div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><span style={{ fontWeight: 900, fontSize: '13px', color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{stu.Name}</span>{stu.Section && <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)', flexShrink: 0 }}>{stu.Section}</span>}{allDist && <span style={{ fontSize: '10px', color: '#fbbf24' }}>⭐</span>}</div>
+                            <div style={{ display: 'flex', gap: '8px', marginTop: '2px', flexWrap: 'wrap' }}><span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)' }}>Total: {stu.totalScore}/{stu.totalMax}</span>{failCount > 0 && <span style={{ fontSize: '10px', color: '#f87171', fontWeight: 900 }}>{failCount} Fail</span>}</div></div>
+                          <div style={{ textAlign: 'right', flexShrink: 0 }}><span style={{ fontWeight: 900, fontSize: '20px', color: GRADE_COLOR[lg] || '#fff' }}>{lg}</span><p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>{totalPct}%</p></div>
                         </div>);
                       })}</div>}
                 </div>
@@ -861,7 +861,7 @@ export default function ExamRecordsPage() {
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' }}><div><label style={S.label}>Score</label><input type="number" value={editRow.Score} onChange={e => setEditRow(p => ({ ...p, Score: e.target.value }))} style={{ ...S.input, textAlign: 'left', padding: '10px 14px' }} /></div><div><label style={S.label}>Max Score</label><input type="number" value={editRow.Max_Score} onChange={e => setEditRow(p => ({ ...p, Max_Score: e.target.value }))} style={{ ...S.input, textAlign: 'left', padding: '10px 14px' }} /></div></div>
                     <div style={{ marginBottom: '10px' }}><label style={S.label}>Remark</label><input value={editRow.Remark || ''} onChange={e => setEditRow(p => ({ ...p, Remark: e.target.value }))} style={{ ...S.input, textAlign: 'left', padding: '10px 14px' }} /></div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}><button onClick={() => setEditRow(null)} style={{ background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.5)', border: 'none', borderRadius: '12px', padding: '10px', fontWeight: 900, cursor: 'pointer' }}>Cancel</button><button onClick={handleUpdateEdit} disabled={saving} style={{ background: '#fbbf24', color: '#0a0f1e', border: 'none', borderRadius: '12px', padding: '10px', fontWeight: 900, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.5 : 1 }}>{saving ? 'Saving...' : '💾 Update'}</button></div></div>)}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>{rankList.flatMap(stu => Object.entries(stu.subjects || {}).map(([sub, v]) => ({ ...v, Student_ID: stu.Student_ID, Name: stu.Name, Section: stu.Section, Subject: sub }))).map((row, i) => <button key={i} onClick={() => setEditRow({ ...row, Remark: '' })} style={{ ...S.card, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', textAlign: 'left', border: `1px solid ${row.result === 'Fail' ? 'rgba(239,68,68,0.2)' : 'rgba(255,255,255,0.07)'}` }}><div><p style={{ fontWeight: 900, fontSize: '12px', color: '#fff', margin: 0 }}>{row.Name}</p><p style={{ fontSize: '9px', color: 'rgba(255,255,255,0.35)', margin: '2px 0 0' }}>{row.Subject}</p></div><div style={{ textAlign: 'right' }}><span style={{ fontWeight: 900, fontSize: '16px', color: GRADE_COLOR[row.grade] || '#fff' }}>{row.grade}</span><p style={{ fontSize: '9px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>{row.score}/{row.max} · {row.pct}%</p></div></button>)}</div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>{rankList.flatMap(stu => Object.entries(stu.subjects || {}).map(([sub, v]) => ({ ...v, Student_ID: stu.Student_ID, Name: stu.Name, Section: stu.Section, Subject: sub }))).map((row, i) => <button key={i} onClick={() => setEditRow({ ...row, Remark: '' })} style={{ ...S.card, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', textAlign: 'left', border: `1px solid ${row.result === 'Fail' ? 'rgba(239,68,68,0.2)' : 'rgba(255,255,255,0.07)'}` }}><div><p style={{ fontWeight: 900, fontSize: '12px', color: '#fff', margin: 0 }}>{row.Name}</p><p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.35)', margin: '2px 0 0' }}>{row.Subject}</p></div><div style={{ textAlign: 'right' }}><span style={{ fontWeight: 900, fontSize: '16px', color: GRADE_COLOR[row.grade] || '#fff' }}>{row.grade}</span><p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>{row.score}/{row.max} · {row.pct}%</p></div></button>)}</div>
                 </div>
               )}
             </>

@@ -117,7 +117,8 @@ export default function AnalysisPage() {
     getTodayAbsentUsers,
     getTodayAbsentCount,
     highRiskUsers,
-    topAbsentees
+    topAbsentees,
+    getDuplicates
   } = useLeaveData();
   
   const [selectedUser, setSelectedUser] = useState(null);
@@ -457,6 +458,7 @@ export default function AnalysisPage() {
                 const userStat = statsList.find(s => s.id === l.User_ID || s.name === l.Name);
                 const userForModal = userStat ? { ...userStat, id: l.User_ID, name: l.Name } : null;
                 const mmName = getMyanmarName(l.User_ID, l.Name);
+                const dups = getDuplicates(l);
                 return (
                   <div 
                     key={i} 
@@ -473,7 +475,13 @@ export default function AnalysisPage() {
                     <div className="flex gap-2 mb-4 flex-wrap">
                       <span className="text-[10px] bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-black tracking-widest">ID: {l.User_ID}</span>
                       <span className={`text-[10px] px-2.5 py-1 rounded-lg font-black uppercase tracking-widest ${l.User_Type==='STUDENT'?'bg-indigo-100 text-indigo-700':'bg-amber-100 text-amber-700'}`}>{l.User_Type}</span>
+                      {dups.length > 0 && (
+                        <span className="text-[10px] px-2.5 py-1 rounded-lg font-black uppercase tracking-widest bg-amber-100 text-amber-700">⚠️ DUPLICATE</span>
+                      )}
                     </div>
+                    {dups.length > 0 && (
+                      <p className="text-[10px] font-bold text-amber-700 mb-3">{`ရက်ထပ်နေသည်: ${dups[0].Leave_Type} ${formatDateDisplay(dups[0].Start_Date)}${dups[0].End_Date && formatMMDate(dups[0].End_Date) !== formatMMDate(dups[0].Start_Date) ? ` → ${formatDateDisplay(dups[0].End_Date)}` : ''} (${dups[0].Status})${dups.length > 1 ? ` +${dups.length - 1} ခု` : ''}`}</p>
+                    )}
                     <div className="bg-white p-4 rounded-2xl border border-slate-100">
                       <p className="text-[13px] text-slate-600 italic leading-relaxed font-medium">&quot;{l.Reason || "No reason specified"}&quot;</p>
                       {l.Remark && l.Remark !== '-' && l.Remark !== '' && (

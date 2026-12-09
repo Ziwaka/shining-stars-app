@@ -137,7 +137,7 @@ export default function StudentHome() {
             </div>
           ) : (
             <>
-              <p style={{ fontSize:'9px', color:'rgba(255,255,255,0.60)',
+              <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.60)',
                           textTransform:'uppercase', letterSpacing:'0.22em',
                           margin:'0 0 5px', fontWeight:700 }}>
                 Welcome back
@@ -175,7 +175,7 @@ export default function StudentHome() {
             borderLeft:'4px solid #dc2626',
             borderRadius:'14px', padding:'12px 14px',
           }}>
-            <span style={{ background:'#dc2626', color:'#fff', fontSize:'8px',
+            <span style={{ background:'#dc2626', color:'#fff', fontSize:'10px',
                            fontWeight:800, padding:'2px 8px', borderRadius:'99px',
                            textTransform:'uppercase', display:'inline-block',
                            marginBottom:'6px' }}>
@@ -202,7 +202,7 @@ export default function StudentHome() {
                             color: unpaidFees.length > 0 ? '#DC2626' : '#059669' }}>
                 {unpaidFees.length > 0 ? unpaidFees.length : '✓'}
               </div>
-              <div style={{ fontSize:'9px', color:C.muted, textTransform:'uppercase',
+              <div style={{ fontSize:'10px', color:C.mid, textTransform:'uppercase',
                             letterSpacing:'0.1em', marginTop:'3px', fontWeight:700 }}>
                 {unpaidFees.length > 0 ? 'Pending Fees' : 'Fees Clear'}
               </div>
@@ -216,7 +216,7 @@ export default function StudentHome() {
               <div style={{ fontSize:'24px', fontWeight:900, color:'#4338CA' }}>
                 {announcements.length}
               </div>
-              <div style={{ fontSize:'9px', color:C.muted, textTransform:'uppercase',
+              <div style={{ fontSize:'10px', color:C.mid, textTransform:'uppercase',
                             letterSpacing:'0.1em', marginTop:'3px', fontWeight:700 }}>
                 Announcements
               </div>
@@ -226,7 +226,7 @@ export default function StudentHome() {
 
         {/* ── Quick Access nav cards ── */}
         <div>
-          <p style={{ fontSize:'9px', color:C.muted, textTransform:'uppercase',
+          <p style={{ fontSize:'10px', color:C.mid, textTransform:'uppercase',
                       letterSpacing:'0.18em', fontWeight:800, margin:'0 0 10px' }}>
             Quick Access
           </p>
@@ -266,15 +266,15 @@ export default function StudentHome() {
         {/* ── Announcements list ── */}
         {!loading && announcements.length === 0 && (
           <div>
-            <p style={{ fontSize:'9px', color:C.muted, textTransform:'uppercase', letterSpacing:'0.18em', fontWeight:800, margin:'0 0 10px' }}>
+            <p style={{ fontSize:'10px', color:C.mid, textTransform:'uppercase', letterSpacing:'0.18em', fontWeight:800, margin:'0 0 10px' }}>
               📢 ကြေညာချက်များ
             </p>
-            <p style={{ fontSize:'11px', color:C.muted, margin:0, textAlign:'center', padding:'16px 0' }}>ကြေညာချက် မရှိသေးပါ</p>
+            <p style={{ fontSize:'11px', color:C.mid, margin:0, textAlign:'center', padding:'16px 0' }}>ကြေညာချက် မရှိသေးပါ</p>
           </div>
         )}
         {announcements.length > 0 && (
           <div>
-            <p style={{ fontSize:'9px', color:C.muted, textTransform:'uppercase',
+            <p style={{ fontSize:'10px', color:C.mid, textTransform:'uppercase',
                         letterSpacing:'0.18em', fontWeight:800, margin:'0 0 10px' }}>
               📢 ကြေညာချက်များ
             </p>
@@ -294,7 +294,7 @@ export default function StudentHome() {
                       <p style={{ fontWeight:800, fontSize:'12px', color:C.ink, margin:0 }}>
                         {a.Title}
                       </p>
-                      <span style={{ fontSize:'9px', color:C.faint, flexShrink:0 }}>{a.Date}</span>
+                      <span style={{ fontSize:'10px', color:C.mid, flexShrink:0 }}>{a.Date}</span>
                     </div>
                     <p style={{ fontSize:'11px', color:C.mid, margin:0, lineHeight:1.5,
                                 overflow:'hidden', display:'-webkit-box',
@@ -311,7 +311,7 @@ export default function StudentHome() {
         {/* ── Pending fees ── */}
         {unpaidFees.length > 0 && (
           <div>
-            <p style={{ fontSize:'9px', color:C.muted, textTransform:'uppercase',
+            <p style={{ fontSize:'10px', color:C.mid, textTransform:'uppercase',
                         letterSpacing:'0.18em', fontWeight:800, margin:'0 0 10px' }}>
               ⏳ Pending Fees
             </p>
@@ -328,7 +328,7 @@ export default function StudentHome() {
                                  margin:'0 0 2px' }}>
                       {f.Fee_Category || f.Fee_Type || f.Description || 'Fee'}
                     </p>
-                    <p style={{ fontSize:'9px', color:C.muted, margin:0 }}>
+                    <p style={{ fontSize:'10px', color:C.mid, margin:0 }}>
                       Due: {f.Next_Due_Date || f.Due_Date || '—'}
                     </p>
                   </div>
@@ -336,7 +336,7 @@ export default function StudentHome() {
                     <p style={{ fontWeight:900, fontSize:'13px', color:'#DC2626', margin:'0 0 3px' }}>
                       {Number(f.Next_Due_Amount||f.Amount||0).toLocaleString()} ks
                     </p>
-                    <span style={{ fontSize:'8px', padding:'2px 8px', borderRadius:'99px',
+                    <span style={{ fontSize:'10px', padding:'2px 8px', borderRadius:'99px',
                                    background:'rgba(220,38,38,0.10)',
                                    color:'#DC2626', fontWeight:800 }}>
                       Pending

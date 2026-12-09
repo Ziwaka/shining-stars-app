@@ -85,7 +85,7 @@ export default function DashboardLayout({ children }) {
               <p style={{ color: '#fff', fontSize: 13, fontWeight: 800, margin: 0, letterSpacing: '0.04em' }}>
                 SHINING STARS
               </p>
-              <p style={{ fontSize: 8, color: 'rgba(255,255,255,0.55)', margin: '2px 0 0',
+              <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.55)', margin: '2px 0 0',
                           textTransform: 'uppercase', letterSpacing: '0.2em', fontWeight: 700 }}>
                 Staff Portal
               </p>
@@ -144,7 +144,7 @@ export default function DashboardLayout({ children }) {
                   {item.icon}
                 </span>
                 <span style={{
-                  fontSize: 7, textTransform: 'uppercase', letterSpacing: '0.05em',
+                  fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.05em',
                   fontWeight: 800,
                   color: isActive ? '#fbbf24' : 'rgba(255,255,255,0.6)',
                 }}>
@@ -204,7 +204,7 @@ export default function DashboardLayout({ children }) {
             SHINING STARS
           </h2>
           <p style={{
-            fontSize: 9, color: 'rgba(255,255,255,0.45)', margin: 0,
+            fontSize: 10, color: 'rgba(255,255,255,0.45)', margin: 0,
             textTransform: 'uppercase', letterSpacing: '0.18em', fontWeight: 700,
           }}>
             Staff Portal

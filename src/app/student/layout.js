@@ -49,7 +49,7 @@ export default function StudentMasterLayout({ children }) {
                         margin:0, letterSpacing:'0.04em' }}>
               Shining Stars - Ma Thwe
             </p>
-            <p style={{ fontSize:'8px', color:'#9E9ECA', margin:0,
+            <p style={{ fontSize:'10px', color:'#4C4A8E', margin:0,
                         textTransform:'uppercase', letterSpacing:'0.18em', fontWeight:700 }}>
               Student Portal
             </p>
@@ -60,7 +60,7 @@ export default function StudentMasterLayout({ children }) {
           background:'rgba(158,158,202,0.15)',
           border:'1px solid rgba(158,158,202,0.35)',
           borderRadius:'10px', padding:'6px 12px',
-          color:'#6B6BA8', fontSize:'10px', fontWeight:700,
+          color:'#4C4A8E', fontSize:'10px', fontWeight:700,
           cursor:'pointer', letterSpacing:'0.05em',
         }}>
           Logout ⏻
@@ -110,9 +110,9 @@ export default function StudentMasterLayout({ children }) {
                 </span>
               </div>
               <span style={{
-                fontSize:'8px', fontWeight:800, textTransform:'uppercase',
+                fontSize:'10px', fontWeight:800, textTransform:'uppercase',
                 letterSpacing:'0.07em',
-                color: active ? '#4C4A8E' : '#9E9ECA',
+                color: active ? '#4C4A8E' : '#4C4A8E',
               }}>
                 {item.label}
               </span>

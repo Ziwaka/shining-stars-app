@@ -43,7 +43,7 @@ export default function MaintenancePage() {
   return (
     <div style={styles.page}>
       <div style={styles.header}>
-        <button onClick={() => router.back()} style={{ background:'none', border:'none', color:'rgba(255,255,255,0.5)', fontSize:'16px', cursor:'pointer' }}>← Back</button>
+        <button onClick={() => router.back()} style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0, background:'none', border:'none', color:'rgba(255,255,255,0.5)', fontSize:'16px', cursor:'pointer' }}>← Back</button>
         <h2 style={{ fontSize:'16px', fontWeight:900, textTransform:'uppercase', margin:0 }}>🛠️ Maintenance</h2>
         <div style={{ width:'24px' }} />
       </div>
@@ -76,9 +76,9 @@ export default function MaintenancePage() {
               <textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})} placeholder="Describe the issue..." required rows="4" style={{...styles.input, resize:'vertical'}} />
             </div>
 
-            <div style={{ marginBottom:'20px', display:'flex', alignItems:'center', gap:'10px' }}>
+            <div style={{ marginBottom:'20px', display:'flex', alignItems:'center', gap:'10px', minHeight:'44px' }}>
               <input type="checkbox" id="urgent" checked={form.urgent} onChange={e => setForm({...form, urgent: e.target.checked})} style={{ width:'18px', height:'18px' }} />
-              <label htmlFor="urgent" style={{ fontSize:'13px', color:'rgba(255,255,255,0.8)' }}>Urgent (requires immediate attention)</label>
+              <label htmlFor="urgent" style={{ fontSize:'13px', color:'rgba(255,255,255,0.8)', paddingTop:'12px', paddingBottom:'12px' }}>Urgent (requires immediate attention)</label>
             </div>
 
             <button type="submit" style={styles.btn}>Submit Request</button>

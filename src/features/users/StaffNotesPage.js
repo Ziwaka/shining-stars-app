@@ -189,12 +189,12 @@ export default function RegistryNotes() {
     <div className="h-screen flex flex-col bg-[#F8FAFC] font-black text-slate-900 overflow-hidden">
       {/* ── HEADER ── */}
       <div className="shrink-0 bg-slate-900 border-b-[8px] border-[#fbbf24] px-6 py-4 flex items-center justify-between z-10 shadow-xl">
-        <button onClick={() => router.push('/staff')} className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white hover:bg-[#fbbf24] hover:text-slate-900 transition-colors text-lg">←</button>
+        <button onClick={() => router.push('/staff')} className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center text-white hover:bg-[#fbbf24] hover:text-slate-900 transition-colors text-lg">←</button>
         <div className="text-center">
           <h1 className="text-white text-lg uppercase tracking-widest italic">Registry Notes</h1>
           <p className="text-[#fbbf24] text-[10px] uppercase tracking-[0.2em]">ကျောင်းသား မှတ်တမ်းများ</p>
         </div>
-        <button onClick={fetchData} className="w-10 h-10 rounded-xl bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition-colors text-lg">↻</button>
+        <button onClick={fetchData} className="w-11 h-11 rounded-xl bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition-colors text-lg">↻</button>
       </div>
 
       {msg && <div className={`fixed top-24 left-1/2 -translate-x-1/2 px-6 py-2 rounded-full text-xs text-white z-50 shadow-2xl uppercase tracking-widest ${msg.type === 'error' ? 'bg-rose-600' : 'bg-emerald-500'}`}>{msg.text}</div>}
@@ -322,7 +322,7 @@ export default function RegistryNotes() {
                             </div>
                             <div className="text-right shrink-0 pl-2">
                               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{formatDateDisplay(note.Date)}</p>
-                              <span className={`inline-block mt-2 text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg border ${cat.bg} ${cat.color}`}>{cat.nameEn}</span>
+                              <span className={`inline-block mt-2 text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg border ${cat.bg} ${cat.color}`}>{cat.nameEn}</span>
                             </div>
                           </div>
                           <div className="bg-white p-4 rounded-2xl border border-slate-100 mb-3 shadow-sm">
@@ -331,8 +331,8 @@ export default function RegistryNotes() {
                             </p>
                           </div>
                           <div className="flex justify-end items-center gap-2">
-                            <span className="text-[8px] text-slate-400 uppercase tracking-widest font-black">Recorded by</span>
-                            <span className="text-[9px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded uppercase font-black">{note.Recorded_By || 'Unknown'}</span>
+                            <span className="text-[10px] text-slate-400 uppercase tracking-widest font-black">Recorded by</span>
+                            <span className="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded uppercase font-black">{note.Recorded_By || 'Unknown'}</span>
                           </div>
                         </div>
                       );

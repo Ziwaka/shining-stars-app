@@ -87,7 +87,7 @@ export default function StudentHome() {
         {urgentAnn.length > 0 && (
           <div style={{ background:'rgba(239,68,68,0.1)', border:'1px solid rgba(239,68,68,0.3)', borderLeft:'5px solid #dc2626', borderRadius:'14px', padding:'12px 14px' }}>
             <div style={{ display:'flex', alignItems:'center', gap:'8px', marginBottom:'6px' }}>
-              <span style={{ background:'#dc2626', color:'#fff', fontSize:'8px', fontWeight:900, padding:'2px 8px', borderRadius:'99px', textTransform:'uppercase' }}>🚨 Urgent</span>
+              <span style={{ background:'#dc2626', color:'#fff', fontSize:'10px', fontWeight:900, padding:'2px 8px', borderRadius:'99px', textTransform:'uppercase' }}>🚨 Urgent</span>
             </div>
             <p style={{ fontWeight:900, fontSize:'13px', color:'#fff', margin:'0 0 3px' }}>{urgentAnn[0].Title}</p>
             <p style={{ fontSize:'11px', color:'rgba(255,255,255,0.5)', margin:0 }}>{urgentAnn[0].Message}</p>
@@ -101,20 +101,20 @@ export default function StudentHome() {
               <div style={{ fontSize:'22px', fontWeight:900, color: unpaidFees.length > 0 ? '#fbbf24' : '#34d399' }}>
                 {unpaidFees.length > 0 ? unpaidFees.length : '✓'}
               </div>
-              <div style={{ fontSize:'9px', color:'rgba(255,255,255,0.3)', textTransform:'uppercase', letterSpacing:'0.1em', marginTop:'2px' }}>
+              <div style={{ fontSize:'10px', color:'rgba(255,255,255,0.3)', textTransform:'uppercase', letterSpacing:'0.1em', marginTop:'2px' }}>
                 {unpaidFees.length > 0 ? 'Pending Fees' : 'Fees Clear'}
               </div>
             </div>
             <div style={{ ...S.card, textAlign:'center' }}>
               <div style={{ fontSize:'22px', fontWeight:900, color:'#60a5fa' }}>{announcements.length}</div>
-              <div style={{ fontSize:'9px', color:'rgba(255,255,255,0.3)', textTransform:'uppercase', letterSpacing:'0.1em', marginTop:'2px' }}>Announcements</div>
+              <div style={{ fontSize:'10px', color:'rgba(255,255,255,0.3)', textTransform:'uppercase', letterSpacing:'0.1em', marginTop:'2px' }}>Announcements</div>
             </div>
           </div>
         )}
 
         {/* NAV CARDS */}
         <div>
-          <p style={{ fontSize:'9px', color:'rgba(255,255,255,0.25)', textTransform:'uppercase', letterSpacing:'0.18em', fontWeight:900, margin:'0 0 10px' }}>Quick Access</p>
+          <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.25)', textTransform:'uppercase', letterSpacing:'0.18em', fontWeight:900, margin:'0 0 10px' }}>Quick Access</p>
           <div style={{ display:'flex', flexDirection:'column', gap:'8px' }}>
             {NAV_CARDS.map((c, i) => (
               <button key={i} onClick={() => router.push(c.path)}
@@ -135,7 +135,7 @@ export default function StudentHome() {
         {/* RECENT ANNOUNCEMENTS */}
         {announcements.length > 0 && (
           <div>
-            <p style={{ fontSize:'9px', color:'rgba(255,255,255,0.25)', textTransform:'uppercase', letterSpacing:'0.18em', fontWeight:900, margin:'0 0 10px' }}>📢 ကြေညာချက်များ</p>
+            <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.25)', textTransform:'uppercase', letterSpacing:'0.18em', fontWeight:900, margin:'0 0 10px' }}>📢 ကြေညာချက်များ</p>
             <div style={{ display:'flex', flexDirection:'column', gap:'8px' }}>
               {announcements.map((a, i) => {
                 const urgent = a.Is_Priority === true || a.Is_Priority === 'TRUE';
@@ -143,7 +143,7 @@ export default function StudentHome() {
                   <div key={i} style={{ background:'rgba(255,255,255,0.04)', border:`1px solid ${urgent ? 'rgba(239,68,68,0.25)' : 'rgba(255,255,255,0.07)'}`, borderLeft:`4px solid ${urgent ? '#dc2626' : '#fbbf24'}`, borderRadius:'12px', padding:'12px 14px' }}>
                     <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:'8px', marginBottom:'4px' }}>
                       <p style={{ fontWeight:900, fontSize:'12px', color:'#fff', margin:0 }}>{a.Title}</p>
-                      <span style={{ fontSize:'9px', color:'rgba(255,255,255,0.25)', flexShrink:0 }}>{a.Date}</span>
+                      <span style={{ fontSize:'10px', color:'rgba(255,255,255,0.25)', flexShrink:0 }}>{a.Date}</span>
                     </div>
                     <p style={{ fontSize:'11px', color:'rgba(255,255,255,0.45)', margin:0, lineHeight:1.5, overflow:'hidden', display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical' }}>{a.Message}</p>
                   </div>
@@ -156,17 +156,17 @@ export default function StudentHome() {
         {/* PENDING FEES */}
         {unpaidFees.length > 0 && (
           <div>
-            <p style={{ fontSize:'9px', color:'rgba(255,255,255,0.25)', textTransform:'uppercase', letterSpacing:'0.18em', fontWeight:900, margin:'0 0 10px' }}>⏳ Pending Fees</p>
+            <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.25)', textTransform:'uppercase', letterSpacing:'0.18em', fontWeight:900, margin:'0 0 10px' }}>⏳ Pending Fees</p>
             <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
               {unpaidFees.slice(0, 3).map((f, i) => (
                 <div key={i} style={{ ...S.card, display:'flex', justifyContent:'space-between', alignItems:'center', padding:'10px 14px' }}>
                   <div>
                     <p style={{ fontWeight:900, fontSize:'12px', color:'#fff', margin:'0 0 2px' }}>{f.Fee_Type || f.Description || 'Fee'}</p>
-                    <p style={{ fontSize:'9px', color:'rgba(255,255,255,0.3)', margin:0 }}>Due: {f.Due_Date || f.Next_Due_Date || '—'}</p>
+                    <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.3)', margin:0 }}>Due: {f.Due_Date || f.Next_Due_Date || '—'}</p>
                   </div>
                   <div style={{ textAlign:'right' }}>
                     <p style={{ fontWeight:900, fontSize:'13px', color:'#fbbf24', margin:0 }}>{Number(f.Amount||0).toLocaleString()} ks</p>
-                    <span style={{ fontSize:'8px', padding:'2px 8px', borderRadius:'99px', background:'rgba(251,191,36,0.15)', color:'#fbbf24', fontWeight:900 }}>Pending</span>
+                    <span style={{ fontSize:'10px', padding:'2px 8px', borderRadius:'99px', background:'rgba(251,191,36,0.15)', color:'#fbbf24', fontWeight:900 }}>Pending</span>
                   </div>
                 </div>
               ))}

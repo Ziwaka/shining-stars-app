@@ -101,7 +101,7 @@ export default function MasterStaffDirectory() {
             style={{ background: '#e5e5e5', borderColor: '#ccc' }}>
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#999' }} />
             <span className="font-black uppercase tracking-wider"
-              style={{ fontSize: '8px', color: '#888' }}>Inactive</span>
+              style={{ fontSize: '10px', color: '#888' }}>Inactive</span>
           </div>
         )}
       </div>
@@ -203,7 +203,7 @@ export default function MasterStaffDirectory() {
               style={{ background: isActive(selectedStaff) ? '#4c1d95' : '#555',
                 borderBottomWidth: '8px', borderColor: isActive(selectedStaff) ? '#FFD700' : '#888' }}>
               <button onClick={() => setSelectedStaff(null)}
-                className="absolute top-4 right-4 w-10 h-10 bg-white/20 text-white hover:bg-rose-500 rounded-full flex items-center justify-center font-bold">✕</button>
+                className="absolute top-4 right-4 w-11 h-11 bg-white/20 text-white hover:bg-rose-500 rounded-full flex items-center justify-center font-bold">✕</button>
 
               <div className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-white border-[6px] shadow-xl overflow-hidden flex items-center justify-center text-6xl relative z-10 mb-4"
                 style={{ borderColor: isActive(selectedStaff) ? '#FFD700' : '#aaa' }}>
