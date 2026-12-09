@@ -2,19 +2,21 @@
 import { useState } from 'react';
 import useLeaveData from '@/hooks/useLeaveData';
 import DurationBadge from '@/features/leave/components/DurationBadge';
-import { formatDateDisplay, formatMMDate } from '@/features/leave/components/DateHelpers';
+import { formatDateDisplay, formatMMDate, getTodayMM } from '@/features/leave/components/DateHelpers';
 // Leave durations are recomputed via src/lib/duration.js (never trust Total_Days).
-import { displayLeaveDays } from '@/lib/duration';
+import { displayLeaveDays, calcLeaveDays, leaveModeOf } from '@/lib/duration';
 import { WEB_APP_URL } from '@/lib/api';
 import { useRouter } from 'next/navigation';
 import { clearStoredUser, readStoredUser } from '@/features/users/auth/authStorage';
 import { CacheDB } from '@/lib/cache';
 
+const EDIT_LEAVE_TYPES = ['Casual Leave', 'Medical Leave', 'Emergency Leave', 'Personal Leave', 'Sick Leave', 'Funeral', 'Personal Affair'];
 const STATUS_STYLE = {
   Approved: { bg:'#dcfce7', color:'#16a34a', label:'✓ Approved'    },
   Rejected: { bg:'#fee2e2', color:'#dc2626', label:'✗ Rejected'    },
   AWOL:     { bg:'#fff7ed', color:'#ea580c', label:'🚫 AWOL'        },
   Pending:  { bg:'#fef3c7', color:'#d97706', label:'⏳ Pending'     },
+  Merged:   { bg:'#f1f5f9', color:'#64748b', label:'⧉ Merged'       },
 };
 
 export default function ApprovalPage() {
@@ -27,7 +29,17 @@ export default function ApprovalPage() {
   const [bulkProc, setBulkProc] = useState(false);
   const [bulkProgress, setBulkProgress] = useState(0);
   const [bulkTotal, setBulkTotal] = useState(0);
-  const busy = proc || bulkProc;
+  const [mergeMode, setMergeMode] = useState(false);
+  const [mergeProc, setMergeProc] = useState(false);
+  const [mergeChecked, setMergeChecked] = useState(() => new Set());
+  const [mergeSurvivor, setMergeSurvivor] = useState(null);
+  const [mergeType, setMergeType] = useState('');
+  const [mergeReason, setMergeReason] = useState('');
+  const [mergeStatus, setMergeStatus] = useState('');
+  const [editMode, setEditMode] = useState(false);
+  const [editProc, setEditProc] = useState(false);
+  const [editForm, setEditForm] = useState(null);
+  const busy = proc || bulkProc || mergeProc || editProc;
   const pendingKeys = new Set(pending.map((l) => l._rowIndex));
   const activeSelected = new Set([...selected].filter((k) => pendingKeys.has(k)));
   const router = useRouter();
@@ -98,6 +110,74 @@ export default function ApprovalPage() {
     return { ok: false, message: r.message || 'Update failed' };
   };
 
+// Quiet core: ONE updateLeave POST, returning the parsed body so
+// the merge sequence can read updatedRecord.Remark. No alert, no
+// confirm, no modal close, no fetchLeaves. Same expiry handling as
+// performLeaveAction.
+const performLeaveActionFull = async (leave, status, remarkText) => {
+  const currentUser = readStoredUser();
+  const approvedBy = currentUser?.Name || currentUser?.name || currentUser?.username || 'Management';
+  let res;
+  try {
+    res = await fetch(WEB_APP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action:     'updateLeave',
+        rowIndex:   leave._rowIndex,
+        userId:     leave.User_ID,
+        name:       leave.Name,
+        startDate:  formatMMDate(leave.Start_Date),
+        status,
+        remark:     remarkText,
+        approvedBy: '',
+        userRole:   'management',
+      }),
+    });
+  } catch (e) {
+    return { ok: false, message: 'Network Error', network: true };
+  }
+  if (res.status === 401) { handleSessionExpiry(); return { expired: true }; }
+  let r;
+  try {
+    r = await res.json();
+  } catch (e) {
+    return { ok: false, message: 'Network Error', network: true };
+  }
+  if (r && (r.code === 'SESSION_REQUIRED' || r.code === 'FORBIDDEN')) { handleSessionExpiry(); return { expired: true }; }
+  if (r.success) return { ok: true, record: r.updatedRecord || null, skippedFields: r.skippedFields || [] };
+  return { ok: false, message: r.message || 'Update failed' };
+};
+
+// Quiet core: ONE updateLeaveRecord POST (field edit). No alert, no
+// confirm, no modal close, no fetchLeaves. Status is NEVER sent.
+const performLeaveRecordEdit = async (payload) => {
+  let res;
+  try {
+    res = await fetch(WEB_APP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'updateLeaveRecord',
+        userRole: 'management',
+        ...payload,
+      }),
+    });
+  } catch (e) {
+    return { ok: false, message: 'Network Error', network: true };
+  }
+  if (res.status === 401) { handleSessionExpiry(); return { expired: true }; }
+  let r;
+  try {
+    r = await res.json();
+  } catch (e) {
+    return { ok: false, message: 'Network Error', network: true };
+  }
+  if (r && (r.code === 'SESSION_REQUIRED' || r.code === 'FORBIDDEN')) { handleSessionExpiry(); return { expired: true }; }
+  if (r.success) return { ok: true, record: r.updatedRecord || null, skippedFields: r.skippedFields || [] };
+  return { ok: false, message: r.message || 'Update failed' };
+};
+
   const handleAction = async (leave, status) => {
     const statusLabel = status === 'Approved' ? 'Approve' : status === 'Rejected' ? 'Decline (Reject)' : 'ခွင့်မဲ့ ပျက်ကွက် (AWOL) မှတ်တမ်းတင်';
     
@@ -134,7 +214,7 @@ export default function ApprovalPage() {
       if (r.expired) return;
       if (r.ok) {
         setRemark('');
-        setSelectedLeave(null);
+        setSelectedLeave(null); setEditMode(false); setMergeMode(false);
         fetchLeaves();
         alert(`Leave ${statusLabel} ပြုလုပ်ပြီးပါပြီ။`);
       } else if (r.network) {
@@ -259,11 +339,233 @@ export default function ApprovalPage() {
       await fetchLeaves();
     } finally {
       setSelected(new Set());
-      if (selectedLeave && targets.some((t) => t._rowIndex === selectedLeave._rowIndex)) setSelectedLeave(null);
+      if (selectedLeave && targets.some((t) => t._rowIndex === selectedLeave._rowIndex)) { setSelectedLeave(null); setEditMode(false); setMergeMode(false); }
       setBulkProc(false);
       setBulkProgress(0);
       setBulkTotal(0);
       alert(buildBulkSummaryText(okCount, failures));
+    }
+  };
+
+  const editorNameForTrace = () => {
+    const u = readStoredUser();
+    return u?.Name || u?.name || u?.username || 'Management';
+  };
+
+  const composeRemarkWith = (existingRemark, note) => {
+    const base = existingRemark && existingRemark !== '-' && existingRemark !== '' ? existingRemark : '';
+    return base ? `${base} | ${note}` : note;
+  };
+
+  const mergeGroupOf = (focal, dups) => [focal, ...(dups || [])];
+
+  const unionRangeOf = (rows) => {
+    let s = null;
+    let e = null;
+    for (const r of rows) {
+      const a = formatMMDate(r.Start_Date);
+      const b = formatMMDate(r.End_Date || r.Start_Date);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(a) || !/^\d{4}-\d{2}-\d{2}$/.test(b)) return null;
+      if (s === null || a < s) s = a;
+      if (e === null || b > e) e = b;
+    }
+    return s && e ? { start: s, end: e } : null;
+  };
+
+  const distinctValues = (rows, key) => {
+    const out = [];
+    for (const r of rows) {
+      const v = r[key];
+      if (!out.includes(v)) out.push(v);
+    }
+    return out;
+  };
+
+  const openMerge = () => {
+    if (!selectedLeave) return;
+    const group = mergeGroupOf(selectedLeave, selectedDups);
+    const checked = new Set(group.map((r) => r._rowIndex));
+    setMergeChecked(checked);
+    setMergeSurvivor(selectedLeave._rowIndex);
+    setMergeType(selectedLeave.Leave_Type);
+    setMergeReason(selectedLeave.Reason);
+    setMergeStatus(selectedLeave.Status);
+    setMergeMode(true);
+  };
+
+  const changeMergeSurvivor = (rowIndex) => {
+    const row = allLeaves.find((l) => l._rowIndex === rowIndex);
+    if (!row) return;
+    setMergeSurvivor(rowIndex);
+    setMergeType(row.Leave_Type);
+    setMergeReason(row.Reason);
+    setMergeStatus(row.Status);
+  };
+
+  const runMerge = async () => {
+    if (mergeProc || proc || bulkProc) return;
+    const group = mergeGroupOf(selectedLeave, selectedDups);
+    const checkedRows = group.filter((r) => mergeChecked.has(r._rowIndex));
+    const currentByIndex = new Map(allLeaves.map((l) => [l._rowIndex, l]));
+    if (checkedRows.length < 2) { alert('အနည်းဆုံး ခွင့်မှတ်တမ်း ၂ ခု ရွေးပါ။'); return; }
+    if (!mergeSurvivor || !mergeChecked.has(mergeSurvivor)) { alert('ထားမည့် မှတ်တမ်း ၁ ခု ရွေးပါ။'); return; }
+    if (checkedRows.some((r) => !currentByIndex.has(r._rowIndex))) { alert('မှတ်တမ်းအချို့ ပြောင်းလဲသွားပါပြီ — ပြန်ဖွင့်ပြီး ပြန်စစ်ပါ။'); return; }
+    if (checkedRows.some((r) => currentByIndex.get(r._rowIndex).Status === 'Merged')) { alert('ပေါင်းစည်းပြီးသား မှတ်တမ်း ပါဝင်သည် — ပေါင်းစည်း၍ မရပါ။'); return; }
+    const union = unionRangeOf(checkedRows);
+    if (!union) { alert('ရက်စွဲ မမှန်ပါ။'); return; }
+    const survivorCurrent = currentByIndex.get(mergeSurvivor);
+    const absorbed = checkedRows.filter((r) => r._rowIndex !== mergeSurvivor).sort((a, b) => a._rowIndex - b._rowIndex);
+    const editor = editorNameForTrace();
+    const today = getTodayMM();
+    const unionLabel = union.start === union.end ? formatDateDisplay(union.start) : `${formatDateDisplay(union.start)} → ${formatDateDisplay(union.end)}`;
+    setMergeProc(true);
+    const failures = [];
+    let okCount = 0;
+    let stoppedOnExpiry = false;
+    const survivorLabel = `${survivorCurrent.Name} (${unionLabel})`;
+    for (const row of absorbed) {
+      const cur = currentByIndex.get(row._rowIndex);
+      const note = `Merged into row ${mergeSurvivor} (${unionLabel}) by ${editor} ${today}`;
+      const r = await performLeaveActionFull(cur, 'Merged', composeRemarkWith(cur.Remark, note));
+      if (r.expired) { stoppedOnExpiry = true; break; }
+      if (r.ok) okCount++;
+      else failures.push({ name: cur.Name, dates: unionLabel, message: r.message || 'Unknown error' });
+      if (failures.length > 0) break;
+    }
+    if (!stoppedOnExpiry && failures.length === 0) {
+      const mergedNote = `Merged ${absorbed.map((r) => r._rowIndex).join(', ')} into this record by ${editor} ${today}`;
+      const r1 = await performLeaveActionFull(survivorCurrent, mergeStatus, composeRemarkWith(survivorCurrent.Remark, mergedNote));
+      if (r1.expired) { stoppedOnExpiry = true; }
+      else if (r1.ok) {
+        okCount++;
+        const survivorRow = r1.record || survivorCurrent;
+        const r2 = await performLeaveRecordEdit({
+          rowIndex: mergeSurvivor,
+          userId: survivorRow.User_ID,
+          name: survivorRow.Name,
+          startDate: formatMMDate(survivorRow.Start_Date),
+          Start_Date: union.start,
+          End_Date: union.end,
+          Leave_Type: mergeType,
+          Reason: mergeReason,
+          Leave_Mode: survivorRow.Leave_Mode,
+          Duration_Type: survivorRow.Duration_Type,
+          Half_Day_Part: survivorRow.Half_Day_Part,
+          Period_Range: survivorRow.Period_Range,
+          Leave_Detail: survivorRow.Leave_Detail,
+        });
+        if (r2.expired) { stoppedOnExpiry = true; }
+        else if (r2.ok) okCount++;
+        else failures.push({ name: survivorRow.Name, dates: unionLabel, message: r2.message || 'Unknown error' });
+      } else {
+        failures.push({ name: survivorCurrent.Name, dates: unionLabel, message: r1.message || 'Unknown error' });
+      }
+    }
+    setMergeProc(false);
+    if (stoppedOnExpiry) return;
+    const absorbedCount = absorbed.length;
+    try { await fetchLeaves(); } catch { /* best effort */ }
+    setMergeMode(false);
+    setSelectedLeave(null);
+    setMergeChecked(new Set());
+    setMergeSurvivor(null);
+    if (failures.length === 0) {
+      alert(`ပေါင်းစည်းပြီးပါပြီ — ${absorbedCount} ခု ပေါင်းစည်း၍ ${survivorLabel} မှတ်တမ်း ကျန်သည်။`);
+    } else {
+      const lines = [`ပေါင်းစည်းမှု မပြီးပြတ်ပါ — အောင်မြင်သည်: ${okCount} ခု။ မအောင်မြင်ပါ: ${failures.length} ခု။`];
+      failures.forEach((f) => lines.push(`${f.name} (${f.dates}): ${f.message}`));
+      alert(lines.join('\n'));
+    }
+  };
+
+  const openEdit = () => {
+    if (!selectedLeave || selectedLeave.Status === 'Merged') return;
+    const modeCode = leaveModeOf(selectedLeave);
+    const modeWord = modeCode === 'HALF' ? 'Half Day' : modeCode === 'PERIOD' ? 'Period-wise' : 'Full Day';
+    const firstDetail = (...vals) => {
+      for (const v of vals) { if (v && v !== '-') return v; }
+      return '';
+    };
+    setEditForm({
+      Start_Date: formatMMDate(selectedLeave.Start_Date),
+      End_Date: formatMMDate(selectedLeave.End_Date || selectedLeave.Start_Date),
+      Leave_Type: selectedLeave.Leave_Type || '',
+      Reason: selectedLeave.Reason === '-' ? '' : (selectedLeave.Reason || ''),
+      Leave_Mode: modeWord,
+      Half_Detail: firstDetail(selectedLeave.Half_Day_Part, selectedLeave.Leave_Detail),
+      Period_Detail: firstDetail(selectedLeave.Period_Range, selectedLeave.Leave_Detail),
+    });
+    setEditMode(true);
+  };
+
+  const editDerivedSet = (f) => {
+    const halfText = (f.Half_Detail || '').trim();
+    const periodText = (f.Period_Detail || '').trim();
+    if (f.Leave_Mode === 'Half Day') return { Duration_Type: 'HALF', Half_Day_Part: halfText || '-', Period_Range: '-', Leave_Detail: halfText || '-' };
+    if (f.Leave_Mode === 'Period-wise') return { Duration_Type: 'PERIOD', Half_Day_Part: '-', Period_Range: periodText || '-', Leave_Detail: periodText || '-' };
+    return { Duration_Type: 'FULL', Half_Day_Part: '-', Period_Range: '-', Leave_Detail: '-' };
+  };
+
+  const saveEdit = async () => {
+    if (editProc || !selectedLeave || !editForm) return;
+    const f = editForm;
+    if (!f.Start_Date) { alert('Start Date ထည့်ပါ'); return; }
+    if (f.Leave_Mode === 'Full Day' && !f.End_Date) { alert('End Date ထည့်ပါ'); return; }
+    if (!f.Reason.trim()) { alert('Reason ဖြည့်ပါ'); return; }
+    if (!f.Leave_Type) { alert('Leave Type ရွေးပါ'); return; }
+    const endForSave = f.Leave_Mode === 'Full Day' ? f.End_Date : f.Start_Date;
+    if (calcLeaveDays(f.Start_Date, endForSave, 'Full Day') === null) { alert('End Date မှားနေသည်'); return; }
+    const derived = editDerivedSet(f);
+    const newFields = {
+      Start_Date: formatMMDate(f.Start_Date),
+      End_Date: formatMMDate(endForSave),
+      Leave_Type: f.Leave_Type,
+      Reason: f.Reason.trim(),
+      Leave_Mode: f.Leave_Mode,
+      ...derived,
+    };
+    const oldFields = {
+      Start_Date: formatMMDate(selectedLeave.Start_Date),
+      End_Date: formatMMDate(selectedLeave.End_Date || selectedLeave.Start_Date),
+      Leave_Type: selectedLeave.Leave_Type,
+      Reason: selectedLeave.Reason,
+      Leave_Mode: selectedLeave.Leave_Mode,
+      Duration_Type: selectedLeave.Duration_Type,
+      Half_Day_Part: selectedLeave.Half_Day_Part,
+      Period_Range: selectedLeave.Period_Range,
+      Leave_Detail: selectedLeave.Leave_Detail,
+    };
+    const changedKeys = Object.keys(newFields).filter((k) => String(newFields[k] ?? '') !== String(oldFields[k] ?? ''));
+    if (changedKeys.length === 0) { alert('ပြောင်းလဲမှု မရှိပါ။'); return; }
+    const labels = { Start_Date: 'စတင်ရက်', End_Date: 'ပြီးဆုံးရက်', Leave_Type: 'အမျိုးအစား', Reason: 'အကြောင်းပြချက်', Leave_Mode: 'ပုံစံ', Duration_Type: 'ပုံစံကုဒ်', Half_Day_Part: 'အချိန်အပိုင်း', Period_Range: 'အချိန်အပိုင်းအခြား', Leave_Detail: 'အသေးစိတ်' };
+    const changedLines = changedKeys.map((k) => `${labels[k] || k}: ${oldFields[k] ?? '-'} → ${newFields[k] ?? '-'}`);
+    if (!confirm(`ခွင့်မှတ်တမ်း ပြင်ဆင်မည်:\n${changedLines.join('\n')}\nဆက်လက်လုပ်ဆောင်မည်လား။`)) return;
+    setEditProc(true);
+    try {
+      const r = await performLeaveRecordEdit({
+        rowIndex: selectedLeave._rowIndex,
+        userId: selectedLeave.User_ID,
+        name: selectedLeave.Name,
+        startDate: formatMMDate(selectedLeave.Start_Date),
+        ...newFields,
+      });
+      if (r.expired) return;
+      if (r.ok) {
+        setEditMode(false);
+        setEditForm(null);
+        try { await fetchLeaves(); } catch { /* best effort */ }
+        setSelectedLeave(null);
+        if (r.skippedFields && r.skippedFields.length > 0) alert(`ပြင်ဆင်ပြီးပါပြီ ✓\nသိမ်းမရသော အကွက်: ${r.skippedFields.join(', ')} — ကော်လံ မရှိပါ။`);
+        else alert('ပြင်ဆင်ပြီးပါပြီ ✓');
+      } else if (r.network) {
+        alert('Network Error — GAS connection စစ်ဆေးပါ');
+      } else {
+        alert('မအောင်မြင်ပါ: ' + r.message);
+      }
+    } catch (e) {
+      alert('Network Error — GAS connection စစ်ဆေးပါ');
+    } finally {
+      setEditProc(false);
     }
   };
 
@@ -294,7 +596,7 @@ export default function ApprovalPage() {
           position:'fixed', inset:0, zIndex:9999,
           background:'rgba(0,0,0,0.55)', backdropFilter:'blur(4px)',
           display:'flex', alignItems:'center', justifyContent:'center', padding:16,
-        }} onClick={() => setSelectedLeave(null)}>
+        }} onClick={() => { setSelectedLeave(null); setEditMode(false); setMergeMode(false); }}>
           <div style={{
             background:'#fff', borderRadius:24,
             width:'100%', maxWidth:520,
@@ -324,7 +626,7 @@ export default function ApprovalPage() {
                     </p>
                   )}
                 </div>
-                <button onClick={() => setSelectedLeave(null)} style={{
+                <button onClick={() => { setSelectedLeave(null); setEditMode(false); setMergeMode(false); }} style={{
                   background:'#f1f5f9', border:'none', borderRadius:10,
                   width:44, height:44, cursor:'pointer', fontSize:14, color:'#64748b',
                 }}>✕</button>
@@ -335,7 +637,7 @@ export default function ApprovalPage() {
                   { id:'detail',  label:'📋 အချက်အလက်' },
                   { id:'history', label:`📅 Leave History (${history.length})` },
                 ].map(t => (
-                  <button key={t.id} onClick={() => setHistTab(t.id)} style={{
+                  <button key={t.id} onClick={() => { if (t.id === 'history') { setEditMode(false); setEditForm(null); setMergeMode(false); setMergeChecked(new Set()); setMergeSurvivor(null); } setHistTab(t.id); }} style={{
                     border:'none', cursor:'pointer',
                     padding:'8px 14px', borderRadius:'10px 10px 0 0',
                     fontSize:11, fontWeight:900,
@@ -351,6 +653,103 @@ export default function ApprovalPage() {
 
               {histTab === 'detail' && (
                 <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
+                {mergeMode ? (() => {
+                  const mergeRows = mergeGroupOf(selectedLeave, selectedDups);
+                  const checkedRows = mergeRows.filter((r) => mergeChecked.has(r._rowIndex));
+                  const union = unionRangeOf(checkedRows);
+                  const survivorRow = mergeRows.find((r) => r._rowIndex === mergeSurvivor) || selectedLeave;
+                  const typeOptions = distinctValues(checkedRows, 'Leave_Type');
+                  const reasonOptions = distinctValues(checkedRows, 'Reason');
+                  const statusOptions = distinctValues(checkedRows, 'Status');
+                  const idMismatch = (() => {
+                    const ids = [...new Set(checkedRows.map((r) => (r.User_ID || '').toString().trim()).filter(Boolean))];
+                    return ids.length > 1;
+                  })();
+                  const previewRecord = { ...survivorRow, Start_Date: union ? union.start : survivorRow.Start_Date, End_Date: union ? union.end : (survivorRow.End_Date || survivorRow.Start_Date), Leave_Type: mergeType, Reason: mergeReason, Status: mergeStatus };
+                  const unionLabel = union ? (union.start === union.end ? formatDateDisplay(union.start) : `${formatDateDisplay(union.start)} → ${formatDateDisplay(union.end)}`) : 'ရက်စွဲ မမှန်ပါ';
+                  return (
+                    <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
+                      <div style={{ background:'#fffbeb', border:'1px solid #fde68a', borderRadius:12, padding:'12px 14px' }}>
+                        <p style={{ fontSize:12, fontWeight:900, color:'#b45309', margin:'0 0 4px' }}>ထပ်နေသော ခွင့်များ ပေါင်းစည်းခြင်း</p>
+                        <p style={{ fontSize:12, color:'#64748b', margin:0 }}>{selectedLeave.Name} · {selectedLeave.User_ID || '-'}</p>
+                      </div>
+                      <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
+                        {mergeRows.map((row) => {
+                          const isChecked = mergeChecked.has(row._rowIndex);
+                          const isSurvivor = mergeSurvivor === row._rowIndex;
+                          const st = STATUS_STYLE[row.Status] || STATUS_STYLE.Pending;
+                          return (
+                            <div key={row._rowIndex} style={{ display:'flex', gap:10, alignItems:'flex-start', background:'#f8fafc', borderRadius:12, padding:'10px 12px', borderLeft:`4px solid ${isSurvivor ? '#b45309' : '#e2e8f0'}` }}>
+                              <div style={{ display:'flex', flexDirection:'column', gap:8, paddingTop:2 }}>
+                                <label style={{ display:'flex', alignItems:'center', minHeight:44, cursor:'pointer' }}>
+                                  <input type="checkbox" checked={isChecked} onChange={() => setMergeChecked((prev) => { const next = new Set(prev); if (next.has(row._rowIndex)) next.delete(row._rowIndex); else next.add(row._rowIndex); return next; })} style={{ width:22, height:22, accentColor:'#b45309', cursor:'pointer', margin:0 }} aria-label="ပေါင်းစည်းရန် ရွေးရန်" />
+                                </label>
+                                <label style={{ display:'flex', alignItems:'center', minHeight:44, cursor: isChecked ? 'pointer' : 'default', opacity: isChecked ? 1 : 0.4 }}>
+                                  <input type="radio" name="merge-survivor" checked={isSurvivor} disabled={!isChecked} onChange={() => changeMergeSurvivor(row._rowIndex)} style={{ width:22, height:22, accentColor:'#b45309', cursor:'pointer', margin:0 }} aria-label="ထားမည့် မှတ်တမ်း" />
+                                </label>
+                              </div>
+                              <div style={{ minWidth:0, flex:1 }}>
+                                <p style={{ fontSize:12, fontWeight:900, color:'#1a1a2e', margin:0 }}>{row.Name} · {row.Leave_Type || 'Leave'}{isSurvivor ? ' · ထားမည့် မှတ်တမ်း' : ''}</p>
+                                <p style={{ fontSize:11, color:'#64748b', margin:'2px 0 0' }}>📅 {formatDateDisplay(row.Start_Date)}{row.End_Date && formatMMDate(row.End_Date) !== formatMMDate(row.Start_Date) ? ` → ${formatDateDisplay(row.End_Date)}` : ''} · ID: {row.User_ID || '-'}</p>
+                                <p style={{ fontSize:11, fontStyle:'italic', color:'#475569', margin:'2px 0 0', overflowWrap:'break-word', wordBreak:'break-word' }}>&quot;{row.Reason || '—'}&quot;</p>
+                                <div style={{ display:'flex', gap:6, marginTop:6, flexWrap:'wrap', alignItems:'center' }}>
+                                  <span style={{ fontSize:10, fontWeight:900, background:st.bg, color:st.color, padding:'2px 8px', borderRadius:20, whiteSpace:'nowrap' }}>{st.label}</span>
+                                  <DurationBadge leave={row} />
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      {idMismatch && (
+                        <p style={{ fontSize:12, fontWeight:700, color:'#dc2626', background:'#fef2f2', border:'1px solid #fecaca', borderRadius:10, padding:'10px 12px', margin:0 }}>ID မတူပါ — လူတစ်ဦးတည်းဖြစ်ကြောင်း သေချာမှ ဆက်လုပ်ပါ။</p>
+                      )}
+                      <div style={{ background:'#fff', border:'1px solid #e2e8f0', borderRadius:12, padding:'12px 14px' }}>
+                        <p style={{ fontSize:11, fontWeight:900, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', margin:'0 0 10px' }}>ပေါင်းစည်းပြီးနောက် ရလဒ်</p>
+                        <p style={{ fontSize:12, margin:'0 0 6px' }}><span style={{ color:'#94a3b8', fontSize:11 }}>ရက်အပိုင်းအခြား: </span><span style={{ fontWeight:700 }}>{unionLabel}</span></p>
+                        <p style={{ fontSize:12, margin:'0 0 6px' }}><span style={{ color:'#94a3b8', fontSize:11 }}>ရက်ရေ: </span><span style={{ fontWeight:700 }}>{union ? `${displayLeaveDays(previewRecord)} ရက်` : '—'}</span></p>
+                        <div style={{ marginBottom:8 }}>
+                          <p style={{ fontSize:11, color:'#94a3b8', margin:'0 0 4px' }}>အမျိုးအစား{typeOptions.length <= 1 ? ' (အားလုံး တူညီသည်)' : ''}</p>
+                          {typeOptions.length <= 1 ? (
+                            <p style={{ fontSize:12, fontWeight:700, margin:0 }}>{typeOptions[0] || '-'}</p>
+                          ) : typeOptions.map((v) => (
+                            <label key={v} style={{ display:'flex', alignItems:'center', gap:8, minHeight:44, cursor:'pointer', fontSize:12 }}>
+                              <input type="radio" name="merge-type" checked={mergeType === v} onChange={() => setMergeType(v)} style={{ width:20, height:20, accentColor:'#b45309' }} /> {v}
+                            </label>
+                          ))}
+                        </div>
+                        <div style={{ marginBottom:8 }}>
+                          <p style={{ fontSize:11, color:'#94a3b8', margin:'0 0 4px' }}>အကြောင်းပြချက်{reasonOptions.length <= 1 ? ' (အားလုံး တူညီသည်)' : ''}</p>
+                          {reasonOptions.length <= 1 ? (
+                            <p style={{ fontSize:12, fontStyle:'italic', margin:0, overflowWrap:'break-word', wordBreak:'break-word' }}>&quot;{reasonOptions[0] || '—'}&quot;</p>
+                          ) : reasonOptions.map((v) => (
+                            <label key={v} style={{ display:'flex', alignItems:'flex-start', gap:8, minHeight:44, cursor:'pointer', fontSize:12, paddingTop:12 }}>
+                              <input type="radio" name="merge-reason" checked={mergeReason === v} onChange={() => setMergeReason(v)} style={{ width:20, height:20, accentColor:'#b45309', flexShrink:0 }} /> <span style={{ overflowWrap:'break-word', wordBreak:'break-word' }}>&quot;{v}&quot;</span>
+                            </label>
+                          ))}
+                        </div>
+                        <div style={{ marginBottom:8 }}>
+                          <p style={{ fontSize:11, color:'#94a3b8', margin:'0 0 4px' }}>အခြေအနေ (Status){statusOptions.length <= 1 ? ' (အားလုံး တူညီသည်)' : ''}</p>
+                          {statusOptions.length <= 1 ? (
+                            <p style={{ fontSize:12, fontWeight:700, margin:0 }}>{statusOptions[0] || '-'}</p>
+                          ) : statusOptions.map((v) => (
+                            <label key={v} style={{ display:'flex', alignItems:'center', gap:8, minHeight:44, cursor:'pointer', fontSize:12 }}>
+                              <input type="radio" name="merge-status" checked={mergeStatus === v} onChange={() => setMergeStatus(v)} style={{ width:20, height:20, accentColor:'#b45309' }} /> {v}
+                            </label>
+                          ))}
+                        </div>
+                        <p style={{ fontSize:12, margin:'0 0 6px' }}><span style={{ color:'#94a3b8', fontSize:11 }}>ပုံစံ (Mode): </span><span style={{ fontWeight:700 }}>{survivorRow.Leave_Mode || survivorRow.Duration_Type || '-'}</span> <span style={{ color:'#64748b' }}>— ထားမည့် မှတ်တမ်း၏ ပုံစံအတိုင်း ထားသည်</span></p>
+                        <p style={{ fontSize:12, margin:'0 0 6px' }}><span style={{ color:'#94a3b8', fontSize:11 }}>သတင်းပို့သူ: </span><span style={{ fontWeight:700 }}>{survivorRow.Reporter_Name || '-'}{survivorRow.Relationship && survivorRow.Relationship !== '-' ? ` (${survivorRow.Relationship})` : ''}</span></p>
+                        <p style={{ fontSize:12, margin:0 }}><span style={{ color:'#94a3b8', fontSize:11 }}>ပေါင်းစည်းမည့် မှတ်တမ်းများ: </span><span style={{ fontWeight:700 }}>{checkedRows.length} ခု ပေါင်းစည်းမည် · {Math.max(0, checkedRows.length - 1)} ခု ဖယ်ရှားမည်</span></p>
+                      </div>
+                      <div style={{ display:'flex', gap:8 }}>
+                        <button onClick={runMerge} disabled={busy || checkedRows.length < 2 || !union} style={{ flex:1, padding:'14px 8px', background:'#b45309', color:'#fff', border:'none', borderRadius:12, fontSize:12, fontWeight:900, cursor:'pointer', opacity: (busy || checkedRows.length < 2 || !union) ? 0.55 : 1 }}>⧉ ပေါင်းစည်းမည်</button>
+                        <button onClick={() => { setMergeMode(false); setMergeChecked(new Set()); setMergeSurvivor(null); }} disabled={busy} style={{ flex:1, padding:'14px 8px', background:'#f1f5f9', color:'#334155', border:'none', borderRadius:12, fontSize:12, fontWeight:900, cursor:'pointer', opacity: busy ? 0.55 : 1 }}>မလုပ်တော့ပါ</button>
+                      </div>
+                    </div>
+                  );
+                })() : (
+                  <>
 
                   <div style={{ background:'#fff', border:'1px solid #e2e8f0', borderRadius:12, padding:'10px 12px' }}>
                     <p style={{ fontSize:11, fontWeight:900, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', margin:'0 0 8px' }}>
@@ -399,6 +798,15 @@ export default function ApprovalPage() {
                       <p style={{ fontSize:11, fontWeight:900, color:'#b45309', margin:'0 0 8px' }}>
                         {`⚠️ ရက်ထပ်နေသော ခွင့်များ (${selectedDups.length} ခု)`}
                       </p>
+                      {selectedLeave.Status !== 'Merged' && (
+                        <button
+                          onClick={openMerge}
+                          disabled={busy}
+                          style={{ margin:'0 0 10px', padding:'10px 14px', background:'#b45309', color:'#fff', border:'none', borderRadius:20, fontSize:12, fontWeight:900, cursor:'pointer', opacity: busy ? 0.55 : 1, minHeight:44 }}
+                        >
+                          ⧉ ပေါင်းစည်းရန်
+                        </button>
+                      )}
                       <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
                         {selectedDups.map((o, i) => {
                           const ost = STATUS_STYLE[o.Status] || STATUS_STYLE.Pending;
@@ -450,6 +858,61 @@ export default function ApprovalPage() {
                     </div>
                   </div>
 
+                {editMode && editForm ? (
+                  <div style={{ background:'#fff', border:'1px solid #e2e8f0', borderRadius:12, padding:'12px 14px' }}>
+                    <p style={{ fontSize:11, fontWeight:900, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', margin:'0 0 10px' }}>ခွင့်မှတ်တမ်း ပြင်ဆင်ခြင်း</p>
+                    <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+                      <div>
+                        <label style={{ fontSize:11, color:'#94a3b8', display:'block', marginBottom:4 }}>စတင်ရက်</label>
+                        <input type="date" value={editForm.Start_Date} onChange={(e) => setEditForm({ ...editForm, Start_Date: e.target.value })} disabled={editProc} style={{ width:'100%', padding:'12px', border:'1px solid #e2e8f0', borderRadius:10, fontSize:14, boxSizing:'border-box' }} />
+                      </div>
+                      {editForm.Leave_Mode === 'Full Day' && (
+                        <div>
+                          <label style={{ fontSize:11, color:'#94a3b8', display:'block', marginBottom:4 }}>ပြီးဆုံးရက်</label>
+                          <input type="date" value={editForm.End_Date} onChange={(e) => setEditForm({ ...editForm, End_Date: e.target.value })} disabled={editProc} style={{ width:'100%', padding:'12px', border:'1px solid #e2e8f0', borderRadius:10, fontSize:14, boxSizing:'border-box' }} />
+                        </div>
+                      )}
+                      <div>
+                        <label style={{ fontSize:11, color:'#94a3b8', display:'block', marginBottom:4 }}>အမျိုးအစား</label>
+                        <select value={editForm.Leave_Type} onChange={(e) => setEditForm({ ...editForm, Leave_Type: e.target.value })} disabled={editProc} style={{ width:'100%', padding:'12px', border:'1px solid #e2e8f0', borderRadius:10, fontSize:14, boxSizing:'border-box', background:'#fff' }}>
+                          <option value="">-- ရွေးပါ --</option>
+                          {[...new Set([selectedLeave.Leave_Type, ...EDIT_LEAVE_TYPES].filter(Boolean))].map((t) => (
+                            <option key={t} value={t}>{t}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label style={{ fontSize:11, color:'#94a3b8', display:'block', marginBottom:4 }}>အကြောင်းပြချက်</label>
+                        <textarea value={editForm.Reason} onChange={(e) => setEditForm({ ...editForm, Reason: e.target.value })} disabled={editProc} rows={3} style={{ width:'100%', padding:'12px', border:'1px solid #e2e8f0', borderRadius:10, fontSize:14, boxSizing:'border-box', resize:'vertical' }} />
+                      </div>
+                      <div>
+                        <label style={{ fontSize:11, color:'#94a3b8', display:'block', marginBottom:4 }}>ပုံစံ</label>
+                        <div style={{ display:'flex', gap:8 }}>
+                          {['Full Day', 'Half Day', 'Period-wise'].map((m) => (
+                            <button key={m} type="button" onClick={() => setEditForm({ ...editForm, Leave_Mode: m })} disabled={editProc} style={{ flex:1, padding:'12px 4px', background: editForm.Leave_Mode === m ? '#1a1a2e' : '#f1f5f9', color: editForm.Leave_Mode === m ? '#fff' : '#64748b', border:'none', borderRadius:10, fontSize:12, fontWeight:700, cursor:'pointer', minHeight:44 }}>{m}</button>
+                          ))}
+                        </div>
+                      </div>
+                      {editForm.Leave_Mode === 'Half Day' && (
+                        <div>
+                          <label style={{ fontSize:11, color:'#94a3b8', display:'block', marginBottom:4 }}>အချိန်အပိုင်း (AM / PM)</label>
+                          <input type="text" value={editForm.Half_Detail} onChange={(e) => setEditForm({ ...editForm, Half_Detail: e.target.value })} disabled={editProc} placeholder="AM / PM" style={{ width:'100%', padding:'12px', border:'1px solid #e2e8f0', borderRadius:10, fontSize:14, boxSizing:'border-box' }} />
+                        </div>
+                      )}
+                      {editForm.Leave_Mode === 'Period-wise' && (
+                        <div>
+                          <label style={{ fontSize:11, color:'#94a3b8', display:'block', marginBottom:4 }}>အချိန်အပိုင်းအခြား</label>
+                          <input type="text" value={editForm.Period_Detail} onChange={(e) => setEditForm({ ...editForm, Period_Detail: e.target.value })} disabled={editProc} placeholder="ဥပမာ 3rd–4th period / 08:00 - 09:00" style={{ width:'100%', padding:'12px', border:'1px solid #e2e8f0', borderRadius:10, fontSize:14, boxSizing:'border-box' }} />
+                        </div>
+                      )}
+                      <p style={{ fontSize:12, margin:0 }}><span style={{ color:'#94a3b8', fontSize:11 }}>အခြေအနေ: </span><span style={{ fontSize:10, fontWeight:900, background:(STATUS_STYLE[selectedLeave.Status] || STATUS_STYLE.Pending).bg, color:(STATUS_STYLE[selectedLeave.Status] || STATUS_STYLE.Pending).color, padding:'2px 8px', borderRadius:20 }}>{(STATUS_STYLE[selectedLeave.Status] || STATUS_STYLE.Pending).label}</span> <span style={{ color:'#64748b' }}>— ပြင်ဆင်၍ မရပါ</span></p>
+                      <div style={{ display:'flex', gap:8 }}>
+                        <button onClick={saveEdit} disabled={editProc || busy} style={{ flex:1, padding:'14px 8px', background:'#1a1a2e', color:'#fff', border:'none', borderRadius:12, fontSize:12, fontWeight:900, cursor:'pointer', opacity: (editProc || busy) ? 0.55 : 1 }}>✓ သိမ်းဆည်းမည်</button>
+                        <button onClick={() => { setEditMode(false); setEditForm(null); }} disabled={editProc} style={{ flex:1, padding:'14px 8px', background:'#f1f5f9', color:'#334155', border:'none', borderRadius:12, fontSize:12, fontWeight:900, cursor:'pointer', opacity: editProc ? 0.55 : 1 }}>မလုပ်တော့ပါ</button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
                   <div style={{ background:'#f8fafc', borderRadius:16, padding:'14px 16px' }}>
                     <p style={{ fontSize:11, fontWeight:900, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:10 }}>
                       ခွင့်အချက်အလက်
@@ -486,9 +949,21 @@ export default function ApprovalPage() {
                         </p>
                       </div>
                     )}
+                  {selectedLeave.Status !== 'Merged' && !editMode && !mergeMode && (
+                    <button
+                      onClick={openEdit}
+                      disabled={busy}
+                      style={{ marginTop:10, padding:'10px 14px', background:'#1a1a2e', color:'#fff', border:'none', borderRadius:20, fontSize:12, fontWeight:900, cursor:'pointer', opacity: busy ? 0.55 : 1, minHeight:44 }}
+                    >
+                      ✏️ ပြင်ဆင်ရန်
+                    </button>
+                  )}
                   </div>
+                  )}
 
 
+                  </>
+                )}
                 </div>
               )}
 
@@ -579,7 +1054,7 @@ export default function ApprovalPage() {
               )}
             </div>
 
-            {selectedLeave.Status === 'Pending' && (
+            {selectedLeave.Status === 'Pending' && !editMode && !mergeMode && (
               <div style={{ padding:'14px 20px', borderTop:'1px solid #f1f5f9', flexShrink:0 }}>
                 <div style={{ marginBottom:10 }}>
                   <label style={{ display:'block', fontSize:'11px', fontWeight:900, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.12em', marginBottom:'5px' }}>

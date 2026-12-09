@@ -30,14 +30,16 @@ export default function GradeBreakdown({ data, title, onPrint, onViewDetails, un
           </button>
         </div>
         <div className="space-y-4">
-          {Object.entries(data).map(([grade, users]) => {
+          {data.map((group) => {
+            const grade = group.key;
+            const users = group.users;
             const displayUsers = users.slice(0, 5);
             const remaining = users.length - 5;
             return (
               <div key={grade} className="border-b border-slate-100 pb-3 last:border-0">
                 <div className="flex justify-between items-center mb-2">
                   <span className="font-black text-amber-600">
-                    {grade === 'Unknown' ? 'အတန်းမသတ်မှတ်ရသေး' : `Grade ${grade}`}
+                    {group.label}
                   </span>
                   <span className="text-sm bg-slate-100 px-3 py-1 rounded-full font-black">
                     {users.length} {unitLabel}
@@ -89,7 +91,7 @@ export default function GradeBreakdown({ data, title, onPrint, onViewDetails, un
           >
             <div className="flex justify-between items-center p-5 border-b border-slate-200 shrink-0">
               <h4 className="text-lg font-black text-slate-900">
-                {modalGrade === 'Unknown' ? 'အတန်းမသတ်မှတ်ရသေး' : `Grade ${modalGrade}`}
+                {(data.find(g => g.key === modalGrade)?.label || modalGrade)}
                 <span className="ml-2 text-sm font-normal text-slate-500">({modalUsers.length} {unitLabel})</span>
               </h4>
               <button onClick={closeModal} className="text-slate-400 hover:text-slate-600 text-xl w-11 h-11 flex items-center justify-center shrink-0">✕</button>

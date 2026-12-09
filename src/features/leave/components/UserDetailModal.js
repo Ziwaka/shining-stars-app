@@ -8,6 +8,7 @@ const STATUS_COLOR = {
   Rejected:  { bg:'#fee2e2', color:'#dc2626', label:'✗ Rejected' },
   AWOL:      { bg:'#fff7ed', color:'#ea580c', label:'🚫 AWOL'    },
   Pending:   { bg:'#fef3c7', color:'#d97706', label:'⏳ Pending' },
+  Merged:    { bg:'#f1f5f9', color:'#64748b', label:'⧉ Merged'   },
 };
 
 export default function UserDetailModal({ user, onClose }) {

@@ -9,10 +9,10 @@ const PrintableView = React.forwardRef(({ data, title, date }, ref) => (
       <p className="text-sm text-slate-500">Date: {formatDateDisplay(date)}</p>
     </div>
     
-    {Object.entries(data).map(([grade, users]) => (
-      <div key={grade} className="mb-6 print:mb-4 print:break-inside-avoid">
+    {data.map(({ key, label, users }) => (
+      <div key={key} className="mb-6 print:mb-4 print:break-inside-avoid">
         <div className="bg-slate-900 text-white px-4 py-2 rounded-t-lg font-black">
-          {grade === 'undefined' ? 'အတန်းမရှိသူများ' : `Grade ${grade}`} ({users.length} ဦး)
+          {label} ({users.length} ဦး)
         </div>
         <table className="w-full border-collapse">
           <thead>

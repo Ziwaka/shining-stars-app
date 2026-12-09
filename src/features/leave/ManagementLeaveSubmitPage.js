@@ -5,6 +5,7 @@ import useLeaveData from '@/hooks/useLeaveData';
 import { getDisplayName, getTodayMM, formatMMDate } from '@/features/leave/components/DateHelpers';
 import { WEB_APP_URL } from '@/lib/api';
 import { calcLeaveDays, displayLeaveDays } from '@/lib/duration';
+import { readStoredUser } from '@/features/users/auth/authStorage';
 
 const LEAVE_DEFAULTS = ['Casual Leave', 'Medical Leave', 'Emergency Leave', 'Personal Leave', 'Sick Leave', 'Funeral', 'Personal Affair'];
 
@@ -57,12 +58,7 @@ const getEngName = (s) => s['Name (ALL CAPITAL)'] || s['Name'] || s['name'] || s
 export default function SubmitPage() {
   // C1: configs defaults to {} - useLeaveData() never returns configs (no config source exists); without this, selecting a staff member throws reading configs['Staff_Leave_Allowance']. The existing || 12 fallback then applies.
   const { allStaff, allStudents, configs = {}, allLeaves, fetchLeaves, staffDenied } = useLeaveData();
-  const [user, setUser] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || 'null');
-    }
-    return null;
-  });
+  const [user, setUser] = useState(() => (typeof window !== 'undefined' ? readStoredUser() : null));
 
   const [otherTarget, setOtherTarget] = useState('STAFF');
   const [otherSearchRaw, setOtherSearchRaw] = useState('');
@@ -172,6 +168,9 @@ export default function SubmitPage() {
     if (otherForm.Leave_Mode === 'Full Day' && !otherForm.End_Date) return alert('End Date ထည့်ပါ');
     if (!otherForm.Reason.trim()) return alert('Reason ဖြည့်ပါ');
     if (otherTarget === 'STUDENT' && !otherForm.Reporter_Name.trim()) return alert('Reporter Name ဖြည့်ပါ');
+    const resolvedName = getDisplayName(otherSel);
+    const selectedId = otherSel['Enrollment No.'] || otherSel.Student_ID || otherSel.Staff_ID || '';
+    if (!resolvedName || !String(resolvedName).trim()) return alert(`နာမည် ရှာမတွေ့ပါ (ID: ${selectedId})`);
 
     if (otherForm.Leave_Mode === 'Full Day' && otherForm.Start_Date && otherForm.End_Date && calcLeaveDays(otherForm.Start_Date, otherForm.End_Date, 'Full Day') === null) return alert('End Date မှားနေသည်');
     const days = calcDays();
@@ -192,7 +191,7 @@ export default function SubmitPage() {
         Category: otherForm.Category,
         User_Type: otherTarget,
         User_ID: otherSel['Enrollment No.'] || otherSel.Student_ID || otherSel.Staff_ID || '',
-        Name: getDisplayName(otherSel),
+        Name: resolvedName,
         Leave_Type: otherForm.Leave_Type,
         Start_Date: formatMMDate(otherForm.Start_Date),
         End_Date: formatMMDate(endD),
@@ -200,15 +199,17 @@ export default function SubmitPage() {
         Reason: otherForm.Reason.trim(),
         Remark: otherForm.Remark || '-',
         Leave_Mode: otherForm.Leave_Mode,
-        Half_Day_Part: otherForm.Leave_Mode === 'Half Day' ? otherForm.Time_Detail : '-',
+        Duration_Type: otherForm.Leave_Mode === 'Half Day' ? 'HALF' : otherForm.Leave_Mode === 'Period-wise' ? 'PERIOD' : 'FULL',
+        Half_Day_Part: otherForm.Leave_Mode === 'Half Day' ? (otherForm.Time_Detail || '-') : '-',
         Period_Range: periodRange,
+        Leave_Detail: otherForm.Leave_Mode === 'Half Day' ? (otherForm.Time_Detail || '-') : otherForm.Leave_Mode === 'Period-wise' ? periodRange : '-',
         Attachment_Link: attachments.length > 0 ? attachments.join(',') : '-',
-        Reporter_Name: isStaff ? (user?.Name || 'Management') : otherForm.Reporter_Name,
+        Reporter_Name: isStaff ? (user?.Name || user?.name || user?.username || 'Management') : otherForm.Reporter_Name,
         Relationship: isStaff ? 'Management' : otherForm.Relationship,
         Phone: isStaff ? '-' : otherForm.Phone,
         Method: isStaff ? 'Direct' : otherForm.Method,
         Status: otherForm.Status,
-        Approved_By: otherForm.Status === 'Approved' ? (user?.Name || 'Management') : '-'
+        Approved_By: otherForm.Status === 'Approved' ? (user?.Name || user?.name || user?.username || 'Management') : '-'
       }];
       const res = await fetch(WEB_APP_URL, {
         method: 'POST',
@@ -259,7 +260,7 @@ export default function SubmitPage() {
             <div className="flex items-center gap-2 min-w-0">
               <div className="w-8 h-8 bg-amber-200 rounded-lg flex items-center justify-center text-lg shrink-0">👤</div>
               <div className="min-w-0">
-                <p className="font-black text-sm text-amber-900 truncate">{getMyanName(otherSel) || getDisplayName(otherSel)}</p>
+                <p className="font-black text-sm text-amber-900 truncate">{getMyanName(otherSel) || getDisplayName(otherSel) || (otherSel['Enrollment No.'] || otherSel.Staff_ID || '')}</p>
                 <p className="text-[11px] text-amber-700 font-bold truncate">{getEngName(otherSel)}</p>
                 <p className="text-[10px] text-amber-600">ID: {otherSel['Enrollment No.'] || otherSel.Staff_ID}</p>
               </div>
@@ -282,7 +283,7 @@ export default function SubmitPage() {
                     onClick={() => { setOtherSel(s); setOtherSearchRaw(''); }}
                     className="w-full px-3 py-2 text-left hover:bg-slate-50 rounded-lg"
                   >
-                    <p className="font-bold text-sm text-slate-900">{getMyanName(s) || getDisplayName(s)}</p>
+                    <p className="font-bold text-sm text-slate-900">{getMyanName(s) || getDisplayName(s) || (s['Enrollment No.'] || s.Staff_ID || '')}</p>
                     <p className="text-[10px] text-slate-500 font-bold">{getEngName(s)}</p>
                     <p className="text-[11px] text-slate-400">ID: {s['Enrollment No.'] || s.Staff_ID}</p>
                   </button>

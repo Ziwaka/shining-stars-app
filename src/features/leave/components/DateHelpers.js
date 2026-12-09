@@ -114,4 +114,4 @@ export const isValidMMDate = (date) => {
   if (!date || typeof date !== 'string') return false;
   return /^\d{4}-\d{2}-\d{2}$/.test(date);
 };
-export const getDisplayName = (user) => user?.name || user?.Name || user?.username || 'User';
+export const getDisplayName = (user) => user?.['Name (ALL CAPITAL)'] || user?.['အမည်'] || user?.Name || user?.name || user?.username || '';

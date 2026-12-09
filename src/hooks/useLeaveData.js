@@ -67,12 +67,13 @@ export default function useLeaveData() {
   // :34-38): (User_ID truthy AND equal) OR (Name truthy AND equal).
   // Overlap: startA <= endB && startB <= endA on formatMMDate
   // normalised YYYY-MM-DD dates (End_Date || Start_Date). Type
-  // ignored. Rejected never counts (subject or counterpart). Self
+  // ignored. Rejected and Merged never count (subject or counterpart). Self
   // excluded by _rowIndex (F-F0) + object identity. Display only:
   // this function NEVER feeds any total/count.
   const getDuplicates = (leave) => {
     if (!leave || !allLeaves?.length) return [];
     if (leave.Status === 'Rejected') return [];
+    if (leave.Status === 'Merged') return [];
     const normDate = (v) => {
       const s = formatMMDate(v);
       return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
@@ -84,6 +85,7 @@ export default function useLeaveData() {
       if (o === leave) return false;
       if (leave._rowIndex != null && o._rowIndex != null && o._rowIndex === leave._rowIndex) return false;
       if (o.Status === 'Rejected') return false;
+      if (o.Status === 'Merged') return false;
       const sameId = leave.User_ID && leave.User_ID === o.User_ID;
       const sameName = leave.Name && leave.Name === o.Name;
       if (!(sameId || sameName)) return false;
@@ -316,6 +318,7 @@ export default function useLeaveData() {
     // All-status history for the detail modal (display only; the stats
     // above stay Approved/AWOL-only). Keyed the same way as userMap.
     allLeaves.forEach(l => {
+      if (l.Status === 'Merged') return;
       const aKey = `${l.User_Type}_${l.User_ID || l.Name}`;
       const aUser = userMap.get(aKey);
       if (!aUser) return;

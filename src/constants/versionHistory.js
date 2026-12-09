@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.05';
+export const CURRENT_APP_VERSION = '1.00.06';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,23 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.06',
+    date: '2026-12-09',
+    changes: [
+      'ခွင့်တင်ရာတွင် ရွေးထားသူ၏ နာမည် မှန်ကန်စွာ သိမ်းဆည်းပါပြီ',
+      'အပိုင်းအလိုက် ခွင့်အသေးစိတ် ယခု သိမ်းဆည်းပါပြီ။ ယခင်တင်ပြီးသော အသေးစိတ်ကို ပြန်ရယူ၍ မရပါ',
+      'ခွင့်သုံးသပ်ချက်ကို အတန်းအလိုက် အုပ်စုခွဲ၍ ပြသပါပြီ',
+      'ရက်ထပ်နေသော ခွင့်များကို အမှတ်အသားပြ၍ ရွေးချယ်ထားသည့် မှတ်တမ်းများကို အကြိုကြည့်ရှုပြီးမှ ပေါင်းစည်းနိုင်ပါပြီ',
+      'ခွင့်မှတ်တမ်းများ၏ ရက်၊ အမျိုးအစားနှင့် အကြောင်းပြချက်ကို အသေးစိတ်မျက်နှာပြင်မှ ပြင်ဆင်နိုင်ပါပြီ',
+      'Leave submissions now store the name of the selected person correctly',
+      'Period-wise leave details are now stored. Previously submitted period details cannot be recovered from the records and must be re-entered.',
+      'Leave analysis is now grouped by class',
+      'Overlapping leave records are marked, and selected records can be merged after a preview.',
+      'Leave records can now be corrected from the detail view, including dates, type, and reason.',
+    ],
+    commits: [],
   },
   {
     version: '1.00.05',

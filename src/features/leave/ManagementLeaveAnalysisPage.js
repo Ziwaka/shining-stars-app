@@ -10,6 +10,7 @@ import PrintableView from '@/features/leave/components/PrintableView';
 import DurationBadge from '@/features/leave/components/DurationBadge';
 import { displayLeaveDays } from '@/lib/duration';
 import { getTodayMM, formatMMDate, formatDateDisplay } from '@/features/leave/components/DateHelpers';
+import { normalizeGradeKey } from '@/lib/gradeKey';
 
 // ═══════════════════════════════════════════════════════════
 // ★ SEARCH HELPERS — Myanmar + English + ID
@@ -32,8 +33,82 @@ const stripMarks = (s) => {
   } catch (e) { return String(s).trim().toLowerCase(); }
 };
 
+// ═══════════════════════════════════════════════════════════
+// ★ CLASS GROUPING — Analysis only (presentation + join).
+// Group key = canonical grade + section. Pure functions; no fetch,
+// no totals, no stored-value rewrites. Every item lands in exactly
+// one group; within-group order is the input order.
+// ═══════════════════════════════════════════════════════════
+const CLASS_GROUP_UNKNOWN_KEY = 'UNKNOWN';
+const CLASS_GROUP_STAFF_KEY = 'STAFF';
+const CLASS_GROUP_UNKNOWN_LABEL = 'အတန်းမသတ်မှတ်ရသေး';
+const CLASS_GROUP_STAFF_LABEL = 'ဝန်ထမ်း';
+
+const classSectionOf = (row) => {
+  const section = String(row?.Section || row?.section || '').trim().toUpperCase();
+  if (section) return section;
+  const cls = String(row?.Class || row?.class || '').trim();
+  const m = cls.match(/[A-Za-z]+\s*$/);
+  return m ? m[0].trim().toUpperCase() : '';
+};
+
+const classGroupForRow = (row) => {
+  let num = normalizeGradeKey(row?.Grade || row?.grade || '');
+  let section = classSectionOf(row);
+  if (!num && (row?.Class || row?.class)) {
+    num = normalizeGradeKey(row.Class || row.class);
+    if (!section) {
+      const m2 = String(row.Class || row.class).match(/([A-Za-z])\s*$/);
+      section = m2 ? m2[1].toUpperCase() : '';
+    }
+  }
+  if (num && !section) {
+    const sm = num.match(/^(\d{1,2})([A-Z])$/);
+    if (sm) { num = sm[1]; section = sm[2]; }
+  }
+  if (!num) return { key: CLASS_GROUP_UNKNOWN_KEY, label: CLASS_GROUP_UNKNOWN_LABEL };
+  const key = section ? `${num}-${section}` : num;
+  const label = section ? `Grade ${num} · ${section}` : `Grade ${num}`;
+  return { key, label };
+};
+
+const classGroupRank = (key) => {
+  if (key === CLASS_GROUP_STAFF_KEY) return [2, 0, ''];
+  if (key === CLASS_GROUP_UNKNOWN_KEY) return [3, 0, ''];
+  if (key === 'KG' || key.startsWith('KG-')) return [0, 0, key];
+  const m = key.match(/^(\d{1,2})(?:-(.*))?$/);
+  if (m) return [1, Number(m[1]), m[2] || ''];
+  return [1, 999, key];
+};
+
+const compareClassGroups = (a, b) => {
+  const ra = classGroupRank(a);
+  const rb = classGroupRank(b);
+  if (ra[0] !== rb[0]) return ra[0] - rb[0];
+  if (ra[1] !== rb[1]) return ra[1] - rb[1];
+  if (ra[2] === rb[2]) return 0;
+  if (ra[2] === '') return -1;
+  if (rb[2] === '') return 1;
+  return String(ra[2]).localeCompare(String(rb[2]));
+};
+
+const groupByClass = (items, resolveRow) => {
+  const byKey = new Map();
+  (items || []).forEach((item) => {
+    const isStaff = item?.type === 'STAFF' || item?.User_Type === 'STAFF';
+    const g = isStaff
+      ? { key: CLASS_GROUP_STAFF_KEY, label: CLASS_GROUP_STAFF_LABEL }
+      : classGroupForRow(resolveRow ? resolveRow(item) : null || item);
+    if (!byKey.has(g.key)) byKey.set(g.key, { key: g.key, label: g.label, users: [] });
+    byKey.get(g.key).users.push(item);
+  });
+  return [...byKey.values()].sort((a, b) => compareClassGroups(a.key, b.key));
+};
+
 // Watchlist Group Component
-const EnhancedWatchlistGroup = ({ title, users, icon, color, onViewDetails, getMyanmarName }) => (
+const EnhancedWatchlistGroup = ({ title, users, icon, color, onViewDetails, getMyanmarName, resolveClassRow }) => {
+  const groups = groupByClass(users, resolveClassRow);
+  return (
   <div className="bg-white border border-slate-200 p-6 rounded-3xl flex flex-col max-h-[600px] shadow-xl">
     <div className="flex justify-between items-center mb-5 border-b border-slate-100 pb-4 shrink-0">
       <p className={`text-sm font-black uppercase tracking-widest leading-tight ${color}`}>
@@ -44,7 +119,13 @@ const EnhancedWatchlistGroup = ({ title, users, icon, color, onViewDetails, getM
     <div className="space-y-4 overflow-y-auto pr-2 flex-1 scrollbar-thin">
       {users.length === 0 ? (
         <p className="text-xs text-slate-400 italic text-center py-10">No records found</p>
-      ) : users.map((u, i) => {
+      ) : groups.map((group) => (
+        <div key={group.key} className="space-y-4">
+          <div className="flex items-center gap-3 pt-1">
+            <p className="text-sm font-black uppercase tracking-widest text-slate-900">{group.label}</p>
+            <span className="text-xs bg-slate-100 px-2 py-1 rounded-lg font-black">{group.users.length}</span>
+          </div>
+          {group.users.map((u, i) => {
         const mmName = getMyanmarName ? getMyanmarName(u.id, u.name) : '';
         return (
         <div key={i} className="bg-slate-50 rounded-xl p-4 border border-slate-100 hover:bg-white hover:shadow-md transition-all cursor-pointer" onClick={() => onViewDetails(u)}>
@@ -101,10 +182,13 @@ const EnhancedWatchlistGroup = ({ title, users, icon, color, onViewDetails, getM
           )}
         </div>
         );
-      })}
+          })}
+        </div>
+      ))}
     </div>
   </div>
-);
+  );
+};
 
 export default function AnalysisPage() {
   const { 
@@ -182,59 +266,58 @@ export default function AnalysisPage() {
     return student?.Grade || null;
   }, [allStudents]);
 
+  // Directory row for class grouping: same ID/name predicates as
+  // getMyanmarName above (ID first, then name). Returns null when no
+  // directory row matches; the caller then falls back to the item's
+  // own Grade/Section/Class fields.
+  const findClassDirectoryRow = useCallback((userId, userName) => {
+    if (!userId && !userName) return null;
+    const student = allStudents?.find(s =>
+      s.Student_ID === userId ||
+      s['Enrollment No.'] === userId ||
+      String(s['Enrollment No.'] || '') === String(userId || '') ||
+      s['Name (ALL CAPITAL)'] === userName ||
+      s.Name === userName ||
+      s['အမည်'] === userName
+    );
+    if (student) return student;
+    const staff = allStaff?.find(s =>
+      s.Staff_ID === userId ||
+      s.Name === userName ||
+      s['Name (ALL CAPITAL)'] === userName
+    );
+    return staff || null;
+  }, [allStudents, allStaff]);
+
+  const resolveClassRow = useCallback((item) => findClassDirectoryRow(item?.id || item?.User_ID, item?.name || item?.Name), [findClassDirectoryRow]);
+
   // Grade-wise breakdowns (using student lookup for accurate grade)
   const getTodayAbsentByGrade = useMemo(() => {
-    const byGrade = {};
-    getTodayAbsentUsers.filter(u => u.type === 'STUDENT').forEach(u => {
-      const grade = u.grade || getStudentGrade(u.id, u.name);
-      const gradeKey = grade && grade !== '' && grade !== 'undefined' ? String(grade) : 'Unknown';
-      if (!byGrade[gradeKey]) byGrade[gradeKey] = [];
-      byGrade[gradeKey].push(u);
-    });
-    return byGrade;
-  }, [getTodayAbsentUsers, getStudentGrade]);
+    return groupByClass(getTodayAbsentUsers.filter(u => u.type === 'STUDENT'), resolveClassRow);
+  }, [getTodayAbsentUsers, resolveClassRow]);
+  const todayAbsentByClass = useMemo(() => groupByClass(getTodayAbsentUsers, resolveClassRow), [getTodayAbsentUsers, resolveClassRow]);
 
   const pendingByGrade = useMemo(() => {
-    const byGrade = {};
-    pending.filter(l => l.User_Type === 'STUDENT').forEach(l => {
-      const grade = getStudentGrade(l.User_ID, l.Name);
-      const gradeKey = grade && grade !== '' && grade !== 'undefined' ? String(grade) : 'Unknown';
-      if (!byGrade[gradeKey]) byGrade[gradeKey] = [];
-      byGrade[gradeKey].push({
-        ...l,
-        id: l.User_ID,
-        name: l.Name,
-        totalDays: displayLeaveDays(l),
-        reason: l.Reason,
-        remark: l.Remark,
-        studentGrade: grade,
-        studentSection: null
-      });
-    });
-    return byGrade;
-  }, [pending, getStudentGrade]);
+    const mapped = pending.filter(l => l.User_Type === 'STUDENT').map(l => ({
+      ...l,
+      id: l.User_ID,
+      name: l.Name,
+      totalDays: displayLeaveDays(l),
+      reason: l.Reason,
+      remark: l.Remark,
+      studentGrade: getStudentGrade(l.User_ID, l.Name),
+      studentSection: null
+    }));
+    return groupByClass(mapped, resolveClassRow);
+  }, [pending, getStudentGrade, resolveClassRow]);
 
   const highRiskByGrade = useMemo(() => {
-    const byGrade = {};
-    highRiskUsers.filter(u => u.type === 'STUDENT').forEach(u => {
-      const grade = u.grade || getStudentGrade(u.id, u.name);
-      const gradeKey = grade && grade !== '' && grade !== 'undefined' ? String(grade) : 'Unknown';
-      if (!byGrade[gradeKey]) byGrade[gradeKey] = [];
-      byGrade[gradeKey].push(u);
-    });
-    return byGrade;
-  }, [highRiskUsers, getStudentGrade]);
+    return groupByClass(highRiskUsers.filter(u => u.type === 'STUDENT'), resolveClassRow);
+  }, [highRiskUsers, resolveClassRow]);
 
   const topAbsenteesByGrade = useMemo(() => {
-    const byGrade = {};
-    topAbsentees.filter(u => u.type === 'STUDENT').forEach(u => {
-      const grade = u.grade || getStudentGrade(u.id, u.name);
-      const gradeKey = grade && grade !== '' && grade !== 'undefined' ? String(grade) : 'Unknown';
-      if (!byGrade[gradeKey]) byGrade[gradeKey] = [];
-      byGrade[gradeKey].push(u);
-    });
-    return byGrade;
-  }, [topAbsentees, getStudentGrade]);
+    return groupByClass(topAbsentees.filter(u => u.type === 'STUDENT'), resolveClassRow);
+  }, [topAbsentees, resolveClassRow]);
 
   // Filtered stats
   const filteredStats = useMemo(() => {
@@ -320,7 +403,7 @@ export default function AnalysisPage() {
     const nm = u.name || u.Name;
     const full = statsList.find(s => (key && s.id === key) || (nm && s.name === nm));
     if (full) return full;
-    const rows = allLeaves.filter(l => (key && l.User_ID === key) || (nm && l.Name === nm));
+    const rows = allLeaves.filter(l => l.Status !== 'Merged' && ((key && l.User_ID === key) || (nm && l.Name === nm)));
     if (!rows.length) return u;
     const reasons = rows.map(l => ({
       start: l.Start_Date, end: l.End_Date, text: l.Reason,
@@ -454,7 +537,13 @@ export default function AnalysisPage() {
             <div className="overflow-y-auto space-y-4 pr-3 scrollbar-thin">
               {allLeaves.filter(l => l.Status === 'Approved' && formatMMDate(l.Start_Date) <= selectedCalDate && (formatMMDate(l.End_Date) || formatMMDate(l.Start_Date)) >= selectedCalDate).length === 0 ? (
                 <div className="py-20 text-center text-slate-300 italic font-black uppercase tracking-widest">No absentees for this day.</div>
-              ) : allLeaves.filter(l => l.Status === 'Approved' && formatMMDate(l.Start_Date) <= selectedCalDate && (formatMMDate(l.End_Date) || formatMMDate(l.Start_Date)) >= selectedCalDate).map((l, i) => {
+              ) : groupByClass(allLeaves.filter(l => l.Status === 'Approved' && formatMMDate(l.Start_Date) <= selectedCalDate && (formatMMDate(l.End_Date) || formatMMDate(l.Start_Date)) >= selectedCalDate), resolveClassRow).map((group) => (
+                <div key={group.key} className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <p className="text-sm font-black uppercase tracking-widest text-slate-900">{group.label}</p>
+                    <span className="text-xs bg-slate-100 px-2 py-1 rounded-lg font-black">{group.users.length}</span>
+                  </div>
+                  {group.users.map((l, i) => {
                 const userStat = statsList.find(s => s.id === l.User_ID || s.name === l.Name);
                 const userForModal = userStat ? { ...userStat, id: l.User_ID, name: l.Name } : null;
                 const mmName = getMyanmarName(l.User_ID, l.Name);
@@ -492,7 +581,9 @@ export default function AnalysisPage() {
                     </div>
                   </div>
                 );
-              })}
+                  })}
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -607,8 +698,15 @@ export default function AnalysisPage() {
             <h2 className="text-xl font-black uppercase tracking-tighter text-slate-900">ယနေ့ ပျက်ကွက်သူများ</h2>
             <span className="text-sm bg-rose-500 text-white px-3 py-1 rounded-full font-black">{getTodayAbsentCount} ဦး</span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {getTodayAbsentUsers.map((user, idx) => {
+          {todayAbsentByClass.map((group) => (
+            <div key={group.key} className="space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-2 h-8 bg-rose-500 rounded-full"></div>
+                <h3 className="text-base font-black uppercase tracking-tighter text-slate-900">{group.label}</h3>
+                <span className="text-sm bg-rose-500 text-white px-3 py-1 rounded-full font-black">{group.users.length} ဦး</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {group.users.map((user, idx) => {
               const mmName = getMyanmarName(user.id, user.name);
               return (
               <div
@@ -649,8 +747,10 @@ export default function AnalysisPage() {
                 </div>
               </div>
               );
-            })}
-          </div>
+                })}
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
@@ -690,6 +790,7 @@ export default function AnalysisPage() {
             {...watchGroups[watchFilter]}
             onViewDetails={resolveUserForModal}
             getMyanmarName={getMyanmarName}
+            resolveClassRow={resolveClassRow}
           />
         )}
       </div>
@@ -731,7 +832,7 @@ export default function AnalysisPage() {
 
       {/* Grade-wise Breakdowns */}
       <div id="grade-breakdowns" className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {Object.keys(getTodayAbsentByGrade).length > 0 && (
+        {getTodayAbsentByGrade.length > 0 && (
           <GradeBreakdown
             data={getTodayAbsentByGrade}
             title="📌 ယနေ့ပျက်ကွက်သူများ (အတန်းအလိုက်)"
@@ -740,7 +841,7 @@ export default function AnalysisPage() {
           />
         )}
 
-        {Object.keys(pendingByGrade).length > 0 && (
+        {pendingByGrade.length > 0 && (
           <GradeBreakdown
             data={pendingByGrade}
             unitLabel="မှတ်တမ်း"
@@ -750,7 +851,7 @@ export default function AnalysisPage() {
           />
         )}
 
-        {Object.keys(highRiskByGrade).length > 0 && (
+        {highRiskByGrade.length > 0 && (
           <GradeBreakdown
             data={highRiskByGrade}
             title="⚠️ ၃ရက်ဆက်တိုက်ပျက်သူများ (အတန်းအလိုက်)"
@@ -759,7 +860,7 @@ export default function AnalysisPage() {
           />
         )}
 
-        {Object.keys(topAbsenteesByGrade).length > 0 && (
+        {topAbsenteesByGrade.length > 0 && (
           <GradeBreakdown
             data={topAbsenteesByGrade}
             title="🔥 အပျက်အများဆုံး ကျောင်းသားများ (အတန်းအလိုက်)"

@@ -16,6 +16,7 @@ export default function HistoryPage() {
   const history = useMemo(() => {
     return allLeaves.filter(l => 
       l.Status !== 'Pending' && 
+      l.Status !== 'Merged' && 
       l.Start_Date <= today
     );
   }, [allLeaves, today]);
