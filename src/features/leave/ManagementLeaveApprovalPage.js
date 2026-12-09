@@ -39,6 +39,25 @@ export default function ApprovalPage() {
   const [editMode, setEditMode] = useState(false);
   const [editProc, setEditProc] = useState(false);
   const [editForm, setEditForm] = useState(null);
+  const [dupView, setDupView] = useState(false);
+  // Focal-centric duplicate groups, earliest _rowIndex first. A row is covered once
+  // it is a focal or a member of an earlier group. Same semantics as
+  // mergeGroupOf (focal + its own duplicates only); NO transitive closure.
+  // Built from allLeaves + the existing getDuplicates only; never from
+  // getPersonHistory (which includes 'Merged' rows).
+  const dupGroups = (() => {
+    const covered = new Set();
+    const groups = [];
+    const ordered = [...(allLeaves || [])].sort((a, b) => a._rowIndex - b._rowIndex);
+    for (const l of ordered) {
+      if (covered.has(l._rowIndex)) continue;
+      const dups = getDuplicates(l);
+      if (!dups.length) continue;
+      groups.push({ focal: l, members: [l, ...dups] });
+      [l, ...dups].forEach((m) => covered.add(m._rowIndex));
+    }
+    return groups;
+  })();
   const busy = proc || bulkProc || mergeProc || editProc;
   const pendingKeys = new Set(pending.map((l) => l._rowIndex));
   const activeSelected = new Set([...selected].filter((k) => pendingKeys.has(k)));
@@ -1093,6 +1112,10 @@ const performLeaveRecordEdit = async (payload) => {
         </div>
       )}
 
+      <div style={{ display:'flex', gap:8, marginBottom:12 }}>
+        <button onClick={() => setDupView(false)} style={{ flex:1, padding:'12px 8px', background: !dupView ? '#1a1a2e' : '#fff', color: !dupView ? '#fff' : '#64748b', border:'1px solid #e2e8f0', borderRadius:20, fontSize:12, fontWeight:900, cursor:'pointer', minHeight:44 }}>{`စောင့်ဆိုင်းနေသော (${pending.length})`}</button>
+        <button onClick={() => setDupView(true)} style={{ flex:1, padding:'12px 8px', background: dupView ? '#1a1a2e' : '#fff', color: dupView ? '#fff' : '#64748b', border:'1px solid #e2e8f0', borderRadius:20, fontSize:12, fontWeight:900, cursor:'pointer', minHeight:44 }}>{`ထပ်နေသော (${dupGroups.length})`}</button>
+      </div>
       {pending.length > 0 && (
         <div style={{ background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:16, padding:'12px 14px', marginBottom:12 }}>
           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:8 }}>
@@ -1129,7 +1152,52 @@ const performLeaveRecordEdit = async (payload) => {
         </div>
       )}
 
-      {pending.length === 0 ? (
+      {dupView ? (
+        <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+          {dupGroups.length === 0 && (
+            <p style={{ fontSize:14, color:'#64748b', textAlign:'center', padding:'40px 20px', background:'#fff', borderRadius:20, border:'2px dashed #e2e8f0', margin:0 }}>ထပ်နေသော ခွင့် မရှိပါ</p>
+          )}
+          {dupGroups.map((group) => {
+            const union = unionRangeOf(group.members);
+            return (
+              <div
+                key={group.focal._rowIndex}
+                onClick={() => openDetail(group.focal)}
+                style={{
+                  background:'#fff', borderRadius:20,
+                  borderLeft:'6px solid #b45309',
+                  boxShadow:'0 2px 12px rgba(0,0,0,0.07)',
+                  padding:'14px 16px', cursor:'pointer',
+                  transition:'box-shadow 0.15s',
+                }}
+              >
+                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:8 }}>
+                  <div>
+                    <p style={{ fontSize:14, fontWeight:900, color:'#1a1a2e', margin:'0 0 2px' }}>{group.focal.Name}</p>
+                    <p style={{ fontSize:12, color:'#64748b', margin:0 }}>{group.focal.User_Type} · {group.focal.Leave_Type}</p>
+                  </div>
+                  <span style={{ fontSize:10, fontWeight:900, background:'#fef3c7', color:'#d97706', padding:'3px 8px', borderRadius:20, whiteSpace:'nowrap' }}>⚠️ DUPLICATE</span>
+                </div>
+                <p style={{ fontSize:12, color:'#64748b', marginBottom:6 }}>📅 {union ? formatDateDisplay(union.start) : formatDateDisplay(group.focal.Start_Date)}{union && union.end !== union.start ? ` → ${formatDateDisplay(union.end)}` : ''}</p>
+                <p style={{ fontSize:11, color:'#94a3b8', margin:'0 0 8px' }}>{`မှတ်တမ်း ${group.members.length} ခု`}</p>
+                <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
+                  {group.members.map((m) => {
+                    const mst = STATUS_STYLE[m.Status] || STATUS_STYLE.Pending;
+                    return (
+                      <div key={m._rowIndex} style={{ display:'flex', gap:8, alignItems:'center', flexWrap:'wrap', background:'#f8fafc', padding:'8px 10px', borderRadius:10 }}>
+                        <span style={{ fontSize:12, fontWeight:700, color:'#1a1a2e' }}>{m.Leave_Type || 'Leave'}</span>
+                        <span style={{ fontSize:11, color:'#64748b' }}>{formatDateDisplay(m.Start_Date)}{m.End_Date && formatMMDate(m.End_Date) !== formatMMDate(m.Start_Date) ? ` → ${formatDateDisplay(m.End_Date)}` : ''}</span>
+                        <span style={{ fontSize:10, fontWeight:900, background:mst.bg, color:mst.color, padding:'2px 8px', borderRadius:20, whiteSpace:'nowrap' }}>{mst.label}</span>
+                        <DurationBadge leave={m} />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : pending.length === 0 ? (
         <div style={{
           padding:'60px 20px', textAlign:'center',
           background:'#fff', borderRadius:20,
