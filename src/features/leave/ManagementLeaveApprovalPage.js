@@ -40,6 +40,12 @@ export default function ApprovalPage() {
   const [editProc, setEditProc] = useState(false);
   const [editForm, setEditForm] = useState(null);
   const [dupView, setDupView] = useState(false);
+  const [mergeAllOpen, setMergeAllOpen] = useState(false);
+  const [mergeAllExcluded, setMergeAllExcluded] = useState(() => new Set());
+  const [mergeAllSurvivors, setMergeAllSurvivors] = useState(() => ({}));
+  const [mergeAllProc, setMergeAllProc] = useState(false);
+  const [mergeAllProgress, setMergeAllProgress] = useState(0);
+  const [mergeAllSummary, setMergeAllSummary] = useState(null);
   // Focal-centric duplicate groups, earliest _rowIndex first. A row is covered once
   // it is a focal or a member of an earlier group. Same semantics as
   // mergeGroupOf (focal + its own duplicates only); NO transitive closure.
@@ -58,7 +64,7 @@ export default function ApprovalPage() {
     }
     return groups;
   })();
-  const busy = proc || bulkProc || mergeProc || editProc;
+  const busy = proc || bulkProc || mergeProc || editProc || mergeAllProc;
   const pendingKeys = new Set(pending.map((l) => l._rowIndex));
   const activeSelected = new Set([...selected].filter((k) => pendingKeys.has(k)));
   const router = useRouter();
@@ -421,6 +427,75 @@ const performLeaveRecordEdit = async (payload) => {
     setMergeStatus(row.Status);
   };
 
+  // Shared merge engine (single-group merge + merge-all). The EXACT
+  // sequence runMerge performed before 1.00.08: absorbed rows become
+  // 'Merged' via performLeaveActionFull with a Remark trace naming the
+  // survivor row; then the survivor is updated (kept status + trace)
+  // and its record edited (union range, kept type/reason, survivor
+  // mode verbatim). No new GAS action. `kept` is { type, reason,
+  // status } for single-group merge (which lets the admin pick them);
+  // null for merge-all (the survivor's own current values are kept).
+  // Returns { refused } for pre-check failures (no POST made), or
+  // { failures, okCount, absorbedCount, survivorLabel, stoppedOnExpiry? }.
+  // A per-group failure inside merge-all stops only that group; the
+  // caller decides whether later groups still run.
+  const executeMergeGroup = async (currentByIndex, checkedRows, survivorIndex, kept) => {
+    if (checkedRows.length < 2) return { refused: 'too-few' };
+    if (!survivorIndex || !checkedRows.some((r) => r._rowIndex === survivorIndex)) return { refused: 'no-survivor' };
+    if (checkedRows.some((r) => !currentByIndex.has(r._rowIndex))) return { refused: 'changed' };
+    if (checkedRows.some((r) => currentByIndex.get(r._rowIndex).Status === 'Merged')) return { refused: 'merged' };
+    const union = unionRangeOf(checkedRows);
+    if (!union) return { refused: 'bad-dates' };
+    const survivorCurrent = currentByIndex.get(survivorIndex);
+    const keptType = kept ? kept.type : survivorCurrent.Leave_Type;
+    const keptReason = kept ? kept.reason : survivorCurrent.Reason;
+    const keptStatus = kept ? kept.status : survivorCurrent.Status;
+    const absorbed = checkedRows.filter((r) => r._rowIndex !== survivorIndex).sort((a, b) => a._rowIndex - b._rowIndex);
+    const editor = editorNameForTrace();
+    const today = getTodayMM();
+    const unionLabel = union.start === union.end ? formatDateDisplay(union.start) : `${formatDateDisplay(union.start)} → ${formatDateDisplay(union.end)}`;
+    const survivorLabel = `${survivorCurrent.Name} (${unionLabel})`;
+    const failures = [];
+    let okCount = 0;
+    for (const row of absorbed) {
+      const cur = currentByIndex.get(row._rowIndex);
+      const note = `Merged into row ${survivorIndex} (${unionLabel}) by ${editor} ${today}`;
+      const r = await performLeaveActionFull(cur, 'Merged', composeRemarkWith(cur.Remark, note));
+      if (r.expired) return { stoppedOnExpiry: true, failures, okCount, absorbedCount: absorbed.length, survivorLabel };
+      if (r.ok) okCount++;
+      else { failures.push({ name: cur.Name, dates: unionLabel, message: r.message || 'Unknown error' }); break; }
+    }
+    if (failures.length === 0) {
+      const mergedNote = `Merged ${absorbed.map((r) => r._rowIndex).join(', ')} into this record by ${editor} ${today}`;
+      const r1 = await performLeaveActionFull(survivorCurrent, keptStatus, composeRemarkWith(survivorCurrent.Remark, mergedNote));
+      if (r1.expired) return { stoppedOnExpiry: true, failures, okCount, absorbedCount: absorbed.length, survivorLabel };
+      if (r1.ok) {
+        okCount++;
+        const survivorRow = r1.record || survivorCurrent;
+        const r2 = await performLeaveRecordEdit({
+          rowIndex: survivorIndex,
+          userId: survivorRow.User_ID,
+          name: survivorRow.Name,
+          startDate: formatMMDate(survivorRow.Start_Date),
+          Start_Date: union.start,
+          End_Date: union.end,
+          Leave_Type: keptType,
+          Reason: keptReason,
+          Leave_Mode: survivorRow.Leave_Mode,
+          Duration_Type: survivorRow.Duration_Type,
+          Half_Day_Part: survivorRow.Half_Day_Part,
+          Period_Range: survivorRow.Period_Range,
+          Leave_Detail: survivorRow.Leave_Detail,
+        });
+        if (r2.expired) return { stoppedOnExpiry: true, failures, okCount, absorbedCount: absorbed.length, survivorLabel };
+        if (r2.ok) okCount++;
+        else failures.push({ name: survivorRow.Name, dates: unionLabel, message: r2.message || 'Unknown error' });
+      } else {
+        failures.push({ name: survivorCurrent.Name, dates: unionLabel, message: r1.message || 'Unknown error' });
+      }
+    }
+    return { failures, okCount, absorbedCount: absorbed.length, survivorLabel };
+  };
   const runMerge = async () => {
     if (mergeProc || proc || bulkProc) return;
     const group = mergeGroupOf(selectedLeave, selectedDups);
@@ -432,57 +507,15 @@ const performLeaveRecordEdit = async (payload) => {
     if (checkedRows.some((r) => currentByIndex.get(r._rowIndex).Status === 'Merged')) { alert('ပေါင်းစည်းပြီးသား မှတ်တမ်း ပါဝင်သည် — ပေါင်းစည်း၍ မရပါ။'); return; }
     const union = unionRangeOf(checkedRows);
     if (!union) { alert('ရက်စွဲ မမှန်ပါ။'); return; }
-    const survivorCurrent = currentByIndex.get(mergeSurvivor);
-    const absorbed = checkedRows.filter((r) => r._rowIndex !== mergeSurvivor).sort((a, b) => a._rowIndex - b._rowIndex);
-    const editor = editorNameForTrace();
-    const today = getTodayMM();
-    const unionLabel = union.start === union.end ? formatDateDisplay(union.start) : `${formatDateDisplay(union.start)} → ${formatDateDisplay(union.end)}`;
     setMergeProc(true);
-    const failures = [];
-    let okCount = 0;
-    let stoppedOnExpiry = false;
-    const survivorLabel = `${survivorCurrent.Name} (${unionLabel})`;
-    for (const row of absorbed) {
-      const cur = currentByIndex.get(row._rowIndex);
-      const note = `Merged into row ${mergeSurvivor} (${unionLabel}) by ${editor} ${today}`;
-      const r = await performLeaveActionFull(cur, 'Merged', composeRemarkWith(cur.Remark, note));
-      if (r.expired) { stoppedOnExpiry = true; break; }
-      if (r.ok) okCount++;
-      else failures.push({ name: cur.Name, dates: unionLabel, message: r.message || 'Unknown error' });
-      if (failures.length > 0) break;
-    }
-    if (!stoppedOnExpiry && failures.length === 0) {
-      const mergedNote = `Merged ${absorbed.map((r) => r._rowIndex).join(', ')} into this record by ${editor} ${today}`;
-      const r1 = await performLeaveActionFull(survivorCurrent, mergeStatus, composeRemarkWith(survivorCurrent.Remark, mergedNote));
-      if (r1.expired) { stoppedOnExpiry = true; }
-      else if (r1.ok) {
-        okCount++;
-        const survivorRow = r1.record || survivorCurrent;
-        const r2 = await performLeaveRecordEdit({
-          rowIndex: mergeSurvivor,
-          userId: survivorRow.User_ID,
-          name: survivorRow.Name,
-          startDate: formatMMDate(survivorRow.Start_Date),
-          Start_Date: union.start,
-          End_Date: union.end,
-          Leave_Type: mergeType,
-          Reason: mergeReason,
-          Leave_Mode: survivorRow.Leave_Mode,
-          Duration_Type: survivorRow.Duration_Type,
-          Half_Day_Part: survivorRow.Half_Day_Part,
-          Period_Range: survivorRow.Period_Range,
-          Leave_Detail: survivorRow.Leave_Detail,
-        });
-        if (r2.expired) { stoppedOnExpiry = true; }
-        else if (r2.ok) okCount++;
-        else failures.push({ name: survivorRow.Name, dates: unionLabel, message: r2.message || 'Unknown error' });
-      } else {
-        failures.push({ name: survivorCurrent.Name, dates: unionLabel, message: r1.message || 'Unknown error' });
-      }
-    }
+    const res = await executeMergeGroup(currentByIndex, checkedRows, mergeSurvivor, { type: mergeType, reason: mergeReason, status: mergeStatus });
     setMergeProc(false);
-    if (stoppedOnExpiry) return;
-    const absorbedCount = absorbed.length;
+    if (res.stoppedOnExpiry) return;
+    if (res.refused) { alert('မှတ်တမ်းအချို့ ပြောင်းလဲသွားပါပြီ — ပြန်ဖွင့်ပြီး ပြန်စစ်ပါ။'); return; }
+    const failures = res.failures;
+    const okCount = res.okCount;
+    const absorbedCount = res.absorbedCount;
+    const survivorLabel = res.survivorLabel;
     try { await fetchLeaves(); } catch { /* best effort */ }
     setMergeMode(false);
     setSelectedLeave(null);
@@ -497,6 +530,85 @@ const performLeaveRecordEdit = async (payload) => {
     }
   };
 
+  const openMergeAll = () => {
+    setMergeAllExcluded(new Set());
+    setMergeAllSurvivors({});
+    setMergeAllSummary(null);
+    setMergeAllProgress(0);
+    setMergeAllOpen(true);
+  };
+
+  const closeMergeAll = () => {
+    setMergeAllOpen(false);
+    setMergeAllExcluded(new Set());
+    setMergeAllSurvivors({});
+    setMergeAllSummary(null);
+    setMergeAllProgress(0);
+  };
+
+  // Survivor for one merge-all group: the admin's pick, or the focal
+  // (earliest _rowIndex) by default. A pick that is no longer a
+  // member of the group falls back to the focal.
+  const mergeAllSurvivorOf = (group) => {
+    const key = group.focal._rowIndex;
+    const chosen = mergeAllSurvivors[key];
+    if (chosen !== undefined && group.members.some((m) => m._rowIndex === chosen)) return chosen;
+    return group.focal._rowIndex;
+  };
+
+  const mergeAllGroupLabel = (group) => {
+    const union = unionRangeOf(group.members);
+    const range = union ? (union.start === union.end ? formatDateDisplay(union.start) : `${formatDateDisplay(union.start)} → ${formatDateDisplay(union.end)}`) : formatDateDisplay(group.focal.Start_Date);
+    return `${group.focal.Name} (${range})`;
+  };
+
+  const mergeAllRefusalMessage = (refused) => {
+    if (refused === 'merged') return 'ပေါင်းစည်းပြီးသား မှတ်တမ်း ပါဝင်သည်';
+    if (refused === 'changed') return 'မှတ်တမ်းအချို့ ပြောင်းလဲသွားပါပြီ';
+    if (refused === 'bad-dates') return 'ရက်စွဲ မမှန်ပါ';
+    if (refused === 'no-survivor') return 'ထားမည့် မှတ်တမ်း မရွေးရသေးပါ';
+    return 'မှတ်တမ်း ၂ ခု မပြည့်ပါ';
+  };
+
+  // Merge-all run: every INCLUDED group, SEQUENTIALLY, through the
+  // shared executeMergeGroup engine. Deliberate action only (the
+  // preview confirm button); never automatic, never on load. A
+  // per-group failure is collected and the run CONTINUES with the
+  // remaining groups; ONE summary at the end names every failed
+  // group + reason. A 401/SESSION_REQUIRED expiry stops the whole
+  // run immediately (the login redirect is already running inside
+  // the quiet cores); no summary is shown then. ONE data refresh
+  // at the end; detection re-runs and the duplicates view updates.
+  // Groups are disjoint by construction (dupGroups covers each row
+  // once), so no group can invalidate another mid-run.
+  const runMergeAll = async () => {
+    if (mergeAllProc || proc || bulkProc || mergeProc || editProc) return;
+    const included = dupGroups.filter((g) => !mergeAllExcluded.has(g.focal._rowIndex));
+    if (included.length === 0) return;
+    const currentByIndex = new Map(allLeaves.map((l) => [l._rowIndex, l]));
+    setMergeAllProc(true);
+    setMergeAllProgress(0);
+    const failures = [];
+    let okGroups = 0;
+    let stoppedOnExpiry = false;
+    for (const group of included) {
+      const survivorIndex = mergeAllSurvivorOf(group);
+      const res = await executeMergeGroup(currentByIndex, group.members, survivorIndex, null);
+      if (res.stoppedOnExpiry) { stoppedOnExpiry = true; break; }
+      if (res.refused) {
+        failures.push({ label: mergeAllGroupLabel(group), message: mergeAllRefusalMessage(res.refused) });
+      } else if (res.failures.length > 0) {
+        res.failures.forEach((f) => failures.push({ label: mergeAllGroupLabel(group), message: f.message }));
+      } else {
+        okGroups++;
+      }
+      setMergeAllProgress((p) => p + 1);
+    }
+    setMergeAllProc(false);
+    if (stoppedOnExpiry) return;
+    try { await fetchLeaves(); } catch { /* best effort */ }
+    setMergeAllSummary({ okGroups, failed: failures, total: included.length, excluded: mergeAllExcluded.size });
+  };
   const openEdit = () => {
     if (!selectedLeave || selectedLeave.Status === 'Merged') return;
     const modeCode = leaveModeOf(selectedLeave);
@@ -1112,10 +1224,152 @@ const performLeaveRecordEdit = async (payload) => {
         </div>
       )}
 
+      {mergeAllOpen && (
+        <div style={{
+          position:'fixed', inset:0, zIndex:9999,
+          background:'rgba(0,0,0,0.55)', backdropFilter:'blur(4px)',
+          display:'flex', alignItems:'center', justifyContent:'center', padding:16,
+        }}>
+          <div style={{
+            background:'#fff', borderRadius:24,
+            width:'100%', maxWidth:520,
+            maxHeight:'92vh', display:'flex', flexDirection:'column',
+            boxShadow:'0 8px 40px rgba(0,0,0,0.25)',
+          }}>
+            <div style={{
+              padding:'16px 20px 0',
+              borderBottom:'1px solid #f1f5f9',
+              flexShrink:0,
+            }}>
+              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:12 }}>
+                <div>
+                  <p style={{ fontSize:11, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.15em', fontWeight:900, margin:'0 0 2px' }}>
+                    Merge All Duplicates
+                  </p>
+                  <p style={{ fontSize:17, fontWeight:900, color:'#1a1a2e', margin:0 }}>
+                    ထပ်နေသော ခွင့်အဖွဲ့အားလုံး ပေါင်းစည်းခြင်း
+                  </p>
+                  <p style={{ fontSize:12, color:'#64748b', margin:'2px 0 0' }}>
+                    {`အဖွဲ့ ${dupGroups.length} ခု · ပေါင်းစည်းမည့် အဖွဲ့ ${dupGroups.filter((g) => !mergeAllExcluded.has(g.focal._rowIndex)).length} ခု`}
+                  </p>
+                </div>
+                <button onClick={closeMergeAll} disabled={mergeAllProc} style={{
+                  background:'#f1f5f9', border:'none', borderRadius:10,
+                  width:44, height:44, cursor:'pointer', fontSize:14, color:'#64748b',
+                }}>✕</button>
+              </div>
+              <p style={{ fontSize:12, color:'#64748b', margin:'0 0 12px' }}>အမျိုးအစား၊ အကြောင်းပြချက်နှင့် အခြေအနေကို တစ်ခုချင်းရွေး၍ မရပါ — ထားမည့် မှတ်တမ်း၏ တန်ဖိုးအတိုင်း ထားသည်။ တစ်ခုချင်း ပြင်လိုလျှင် တစ်ဖွဲ့ချင်း ပေါင်းစည်းခြင်းကို သုံးပါ။</p>
+            </div>
+
+            <div style={{ overflowY:'auto', flex:1, padding:'16px 20px' }}>
+              {mergeAllSummary ? (
+                <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
+                  <div style={{ background:'#fffbeb', border:'1px solid #fde68a', borderRadius:12, padding:'12px 14px' }}>
+                    <p style={{ fontSize:12, fontWeight:900, color:'#b45309', margin:'0 0 4px' }}>အားလုံးပေါင်းစည်းမှု ရလဒ်</p>
+                    <p style={{ fontSize:12, color:'#64748b', margin:0 }}>{`အောင်မြင်သော အဖွဲ့: ${mergeAllSummary.okGroups} ခု။ မအောင်မြင်သော အဖွဲ့: ${mergeAllSummary.failed.length} ခု။`}</p>
+                    {mergeAllSummary.excluded > 0 && (
+                      <p style={{ fontSize:12, color:'#64748b', margin:'4px 0 0' }}>{`မပေါင်းစည်းခဲ့သော အဖွဲ့: ${mergeAllSummary.excluded} ခု။`}</p>
+                    )}
+                  </div>
+                  {mergeAllSummary.failed.length > 0 && (
+                    <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
+                      {mergeAllSummary.failed.map((f, i) => (
+                        <p key={i} style={{ fontSize:12, color:'#dc2626', background:'#fef2f2', border:'1px solid #fecaca', borderRadius:10, padding:'10px 12px', margin:0 }}>{`${f.label}: ${f.message}`}</p>
+                      ))}
+                    </div>
+                  )}
+                  {mergeAllSummary.failed.length === 0 && (
+                    <p style={{ fontSize:12, color:'#64748b', margin:0 }}>ရွေးထားသော အဖွဲ့အားလုံး ပေါင်းစည်းပြီးပါပြီ။</p>
+                  )}
+                  <button onClick={closeMergeAll} style={{ padding:'14px 8px', background:'#1a1a2e', color:'#fff', border:'none', borderRadius:12, fontSize:12, fontWeight:900, cursor:'pointer' }}>ပိတ်မည်</button>
+                </div>
+              ) : (
+                <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
+                  {mergeAllProc && (
+                    <p style={{ fontSize:12, fontWeight:700, color:'#b45309', margin:0 }}>{`လုပ်ဆောင်နေသည် ${mergeAllProgress}/${dupGroups.filter((g) => !mergeAllExcluded.has(g.focal._rowIndex)).length} အဖွဲ့…`}</p>
+                  )}
+                  {dupGroups.map((group) => {
+                    const excluded = mergeAllExcluded.has(group.focal._rowIndex);
+                    const union = unionRangeOf(group.members);
+                    const unionLabel = union ? (union.start === union.end ? formatDateDisplay(union.start) : `${formatDateDisplay(union.start)} → ${formatDateDisplay(union.end)}`) : 'ရက်စွဲ မမှန်ပါ';
+                    const survivorIndex = mergeAllSurvivorOf(group);
+                    const survivorRow = group.members.find((m) => m._rowIndex === survivorIndex) || group.focal;
+                    const idMismatch = (() => {
+                      const ids = [...new Set(group.members.map((r) => (r.User_ID || '').toString().trim()).filter(Boolean))];
+                      return ids.length > 1;
+                    })();
+                    const previewRecord = { ...survivorRow, Start_Date: union ? union.start : survivorRow.Start_Date, End_Date: union ? union.end : (survivorRow.End_Date || survivorRow.Start_Date) };
+                    const survivorStyle = STATUS_STYLE[survivorRow.Status] || STATUS_STYLE.Pending;
+                    return (
+                      <div key={group.focal._rowIndex} style={{ background:'#fff', border:'1px solid #e2e8f0', borderRadius:16, padding:'12px 14px', borderLeft:'6px solid #b45309', opacity: excluded ? 0.55 : 1 }}>
+                        <label style={{ display:'flex', alignItems:'center', gap:8, cursor:'pointer', minHeight:44, marginBottom:8 }}>
+                          <input type="checkbox" checked={excluded} disabled={mergeAllProc} onChange={() => setMergeAllExcluded((prev) => { const next = new Set(prev); if (next.has(group.focal._rowIndex)) next.delete(group.focal._rowIndex); else next.add(group.focal._rowIndex); return next; })} style={{ width:22, height:22, accentColor:'#b45309', cursor:'pointer', margin:0 }} aria-label="ဤအဖွဲ့ကို မပေါင်းစည်းပါ" />
+                          <span style={{ fontSize:12, fontWeight:900, color:'#1a1a2e' }}>ဤအဖွဲ့ကို မပေါင်းစည်းပါ</span>
+                        </label>
+                        <p style={{ fontSize:14, fontWeight:900, color:'#1a1a2e', margin:'0 0 2px' }}>{group.focal.Name}</p>
+                        <p style={{ fontSize:12, color:'#64748b', margin:'0 0 6px' }}>{group.focal.User_Type} · ID: {group.focal.User_ID || '-'}</p>
+                        <p style={{ fontSize:12, color:'#64748b', margin:'0 0 6px' }}>📅 {unionLabel}</p>
+                        <p style={{ fontSize:11, color:'#94a3b8', margin:'0 0 8px' }}>{`မှတ်တမ်း ${group.members.length} ခု`}</p>
+                        {idMismatch && (
+                          <p style={{ fontSize:12, fontWeight:700, color:'#dc2626', background:'#fef2f2', border:'1px solid #fecaca', borderRadius:10, padding:'10px 12px', margin:'0 0 8px' }}>ID မတူပါ — လူတစ်ဦးတည်းဖြစ်ကြောင်း သေချာမှ ဆက်လုပ်ပါ။</p>
+                        )}
+                        <div style={{ display:'flex', flexDirection:'column', gap:8, marginBottom:10 }}>
+                          {group.members.map((row) => {
+                            const isSurvivor = survivorIndex === row._rowIndex;
+                            const st = STATUS_STYLE[row.Status] || STATUS_STYLE.Pending;
+                            return (
+                              <div key={row._rowIndex} style={{ display:'flex', gap:10, alignItems:'flex-start', background:'#f8fafc', borderRadius:12, padding:'10px 12px', borderLeft:`4px solid ${isSurvivor ? '#b45309' : '#e2e8f0'}` }}>
+                                <label style={{ display:'flex', alignItems:'center', minHeight:44, cursor: excluded ? 'default' : 'pointer', opacity: excluded ? 0.4 : 1 }}>
+                                  <input type="radio" name={`merge-all-survivor-${group.focal._rowIndex}`} checked={isSurvivor} disabled={excluded || mergeAllProc} onChange={() => setMergeAllSurvivors((prev) => ({ ...prev, [group.focal._rowIndex]: row._rowIndex }))} style={{ width:22, height:22, accentColor:'#b45309', cursor:'pointer', margin:0 }} aria-label="ထားမည့် မှတ်တမ်း" />
+                                </label>
+                                <div style={{ minWidth:0, flex:1 }}>
+                                  <p style={{ fontSize:12, fontWeight:900, color:'#1a1a2e', margin:0 }}>{row.Name} · {row.Leave_Type || 'Leave'}{isSurvivor ? ' · ထားမည့် မှတ်တမ်း' : ''}</p>
+                                  <p style={{ fontSize:11, color:'#64748b', margin:'2px 0 0' }}>📅 {formatDateDisplay(row.Start_Date)}{row.End_Date && formatMMDate(row.End_Date) !== formatMMDate(row.Start_Date) ? ` → ${formatDateDisplay(row.End_Date)}` : ''} · ID: {row.User_ID || '-'}</p>
+                                  <p style={{ fontSize:11, fontStyle:'italic', color:'#475569', margin:'2px 0 0', overflowWrap:'break-word', wordBreak:'break-word' }}>&quot;{row.Reason || '—'}&quot;</p>
+                                  <div style={{ display:'flex', gap:6, marginTop:6, flexWrap:'wrap', alignItems:'center' }}>
+                                    <span style={{ fontSize:10, fontWeight:900, background:st.bg, color:st.color, padding:'2px 8px', borderRadius:20, whiteSpace:'nowrap' }}>{st.label}</span>
+                                    <DurationBadge leave={row} />
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <div style={{ background:'#fff', border:'1px solid #e2e8f0', borderRadius:12, padding:'12px 14px' }}>
+                          <p style={{ fontSize:11, fontWeight:900, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', margin:'0 0 10px' }}>ပေါင်းစည်းပြီးနောက် ရလဒ်</p>
+                          <p style={{ fontSize:12, margin:'0 0 6px' }}><span style={{ color:'#94a3b8', fontSize:11 }}>ရက်အပိုင်းအခြား: </span><span style={{ fontWeight:700 }}>{unionLabel}</span></p>
+                          <p style={{ fontSize:12, margin:'0 0 6px' }}><span style={{ color:'#94a3b8', fontSize:11 }}>ရက်ရေ: </span><span style={{ fontWeight:700 }}>{union ? `${displayLeaveDays(previewRecord)} ရက်` : '—'}</span></p>
+                          <p style={{ fontSize:12, margin:'0 0 6px' }}><span style={{ color:'#94a3b8', fontSize:11 }}>အမျိုးအစား: </span><span style={{ fontWeight:700 }}>{survivorRow.Leave_Type || '-'}</span></p>
+                          <p style={{ fontSize:12, margin:'0 0 6px' }}><span style={{ color:'#94a3b8', fontSize:11 }}>အကြောင်းပြချက်: </span><span style={{ fontStyle:'italic', overflowWrap:'break-word', wordBreak:'break-word' }}>&quot;{survivorRow.Reason || '—'}&quot;</span></p>
+                          <p style={{ fontSize:12, margin:'0 0 6px' }}><span style={{ color:'#94a3b8', fontSize:11 }}>အခြေအနေ: </span><span style={{ fontSize:10, fontWeight:900, background:survivorStyle.bg, color:survivorStyle.color, padding:'2px 8px', borderRadius:20 }}>{survivorStyle.label}</span></p>
+                          <p style={{ fontSize:12, margin:'0 0 6px' }}><span style={{ color:'#94a3b8', fontSize:11 }}>ပုံစံ (Mode): </span><span style={{ fontWeight:700 }}>{survivorRow.Leave_Mode || survivorRow.Duration_Type || '-'}</span> <span style={{ color:'#64748b' }}>— ထားမည့် မှတ်တမ်း၏ ပုံစံအတိုင်း ထားသည်</span></p>
+                          <p style={{ fontSize:12, margin:0 }}><span style={{ color:'#94a3b8', fontSize:11 }}>ပေါင်းစည်းမည့် မှတ်တမ်းများ: </span><span style={{ fontWeight:700 }}>{group.members.length} ခု ပေါင်းစည်းမည် · {Math.max(0, group.members.length - 1)} ခု ဖယ်ရှားမည်</span></p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {!mergeAllSummary && (
+              <div style={{ padding:'14px 20px', borderTop:'1px solid #f1f5f9', flexShrink:0 }}>
+                <div style={{ display:'flex', gap:8 }}>
+                  <button onClick={runMergeAll} disabled={mergeAllProc || busy || dupGroups.filter((g) => !mergeAllExcluded.has(g.focal._rowIndex)).length === 0} style={{ flex:1, padding:'14px 8px', background:'#b45309', color:'#fff', border:'none', borderRadius:12, fontSize:12, fontWeight:900, cursor:'pointer', opacity: (mergeAllProc || busy || dupGroups.filter((g) => !mergeAllExcluded.has(g.focal._rowIndex)).length === 0) ? 0.55 : 1 }}>⧉ ပေါင်းစည်းမည်</button>
+                  <button onClick={closeMergeAll} disabled={mergeAllProc} style={{ flex:1, padding:'14px 8px', background:'#f1f5f9', color:'#334155', border:'none', borderRadius:12, fontSize:12, fontWeight:900, cursor:'pointer', opacity: mergeAllProc ? 0.55 : 1 }}>မလုပ်တော့ပါ</button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
       <div style={{ display:'flex', gap:8, marginBottom:12 }}>
         <button onClick={() => setDupView(false)} style={{ flex:1, padding:'12px 8px', background: !dupView ? '#1a1a2e' : '#fff', color: !dupView ? '#fff' : '#64748b', border:'1px solid #e2e8f0', borderRadius:20, fontSize:12, fontWeight:900, cursor:'pointer', minHeight:44 }}>{`စောင့်ဆိုင်းနေသော (${pending.length})`}</button>
         <button onClick={() => setDupView(true)} style={{ flex:1, padding:'12px 8px', background: dupView ? '#1a1a2e' : '#fff', color: dupView ? '#fff' : '#64748b', border:'1px solid #e2e8f0', borderRadius:20, fontSize:12, fontWeight:900, cursor:'pointer', minHeight:44 }}>{`ထပ်နေသော (${dupGroups.length})`}</button>
       </div>
+      {dupGroups.length >= 1 && (
+        <button onClick={() => { setDupView(true); openMergeAll(); }} disabled={busy} style={{ width:'100%', padding:'14px 8px', background:'#b45309', color:'#fff', border:'none', borderRadius:20, fontSize:12, fontWeight:900, cursor:'pointer', minHeight:44, marginBottom:12, opacity: busy ? 0.55 : 1 }}>{`⧉ အားလုံးပေါင်းစည်းမည် (${dupGroups.length} groups)`}</button>
+      )}
       {pending.length > 0 && (
         <div style={{ background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:16, padding:'12px 14px', marginBottom:12 }}>
           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:8 }}>

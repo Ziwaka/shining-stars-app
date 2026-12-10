@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.07';
+export const CURRENT_APP_VERSION = '1.00.08';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,17 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.08',
+    date: '2026-12-09',
+    changes: [
+      'editor သတိပေးချက် ပျောက်အောင် jsconfig ပြင်ဆင်ခဲ့သည်',
+      'ထပ်နေသော ခွင့်အဖွဲ့အားလုံးကို ကြည့်ပြီး တခါတည်း ပေါင်းစည်းနိုင်ပါပြီ',
+      'Updated jsconfig so the editor deprecation warning no longer appears.',
+      'All overlapping leave groups can now be reviewed and merged at once.',
+    ],
+    commits: [],
   },
   {
     version: '1.00.07',
