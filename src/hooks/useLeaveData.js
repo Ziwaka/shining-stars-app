@@ -41,6 +41,8 @@ function projectStudentRow(s) {
     'အမည်': s['အမည်'],
     Grade: s.Grade, Section: s.Section, Class: s.Class,
     Status: s.Status, Phone: s.Phone, Email: s.Email,
+    Sex: s.Sex,
+    'School/Hostel': s['School/Hostel'], School_Hostel: s.School_Hostel,
   };
 }
 function projectStaffRow(s) {
