@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { personMatchFields } from '@/lib/personSearch';
 
 export default function MasterStaffDirectory() {
   const [staffList, setStaffList]     = useState([]);
@@ -52,10 +53,7 @@ export default function MasterStaffDirectory() {
   // ── search filter ──────────────────────────────────────────────────────────
   const matchesSearch = (s) => {
     if (!search.trim()) return true;
-    const q = search.toLowerCase();
-    return (s.Name     || "").toLowerCase().includes(q) ||
-           (s.Staff_ID || "").toLowerCase().includes(q) ||
-           (s.Position || "").toLowerCase().includes(q);
+    return personMatchFields([s.Name, s['Name (ALL CAPITAL)'], s['အမည်'], s.Name_MM, s['Name (MM)'], s['မြန်မာအမည်'], s.Staff_ID, s.Position], search);
   };
 
   const activeStaff   = staffList.filter(s =>  isActive(s) && matchesSearch(s));

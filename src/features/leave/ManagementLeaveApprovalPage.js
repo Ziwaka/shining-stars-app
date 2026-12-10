@@ -1,6 +1,8 @@
 "use client";
-import { useState } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import { useDebounce } from 'use-debounce';
 import useLeaveData from '@/hooks/useLeaveData';
+import { personMatchFields, directoryPersonFields, findDirectoryPerson } from '@/lib/personSearch';
 import DurationBadge from '@/features/leave/components/DurationBadge';
 import { formatDateDisplay, formatMMDate, getTodayMM } from '@/features/leave/components/DateHelpers';
 // Leave durations are recomputed via src/lib/duration.js (never trust Total_Days).
@@ -20,7 +22,7 @@ const STATUS_STYLE = {
 };
 
 export default function ApprovalPage() {
-  const { allLeaves, pending, loading, fetchLeaves, getDuplicates } = useLeaveData();
+  const { allLeaves, allStudents, allStaff, pending, loading, fetchLeaves, getDuplicates } = useLeaveData();
   const [proc, setProc]           = useState(false);
   const [remark, setRemark]         = useState('');
   const [selectedLeave, setSelectedLeave] = useState(null);
@@ -46,6 +48,8 @@ export default function ApprovalPage() {
   const [mergeAllProc, setMergeAllProc] = useState(false);
   const [mergeAllProgress, setMergeAllProgress] = useState(0);
   const [mergeAllSummary, setMergeAllSummary] = useState(null);
+  const [reviewSearchRaw, setReviewSearchRaw] = useState('');
+  const [reviewSearch] = useDebounce(reviewSearchRaw, 300);
   // Focal-centric duplicate groups, earliest _rowIndex first. A row is covered once
   // it is a focal or a member of an earlier group. Same semantics as
   // mergeGroupOf (focal + its own duplicates only); NO transitive closure.
@@ -64,9 +68,29 @@ export default function ApprovalPage() {
     }
     return groups;
   })();
+  // Review search: visible lists only. Empty query = full lists.
+  // A group matches when ANY member matches (members can carry
+  // different Name spellings for the same person).
+  const visiblePending = useMemo(() => {
+    if (!reviewSearch.trim()) return pending;
+    return pending.filter((l) => {
+      const dirRow = findDirectoryPerson(allStudents, allStaff, l.User_ID, l.Name);
+      return personMatchFields([l.Name, l.User_ID, ...directoryPersonFields(dirRow)], reviewSearch);
+    });
+  }, [pending, reviewSearch, allStudents, allStaff]);
+  const visibleDupGroups = useMemo(() => {
+    if (!reviewSearch.trim()) return dupGroups;
+    return dupGroups.filter((g) => g.members.some((m) => {
+      const dirRow = findDirectoryPerson(allStudents, allStaff, m.User_ID, m.Name);
+      return personMatchFields([m.Name, m.User_ID, ...directoryPersonFields(dirRow)], reviewSearch);
+    }));
+  }, [dupGroups, reviewSearch, allStudents, allStaff]);
   const busy = proc || bulkProc || mergeProc || editProc || mergeAllProc;
-  const pendingKeys = new Set(pending.map((l) => l._rowIndex));
-  const activeSelected = new Set([...selected].filter((k) => pendingKeys.has(k)));
+  // Bulk scope is VISIBLE only: selection state persists for hidden
+  // rows, but the checkbox, the bulk count, bulk targets and merge-all
+  // never act on a row hidden by the search.
+  const visiblePendingKeys = new Set(visiblePending.map((l) => l._rowIndex));
+  const activeSelected = new Set([...selected].filter((k) => visiblePendingKeys.has(k)));
   const router = useRouter();
 
   const getPersonHistory = (leave) => {
@@ -264,9 +288,12 @@ const performLeaveRecordEdit = async (payload) => {
 
   const toggleSelectAll = () => {
     setSelected((prev) => {
-      const allKeys = pending.map((l) => l._rowIndex);
-      const allSelected = allKeys.length > 0 && allKeys.every((k) => prev.has(k));
-      return allSelected ? new Set() : new Set(allKeys);
+      const visibleKeys = visiblePending.map((l) => l._rowIndex);
+      const allSelected = visibleKeys.length > 0 && visibleKeys.every((k) => prev.has(k));
+      const next = new Set(prev);
+      if (allSelected) visibleKeys.forEach((k) => next.delete(k));
+      else visibleKeys.forEach((k) => next.add(k));
+      return next;
     });
   };
 
@@ -332,7 +359,7 @@ const performLeaveRecordEdit = async (payload) => {
 
   const handleBulkApprove = async () => {
     if (bulkProc || proc) return;
-    const targets = pending.filter((l) => activeSelected.has(l._rowIndex));
+    const targets = visiblePending.filter((l) => activeSelected.has(l._rowIndex));
     if (targets.length === 0) return;
     if (!confirm(buildBulkConfirmText(targets))) return;
     setBulkProc(true);
@@ -583,7 +610,7 @@ const performLeaveRecordEdit = async (payload) => {
   // once), so no group can invalidate another mid-run.
   const runMergeAll = async () => {
     if (mergeAllProc || proc || bulkProc || mergeProc || editProc) return;
-    const included = dupGroups.filter((g) => !mergeAllExcluded.has(g.focal._rowIndex));
+    const included = visibleDupGroups.filter((g) => !mergeAllExcluded.has(g.focal._rowIndex));
     if (included.length === 0) return;
     const currentByIndex = new Map(allLeaves.map((l) => [l._rowIndex, l]));
     setMergeAllProc(true);
@@ -704,6 +731,29 @@ const performLeaveRecordEdit = async (payload) => {
     setSelectedLeave(leave);
     setHistTab('detail');
   };
+
+  // One-shot History -> Review handoff (H-B1). Runs once, after the
+  // leave list has loaded: read the key, clear it IMMEDIATELY (so
+  // going back never re-opens it), then open the existing detail
+  // modal for the matching row. Missing row / stale key: normal list.
+  const handoffDoneRef = useRef(false);
+  // openDetail is re-created every render; depending on it would make
+  // this effect re-fire. The ref keeps openDetail itself untouched.
+  const openDetailRef = useRef(openDetail);
+  useEffect(() => { openDetailRef.current = openDetail; });
+  useEffect(() => {
+    if (handoffDoneRef.current) return;
+    if (loading) return;
+    handoffDoneRef.current = true;
+    let raw = null;
+    try { raw = sessionStorage.getItem('ssmt_open_leave_row'); } catch { raw = null; }
+    try { sessionStorage.removeItem('ssmt_open_leave_row'); } catch { /* best effort */ }
+    if (raw == null || raw === '') return;
+    const rowIndex = Number(raw);
+    if (!Number.isFinite(rowIndex)) return;
+    const row = allLeaves.find((l) => l._rowIndex === rowIndex);
+    if (row) openDetailRef.current(row);
+  }, [loading, allLeaves]);
 
   if (loading) {
     return (
@@ -1109,11 +1159,12 @@ const performLeaveRecordEdit = async (payload) => {
                       {history.map((h, i) => {
                         const st = STATUS_STYLE[h.Status] || STATUS_STYLE.Pending;
                         return (
-                          <div key={i} style={{
+                          <div key={i} onClick={() => openDetail(h)} style={{
                             background: h.Status==='AWOL' ? '#fff7ed' : '#f8fafc',
                             borderRadius:14,
                             padding:'12px 14px',
                             borderLeft: `4px solid ${st.color}`,
+                            cursor:'pointer',
                           }}>
                             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:6 }}>
                               <div>
@@ -1161,7 +1212,8 @@ const performLeaveRecordEdit = async (payload) => {
                                   ⚠️ ခွင့်မဲ့ ပျက်ကွက် — ပြန်တိုင်ခွင့် ပေးမည်လား?
                                 </p>
                                 <button
-                                  onClick={() => {
+                                  onClick={(e) => {
+                                    e.stopPropagation();
                                     const el = document.querySelector('[data-submit-tab]');
                                     if (el) el.click();
                                     else alert('Submit tab သို့ သွားပြီး Back Date mode ဖွင့်ကာ\n' + (selectedLeave?.Name||'') + ' ၏ ' + h.Start_Date + ' မှ ' + (h.End_Date||h.Start_Date) + ' အတွက် ပြန်တိုင်ပေးပါ');
@@ -1250,7 +1302,7 @@ const performLeaveRecordEdit = async (payload) => {
                     ထပ်နေသော ခွင့်အဖွဲ့အားလုံး ပေါင်းစည်းခြင်း
                   </p>
                   <p style={{ fontSize:12, color:'#64748b', margin:'2px 0 0' }}>
-                    {`အဖွဲ့ ${dupGroups.length} ခု · ပေါင်းစည်းမည့် အဖွဲ့ ${dupGroups.filter((g) => !mergeAllExcluded.has(g.focal._rowIndex)).length} ခု`}
+                    {`အဖွဲ့ ${visibleDupGroups.length} ခု · ပေါင်းစည်းမည့် အဖွဲ့ ${visibleDupGroups.filter((g) => !mergeAllExcluded.has(g.focal._rowIndex)).length} ခု`}
                   </p>
                 </div>
                 <button onClick={closeMergeAll} disabled={mergeAllProc} style={{
@@ -1286,9 +1338,9 @@ const performLeaveRecordEdit = async (payload) => {
               ) : (
                 <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
                   {mergeAllProc && (
-                    <p style={{ fontSize:12, fontWeight:700, color:'#b45309', margin:0 }}>{`လုပ်ဆောင်နေသည် ${mergeAllProgress}/${dupGroups.filter((g) => !mergeAllExcluded.has(g.focal._rowIndex)).length} အဖွဲ့…`}</p>
+                    <p style={{ fontSize:12, fontWeight:700, color:'#b45309', margin:0 }}>{`လုပ်ဆောင်နေသည် ${mergeAllProgress}/${visibleDupGroups.filter((g) => !mergeAllExcluded.has(g.focal._rowIndex)).length} အဖွဲ့…`}</p>
                   )}
-                  {dupGroups.map((group) => {
+                  {visibleDupGroups.map((group) => {
                     const excluded = mergeAllExcluded.has(group.focal._rowIndex);
                     const union = unionRangeOf(group.members);
                     const unionLabel = union ? (union.start === union.end ? formatDateDisplay(union.start) : `${formatDateDisplay(union.start)} → ${formatDateDisplay(union.end)}`) : 'ရက်စွဲ မမှန်ပါ';
@@ -1355,7 +1407,7 @@ const performLeaveRecordEdit = async (payload) => {
             {!mergeAllSummary && (
               <div style={{ padding:'14px 20px', borderTop:'1px solid #f1f5f9', flexShrink:0 }}>
                 <div style={{ display:'flex', gap:8 }}>
-                  <button onClick={runMergeAll} disabled={mergeAllProc || busy || dupGroups.filter((g) => !mergeAllExcluded.has(g.focal._rowIndex)).length === 0} style={{ flex:1, padding:'14px 8px', background:'#b45309', color:'#fff', border:'none', borderRadius:12, fontSize:12, fontWeight:900, cursor:'pointer', opacity: (mergeAllProc || busy || dupGroups.filter((g) => !mergeAllExcluded.has(g.focal._rowIndex)).length === 0) ? 0.55 : 1 }}>⧉ ပေါင်းစည်းမည်</button>
+                  <button onClick={runMergeAll} disabled={mergeAllProc || busy || visibleDupGroups.filter((g) => !mergeAllExcluded.has(g.focal._rowIndex)).length === 0} style={{ flex:1, padding:'14px 8px', background:'#b45309', color:'#fff', border:'none', borderRadius:12, fontSize:12, fontWeight:900, cursor:'pointer', opacity: (mergeAllProc || busy || visibleDupGroups.filter((g) => !mergeAllExcluded.has(g.focal._rowIndex)).length === 0) ? 0.55 : 1 }}>⧉ ပေါင်းစည်းမည်</button>
                   <button onClick={closeMergeAll} disabled={mergeAllProc} style={{ flex:1, padding:'14px 8px', background:'#f1f5f9', color:'#334155', border:'none', borderRadius:12, fontSize:12, fontWeight:900, cursor:'pointer', opacity: mergeAllProc ? 0.55 : 1 }}>မလုပ်တော့ပါ</button>
                 </div>
               </div>
@@ -1363,6 +1415,12 @@ const performLeaveRecordEdit = async (payload) => {
           </div>
         </div>
       )}
+      <input
+        value={reviewSearchRaw}
+        onChange={e => setReviewSearchRaw(e.target.value)}
+        placeholder="မြန်မာ / English / ID နဲ့ ရှာပါ..."
+        style={{ width:'100%', minHeight:44, fontSize:14, padding:'12px 16px', background:'#fff', border:'1px solid #e2e8f0', borderRadius:20, fontWeight:700, color:'#1a1a2e', outline:'none', boxSizing:'border-box', marginBottom:12 }}
+      />
       <div style={{ display:'flex', gap:8, marginBottom:12 }}>
         <button onClick={() => setDupView(false)} style={{ flex:1, padding:'12px 8px', background: !dupView ? '#1a1a2e' : '#fff', color: !dupView ? '#fff' : '#64748b', border:'1px solid #e2e8f0', borderRadius:20, fontSize:12, fontWeight:900, cursor:'pointer', minHeight:44 }}>{`စောင့်ဆိုင်းနေသော (${pending.length})`}</button>
         <button onClick={() => setDupView(true)} style={{ flex:1, padding:'12px 8px', background: dupView ? '#1a1a2e' : '#fff', color: dupView ? '#fff' : '#64748b', border:'1px solid #e2e8f0', borderRadius:20, fontSize:12, fontWeight:900, cursor:'pointer', minHeight:44 }}>{`ထပ်နေသော (${dupGroups.length})`}</button>
@@ -1377,8 +1435,8 @@ const performLeaveRecordEdit = async (payload) => {
               <input
                 type="checkbox"
                 aria-label="အားလုံးရွေးရန်"
-                checked={pending.length > 0 && activeSelected.size === pending.length}
-                ref={(el) => { if (el) el.indeterminate = activeSelected.size > 0 && activeSelected.size < pending.length; }}
+                checked={visiblePending.length > 0 && activeSelected.size === visiblePending.length}
+                ref={(el) => { if (el) el.indeterminate = activeSelected.size > 0 && activeSelected.size < visiblePending.length; }}
                 disabled={busy}
                 onChange={toggleSelectAll}
                 style={{ width:22, height:22, accentColor:'#16a34a', cursor:'pointer', margin:0 }}
@@ -1411,7 +1469,10 @@ const performLeaveRecordEdit = async (payload) => {
           {dupGroups.length === 0 && (
             <p style={{ fontSize:14, color:'#64748b', textAlign:'center', padding:'40px 20px', background:'#fff', borderRadius:20, border:'2px dashed #e2e8f0', margin:0 }}>ထပ်နေသော ခွင့် မရှိပါ</p>
           )}
-          {dupGroups.map((group) => {
+          {reviewSearch.trim() && visibleDupGroups.length === 0 && dupGroups.length > 0 && (
+            <p style={{ fontSize:14, color:'#64748b', textAlign:'center', padding:'40px 20px', background:'#fff', borderRadius:20, border:'2px dashed #e2e8f0', margin:0 }}>မတွေ့ပါ</p>
+          )}
+          {visibleDupGroups.map((group) => {
             const union = unionRangeOf(group.members);
             return (
               <div
@@ -1463,7 +1524,10 @@ const performLeaveRecordEdit = async (payload) => {
         </div>
       ) : (
         <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
-          {pending.map((l, i) => {
+          {reviewSearch.trim() && visiblePending.length === 0 && pending.length > 0 && (
+            <p style={{ fontSize:14, color:'#64748b', textAlign:'center', padding:'40px 20px', background:'#fff', borderRadius:20, border:'2px dashed #e2e8f0', margin:0 }}>မတွေ့ပါ</p>
+          )}
+          {visiblePending.map((l, i) => {
             const isChecked = selected.has(l._rowIndex);
             const cardDups = getDuplicates(l);
             return (

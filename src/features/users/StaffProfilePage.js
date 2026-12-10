@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL, GIDS } from '@/lib/api';
 import { hasPerm } from '@/lib/permissions';
+import { personMatchFields } from '@/lib/personSearch';
 
 // Explicit detail-field allowlist: union of Student_Directory column
 // references across src/ code. LIVE-HEADER GAP: live sheet headers were not
@@ -52,9 +53,8 @@ export default function AdministrativeStudentRegistry() {
   }, [router]);
 
   // SEARCH LOGIC: Enrollment No. or Full Name [cite: 2026-02-25]
-  const filtered = students.filter(s => 
-    s['Name (ALL CAPITAL)']?.toLowerCase().includes(search.toLowerCase()) ||
-    s['Enrollment No.']?.toString().includes(search)
+  const filtered = students.filter(s =>
+    personMatchFields([s['Name (ALL CAPITAL)'], s.Name, s['အမည်'], s['Enrollment No.']], search)
   );
 
   if (loading) return <div className="min-h-screen flex items-center justify-center font-black animate-pulse italic uppercase" style={{background:'#0F071A', color:'#fbbf24'}}>AUTHORIZING ARCHIVE ACCESS...</div>;

@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { personMatchFields } from '@/lib/personSearch';
 
 const S = {
   page: { display:'flex', flexDirection:'column', height:'100dvh', overflow:'hidden', background:'#0f0a1e', color:'#fff', fontFamily:'system-ui,sans-serif' },
@@ -115,12 +116,7 @@ export default function StaffHousePointsPage() {
   };
 
   const filteredStudents = search.length >= 2
-    ? students.filter(s => {
-        const en = (s['Name (ALL CAPITAL)']||s['Name']||'').toLowerCase();
-        const mm = s['အမည်']||'';
-        const id = (s['Enrollment No.']||s.Student_ID||'');
-        return en.includes(search.toLowerCase()) || mm.includes(search) || id.includes(search);
-      }).slice(0,8)
+    ? students.filter(s => personMatchFields([s['Name (ALL CAPITAL)'], s['Name'], s['အမည်'], s['Enrollment No.'], s.Student_ID], search)).slice(0,8)
     : [];
 
   const myHistory = points.filter(p => p.Recorded_By===(user?.Name||user?.name||user?.username));

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { personMatchFields } from '@/lib/personSearch';
 
 export default function StaffContacts() {
   const [groupedStaff, setGroupedStaff] = useState({});
@@ -82,7 +83,7 @@ export default function StaffContacts() {
       {/* 🌟 GROUPED CONTACTS 🌟 */}
       <div className="max-w-7xl mx-auto px-6 mt-10 space-y-12">
         {Object.entries(groupedStaff).map(([position, members]) => {
-          const filteredMembers = members.filter(m => (m.Name || "").toLowerCase().includes(search.toLowerCase()));
+          const filteredMembers = members.filter(m => personMatchFields([m.Name, m['Name (ALL CAPITAL)'], m['အမည်'], m.Name_MM, m.Staff_ID], search));
           if (filteredMembers.length === 0) return null;
 
           return (

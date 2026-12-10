@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL, GIDS } from '@/lib/api';
 import { canViewStudentPII } from '@/lib/pii';
+import { personMatchFields } from '@/lib/personSearch';
 
 // Project a fetched Student_Directory row to the explicit detail fields
 // this page renders (list + detail modal). Whole-row state is dropped at
@@ -15,6 +16,7 @@ function projectHostelStudent(row) {
     'Student_ID': pick('Student_ID'),
     'Name': pick('Name'),
     'Name (ALL CAPITAL)': pick('Name (ALL CAPITAL)'),
+    'အမည်': pick('အမည်'),
     'Photo_URL': pick('Photo_URL'),
     'Sex': pick('Sex'),
     'Grade': pick('Grade'),
@@ -233,8 +235,7 @@ export default function HostelResidentRegistryV2() {
     const matchesGrade = selectedGrade === 'all' || s?.Grade === selectedGrade;
     
     const matchesSearch = !search || 
-      String(s['Name (ALL CAPITAL)'] || '').toLowerCase().includes(search.toLowerCase()) ||
-      String(s['Enrollment No.'] || '').includes(search);
+      personMatchFields([s['Name (ALL CAPITAL)'], s.Name, s['အမည်'], s['Enrollment No.'], s.Student_ID], search);
     
     return matchesGender && matchesGrade && matchesSearch;
   });

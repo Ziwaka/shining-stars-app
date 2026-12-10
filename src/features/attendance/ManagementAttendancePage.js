@@ -111,11 +111,12 @@ function SummaryCard({ icon, label, data }) {
 function ClassCard({ cls }) {
   const [open, setOpen] = useState(false);
   const col = STATUS_COLOR[cls.color] || STATUS_COLOR.green;
+  const absentCount = cls.absentList?.length ?? 0;
   return (
     <div style={{ background:col.bg, border:`1px solid ${col.border}`, borderRadius:'14px', overflow:'hidden' }}>
-      <div onClick={() => cls.absentList.length > 0 && setOpen(o=>!o)}
+      <div onClick={() => absentCount > 0 && setOpen(o=>!o)}
         style={{ display:'flex', alignItems:'center', gap:'12px', padding:'14px 16px',
-          cursor:cls.absentList.length > 0 ? 'pointer':'default' }}>
+          cursor:absentCount > 0 ? 'pointer':'default' }}>
         <Donut pct={cls.pct} color={col.text} size={56}/>
         <div style={{ flex:1, minWidth:0 }}>
           <div style={{ display:'flex', alignItems:'center', gap:'6px', marginBottom:'3px', flexWrap:'wrap' }}>
@@ -130,11 +131,11 @@ function ClassCard({ cls }) {
             <span style={{ color:C.muted }}>/ {cls.total} total</span>
           </div>
         </div>
-        {cls.absentList.length > 0 && (
+        {absentCount > 0 && (
           <span style={{ color:C.muted, fontSize:'12px', transform:open?'rotate(180deg)':'none', transition:'transform 0.2s' }}>▼</span>
         )}
       </div>
-      {open && cls.absentList.length > 0 && (
+      {open && absentCount > 0 && (
         <div style={{ borderTop:`1px solid ${C.border}`, padding:'0 16px 14px' }}>
           {cls.absentList.map((a,i) => (
             <div key={i} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'8px 0',

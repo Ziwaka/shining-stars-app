@@ -1,13 +1,16 @@
 "use client";
 import { useState, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { useDebounce } from 'use-debounce';
 import useLeaveData from '@/hooks/useLeaveData';
+import { personMatchFields, directoryPersonFields, findDirectoryPerson, getJoinedMyanmarName } from '@/lib/personSearch';
 import DurationBadge from '@/features/leave/components/DurationBadge';
 import { SkBlock } from '@/components/common/SkeletonLoader';
 import { formatDateDisplay, formatMMDate, getTodayMM } from '@/features/leave/components/DateHelpers';
 
 export default function HistoryPage() {
-  const { allLeaves, loading } = useLeaveData();
+  const { allLeaves, allStudents, allStaff, loading } = useLeaveData();
+  const router = useRouter();
   const [histSearchRaw, setHistSearchRaw] = useState('');
   const [histSearch] = useDebounce(histSearchRaw, 300);
   const [histFilter, setHistFilter] = useState('ALL');
@@ -45,11 +48,16 @@ export default function HistoryPage() {
 
   const filteredHistory = useMemo(() => {
     return expandedHistory.filter(item => {
-      const matchSearch = (item.Name || '').toLowerCase().includes(histSearch.toLowerCase());
+      const q = histSearch.trim();
+      let matchSearch = true;
+      if (q) {
+        const dirRow = findDirectoryPerson(allStudents, allStaff, item.User_ID, item.Name);
+        matchSearch = personMatchFields([item.Name, item.User_ID, ...directoryPersonFields(dirRow)], histSearch);
+      }
       const matchType = histFilter === 'ALL' || item.User_Type === histFilter;
       return matchSearch && matchType;
     });
-  }, [expandedHistory, histSearch, histFilter]);
+  }, [expandedHistory, histSearch, histFilter, allStudents, allStaff]);
 
   const groupedHistory = useMemo(() => {
     const groups = {};
@@ -108,10 +116,18 @@ export default function HistoryPage() {
               </span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {groupedHistory[date].map((item, idx) => (
+              {groupedHistory[date].map((item, idx) => {
+                const mmName = getJoinedMyanmarName(allStudents, allStaff, item.User_ID, item.Name);
+                return (
                 <div
                   key={idx}
-                  className={`bg-white p-4 rounded-2xl border-l-8 shadow-md hover:shadow-lg transition-all ${
+                  onClick={() => {
+                    if (item._rowIndex != null) {
+                      try { sessionStorage.setItem('ssmt_open_leave_row', String(item._rowIndex)); } catch { /* best effort */ }
+                    }
+                    router.push('/management/leave/approval');
+                  }}
+                  className={`bg-white p-4 rounded-2xl border-l-8 shadow-md hover:shadow-lg transition-all cursor-pointer ${
                     item.Status === 'Approved' ? 'border-emerald-400' : item.Status === 'AWOL' ? 'border-orange-500' : 'border-rose-400'
                   }`}
                 >
@@ -131,6 +147,9 @@ export default function HistoryPage() {
                     </span>
                   </div>
                   <h4 className="font-black text-slate-900 text-base uppercase leading-tight mb-1">{item.Name}</h4>
+                  {mmName && mmName !== item.Name && (
+                    <p className="text-[13px] font-bold text-slate-600 leading-tight mb-1">{mmName}</p>
+                  )}
                   <p className="text-[11px] text-slate-400 font-bold mb-2">ID: {item.User_ID} · {item.Leave_Type}</p>
                   <div className="bg-slate-50 p-2 rounded-lg text-[11px] italic text-slate-600 line-clamp-2 mb-2">
                     &quot;{item.Reason || '—'}&quot;
@@ -142,7 +161,7 @@ export default function HistoryPage() {
                     </div>
                   )}
                   {item.Attachment_Link && item.Attachment_Link !== '-' && (
-                    <a href={item.Attachment_Link} target="_blank" className="text-[11px] text-sky-500 underline font-black inline-block">
+                    <a href={item.Attachment_Link} target="_blank" onClick={(e) => e.stopPropagation()} className="text-[11px] text-sky-500 underline font-black inline-block">
                       📎 Attachment
                     </a>
                   )}
@@ -151,8 +170,10 @@ export default function HistoryPage() {
                       📅 {formatDateDisplay(item.originalStart)} – {formatDateDisplay(item.originalEnd)}
                     </p>
                   )}
+                  <p className="text-[11px] font-bold text-indigo-600 mt-2">အသေးစိတ် ›</p>
                 </div>
-              ))}
+              );
+            })}
             </div>
           </div>
         ))

@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { personMatchFields } from '@/lib/personSearch';
 import { clearStoredUser } from '@/features/users/auth';
 import { getTodayMM } from '@/lib/dateUtils';
 import { uploadToCloudinary, getPhotoUrl } from '@/lib/cloudinary';
@@ -38,7 +39,7 @@ const S = {
 };
 
 const EMPTY_STU = { 'Enrollment No.':'', 'Name (ALL CAPITAL)':'', '\u1021\u1019\u100a\u103a':'', Grade:'', Section:'', Class:'', House:'', Sex:'Male', 'School/Hostel':'School', Status:true, 'Date of Birth':'', Religion:'Buddhist', 'Town/City':'', "Father's Name":'', "Mother's Name":'', "Father's Occupation":'', "Mother's Occupation":'', Phone:'', Photo_URL:'', Password:'' };
-const EMPTY_STAFF = { Staff_ID:'', Username:'', 'Name (ALL CAPITAL)':'', Name:'', Position:'Teacher', Department:'Academic', Phone:'', Email:'', Status:true, Photo_URL:'', Password:'' };
+const EMPTY_STAFF = { Staff_ID:'', Username:'', 'Name (ALL CAPITAL)':'', Name:'', 'အမည်':'', Position:'Teacher', Department:'Academic', Phone:'', Email:'', Status:true, Photo_URL:'', Password:'' };
 
 const PersonCard = ({ item, type, onEdit, onToggle, isMgt }) => {
   const name = item['Name (ALL CAPITAL)'] || item.Name || '';
@@ -135,12 +136,8 @@ export default function RegistryPage() {
         if (filterHostel !== 'ALL' && (item['School/Hostel'] || 'School') !== filterHostel) return false;
       }
       if (!q) return true;
-      // Search in English name, Myanmar name, ID, Position
-      const engName = (item['Name (ALL CAPITAL)'] || item.Name || '').toLowerCase();
-      const myanName = (item['အမည်'] || '').toLowerCase();
-      const id   = (item['Enrollment No.'] || item.Student_ID || item.Staff_ID || item.Username || '').toString().toLowerCase();
-      const pos  = (item.Position || '').toLowerCase();
-      return engName.includes(q) || myanName.includes(q) || id.includes(q) || pos.includes(q);
+      // Search in English name, Myanmar name, each ID field separately, Position
+      return personMatchFields([item['Name (ALL CAPITAL)'], item.Name, item['အမည်'], item['Enrollment No.'], item.Student_ID, item.Staff_ID, item.Username, item.Position], search);
     });
   };
 
@@ -286,7 +283,7 @@ export default function RegistryPage() {
             ) : (
               <>
                 <div style={g2}><Field label="Staff ID" fkey="Staff_ID" required={!isEdit} /><Field label="Password (Login)" fkey="Password" /></div>
-                <div style={g2}><Field label="Name (ALL CAPITAL)" fkey="Name (ALL CAPITAL)" required /><Field label="Display Name" fkey="Name" /></div>
+                <div style={g2}><Field label="Name (ALL CAPITAL)" fkey="Name (ALL CAPITAL)" required /><Field label="Display Name" fkey="Name" /><Field label="Myanmar Name (အမည်)" fkey="အမည်" /></div>
                 <div style={g2}><Field label="Position" fkey="Position" options={positions} /><Field label="Department" fkey="Department" options={depts} /></div>
                 <div style={g2}><Field label="Phone" fkey="Phone" /><Field label="Email" fkey="Email" type="email" /></div>
                 <div><label style={S.label}>Status</label><select style={S.select} value={String(form.Status)} onChange={e => setF('Status', e.target.value === 'true')}><option value="true">Active</option><option value="false">Inactive</option></select></div>

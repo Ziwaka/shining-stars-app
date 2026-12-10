@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import { calcLeaveDays, displayLeaveDays } from '@/lib/duration';
+import { personMatchFields, personSearchFields } from '@/lib/personSearch';
 
 const S = {
   page: { display:'flex', flexDirection:'column', height:'100dvh', overflow:'hidden', background:'#0f0a1e', color:'#fff', fontFamily:'system-ui,sans-serif' },
@@ -232,12 +233,7 @@ export default function StaffMyLeavePage() {
 
   const otherList = otherTarget==='STAFF' ? allStaff : allStudents;
   const filteredOther = otherSearch.length >= 2
-    ? otherList.filter(s => {
-        const n = (s['Name (ALL CAPITAL)'] || s.Name || '').toLowerCase();
-        const m = s['အမည်'] || '';
-        const id = s['Enrollment No.'] || s.Staff_ID || s.Student_ID || '';
-        return n.includes(otherSearch.toLowerCase()) || m.includes(otherSearch) || id.includes(otherSearch);
-      }).slice(0,8)
+    ? otherList.filter(s => personMatchFields(personSearchFields(s), otherSearch)).slice(0,8)
     : [];
 
   const leaveOpts = leaveTypes.length > 0 ? leaveTypes.map(t=>t.type) : LEAVE_DEFAULTS;

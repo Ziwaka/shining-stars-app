@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useDebounce } from 'use-debounce';
 import { WEB_APP_URL } from '@/lib/api';
 import { calcLeaveDays, displayLeaveDays } from '@/lib/duration';
+import { personMatchFields, personSearchFields, directoryPersonFields, findDirectoryPerson } from '@/lib/personSearch';
 import CompactWatchlistFilter from '@/features/leave/components/CompactWatchlistFilter';
 import StaffAnalysisTab from '@/features/leave/components/StaffAnalysisTab';
 
@@ -317,20 +318,7 @@ export default function StaffLeave() {
     const list = target === 'STUDENT' ? registry.students : registry.staff;
     const trimmed = search.trim();
     if (!trimmed) return [];
-    const regex = new RegExp(trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-    return list.filter(u => {
-      let nameMatch = false;
-      if (target === 'STUDENT') {
-        const burmeseName = u['အမည်'] || '';
-        const englishName = u['Name (ALL CAPITAL)'] || u['Name'] || '';
-        nameMatch = regex.test(burmeseName) || regex.test(englishName);
-      } else {
-        const staffName = u['Name (ALL CAPITAL)'] || u['Name'] || '';
-        nameMatch = regex.test(staffName);
-      }
-      const id = (u['Enrollment No.'] || u['Student_ID'] || u['Staff_ID'] || '').toString();
-      return nameMatch || regex.test(id);
-    });
+    return list.filter((u) => personMatchFields(personSearchFields(u), trimmed));
   }, [search, target, registry.students, registry.staff]);
 
   const getStudentInfo = useCallback((userId, name) => {
@@ -353,10 +341,10 @@ export default function StaffLeave() {
     const trimmedSearch = histSearch.trim();
     let filtered = registry.history.slice();
     if (trimmedSearch) {
-      const regex = new RegExp(trimmedSearch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-      filtered = filtered.filter(h => 
-        regex.test(h.Name || '') || regex.test(h.Leave_Type || '')
-      );
+      filtered = filtered.filter((h) => {
+        const dirRow = findDirectoryPerson(registry.students, registry.staff, h.User_ID, h.Name);
+        return personMatchFields([h.Name, h.User_ID, ...directoryPersonFields(dirRow), h.Leave_Type], trimmedSearch);
+      });
     }
     if (histFilter !== 'ALL') {
       filtered = filtered.filter(h => h.User_Type === histFilter);
@@ -369,7 +357,7 @@ export default function StaffLeave() {
     }, {});
     const sorted = Object.keys(grouped).sort((a,b) => new Date(b) - new Date(a));
     return { filteredHistory: filtered, groupedHistory: grouped, sortedDates: sorted };
-  }, [view, registry.history, histSearch, histFilter]);
+  }, [view, registry.history, registry.students, registry.staff, histSearch, histFilter]);
 
   if (loading || saving || uploading) return (
     <div className="min-h-[50vh] flex items-center justify-center font-black text-[#4c1d95] animate-pulse uppercase italic tracking-widest text-lg">
@@ -797,6 +785,8 @@ export default function StaffLeave() {
             <StaffAnalysisTab 
               statsList={registry.statsList} 
               allLeaves={registry.allLeaves}
+              allStudents={registry.students}
+              allStaff={registry.staff}
               loading={loading} 
             />
           )}

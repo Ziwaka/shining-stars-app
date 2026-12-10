@@ -2,20 +2,20 @@
 import { useMemo, useState } from 'react';
 import { useDebounce } from 'use-debounce';
 import { formatDateDisplay } from '@/features/leave/components/DateHelpers';
+import { personMatchFields, directoryPersonFields, findDirectoryPerson } from '@/lib/personSearch';
 
-export default function StaffAnalysisTab({ statsList, loading }) {
+export default function StaffAnalysisTab({ statsList, loading, allStudents = [], allStaff = [] }) {
   const [watchFilter, setWatchFilter] = useState("CONSECUTIVE_3");
   const [searchRaw, setSearchRaw] = useState("");
   const [searchQuery] = useDebounce(searchRaw, 300);
 
   const searchedUsers = useMemo(() => {
     if (!searchQuery.trim()) return [];
-    const q = searchQuery.toLowerCase();
-    return statsList.filter(u => 
-      u.name.toLowerCase().includes(q) || 
-      u.id.toLowerCase().includes(q)
-    );
-  }, [statsList, searchQuery]);
+    return statsList.filter(u => {
+      const dirRow = findDirectoryPerson(allStudents, allStaff, u.id, u.name);
+      return personMatchFields([u.name, u.id, u.enrollmentNo, ...directoryPersonFields(dirRow)], searchQuery);
+    });
+  }, [statsList, searchQuery, allStudents, allStaff]);
 
   const watchGroups = useMemo(() => ({
     'CONSECUTIVE_3': {

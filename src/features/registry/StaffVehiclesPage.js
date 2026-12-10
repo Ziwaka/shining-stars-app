@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { personMatchFields } from '@/lib/personSearch';
 
 const VEHICLE_TYPES = ['School Bus', 'Private Car', 'Motorcycle', 'E-Bike', 'Bicycle'];
 
@@ -108,10 +109,7 @@ export default function StaffVehiclesDashboard() {
   };
 
   const personList = targetType === 'STAFF' ? registry.staff : registry.students;
-  const filteredPersons = personSearch.length >= 2 ? personList.filter(s => {
-    const n = (s['Name (ALL CAPITAL)'] || s.Name || '').toLowerCase(), id = (s['Enrollment No.'] || s.Staff_ID || s.Student_ID || '').toString().toLowerCase(), query = personSearch.toLowerCase();
-    return n.includes(query) || id.includes(query);
-  }).slice(0, 5) : [];
+  const filteredPersons = personSearch.length >= 2 ? personList.filter(s => personMatchFields([s['Name (ALL CAPITAL)'], s.Name, s['အမည်'], s.Name_MM, s['Enrollment No.'], s.Staff_ID, s.Student_ID], personSearch)).slice(0, 5) : [];
 
   const displayVehicles = vehicles.filter(v => {
     const matchType = filterType === 'ALL' || String(v.User_Type).toUpperCase() === filterType;

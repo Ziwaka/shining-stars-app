@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { personMatchFields } from '@/lib/personSearch';
 
 // Can_Manage_Staff is a real GAS column (03 getPermCols).
 // Can_View_Performance_Hub is added to GAS getPermCols() by split 1
@@ -100,8 +101,7 @@ export default function StaffPermissionsPage() {
 
   const filtered = staff.filter(s => {
     if (!search) return true;
-    const q = search.toLowerCase();
-    return (s.Name||'').toLowerCase().includes(q) || (s.Staff_ID||'').toString().toLowerCase().includes(q);
+    return personMatchFields([s.Name, s['Name (ALL CAPITAL)'], s['အမည်'], s.Name_MM, s.Staff_ID], search);
   });
 
   const permCount = s => PERMISSIONS.filter(({ key }) => toBool(s[key])).length;

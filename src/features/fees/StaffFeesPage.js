@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { personMatchFields } from '@/lib/personSearch';
 
 const GRADES = ['KG','1','2','3','4','5','6','7','8','9','10','11','12'];
 const SECTIONS = ['','A','B','C','D','E'];
@@ -314,11 +315,7 @@ export default function FeesManagementHub() {
 
   const filteredStudents = search.trim()===''
     ? students.slice(0,8)
-    : students.filter(s => {
-        const name = (s['Name (ALL CAPITAL)']||s.Name||'').toLowerCase();
-        const id   = String(s['Enrollment No.']||s.Student_ID||'');
-        return name.includes(search.toLowerCase()) || id.includes(search);
-      }).slice(0,10);
+    : students.filter(s => personMatchFields([s['Name (ALL CAPITAL)'], s.Name, s['အမည်'], s['Enrollment No.'], s.Student_ID], search)).slice(0,10);
 
   if (loading) return (
     <div style={{minHeight:'100vh',background:'#F0F9FF',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:900,color:'#4c1d95',textTransform:'uppercase',fontStyle:'italic',fontFamily:'system-ui,sans-serif'}}>

@@ -4,6 +4,7 @@ import { useDebounce } from 'use-debounce';
 import useLeaveData from '@/hooks/useLeaveData';
 import StatCard from '@/features/leave/components/StatCard';
 import GradeBreakdown from '@/features/leave/components/GradeBreakdown';
+import WatchlistPersonRow from '@/features/leave/components/WatchlistPersonRow';
 import CompactAdvancedFilter from '@/features/leave/components/CompactAdvancedFilter';
 import UserDetailModal from '@/features/leave/components/UserDetailModal';
 import PrintableView from '@/features/leave/components/PrintableView';
@@ -11,27 +12,10 @@ import DurationBadge from '@/features/leave/components/DurationBadge';
 import { displayLeaveDays } from '@/lib/duration';
 import { getTodayMM, formatMMDate, formatDateDisplay } from '@/features/leave/components/DateHelpers';
 import { normalizeGradeKey } from '@/lib/gradeKey';
+import { personMatchFields, directoryPersonFields, findDirectoryPerson } from '@/lib/personSearch';
 
-// ═══════════════════════════════════════════════════════════
-// ★ SEARCH HELPERS — Myanmar + English + ID
-// ═══════════════════════════════════════════════════════════
-const norm = (s) => {
-  if (s === null || s === undefined) return '';
-  try { return String(s).normalize('NFC').trim().toLowerCase(); }
-  catch (e) { return String(s).trim().toLowerCase(); }
-};
-
-const stripMarks = (s) => {
-  if (!s) return '';
-  try {
-    return String(s)
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[\u102B-\u103E\u103A-\u103F]/g, '')
-      .trim()
-      .toLowerCase();
-  } catch (e) { return String(s).trim().toLowerCase(); }
-};
+// Person search matching lives in src/lib/personSearch.js
+// (norm / stripMarks / personMatchFields) — one shared matcher.
 
 // ═══════════════════════════════════════════════════════════
 // ★ CLASS GROUPING — Analysis only (presentation + join).
@@ -106,83 +90,50 @@ const groupByClass = (items, resolveRow) => {
 };
 
 // Watchlist Group Component
-const EnhancedWatchlistGroup = ({ title, users, icon, color, onViewDetails, getMyanmarName, resolveClassRow }) => {
+const EnhancedWatchlistGroup = ({ title, users, icon, color, onViewDetails, getMyanmarName, resolveClassRow, allLeaves, getDuplicates }) => {
   const groups = groupByClass(users, resolveClassRow);
+  // Display-only duplicate tokens for the watchlist rows. Reuses the
+  // EXISTING getDuplicates predicate and its same-person convention
+  // (User_ID or Name). No new matching logic; never feeds any total/count.
+  // NOTE: getDuplicates is a plain (non-memoized) function in useLeaveData,
+  // so this memo recomputes per render — O(leaves^2) worst case, trivial
+  // at this scale. Do NOT wrap it (no hook change allowed).
+  const dupTokens = useMemo(() => {
+    const tokens = new Set();
+    if (!allLeaves?.length || !getDuplicates) return tokens;
+    for (const l of allLeaves) {
+      if (getDuplicates(l).length === 0) continue;
+      if (l.User_ID) tokens.add(`ID:${l.User_ID}`);
+      if (l.Name) tokens.add(`NM:${l.Name}`);
+    }
+    return tokens;
+  }, [allLeaves, getDuplicates]);
   return (
-  <div className="bg-white border border-slate-200 p-6 rounded-3xl flex flex-col max-h-[600px] shadow-xl">
+  <div className="bg-white border border-slate-200 p-4 md:p-6 rounded-3xl flex flex-col max-h-[600px] shadow-xl">
     <div className="flex justify-between items-center mb-5 border-b border-slate-100 pb-4 shrink-0">
       <p className={`text-sm font-black uppercase tracking-widest leading-tight ${color}`}>
         {icon} {title} <span className="ml-2 text-xs bg-slate-100 px-2 py-1 rounded-lg">{users.length}</span>
       </p>
     </div>
     
-    <div className="space-y-4 overflow-y-auto pr-2 flex-1 scrollbar-thin">
+    <div className="space-y-3 overflow-y-auto pr-2 flex-1 scrollbar-thin">
       {users.length === 0 ? (
         <p className="text-xs text-slate-400 italic text-center py-10">No records found</p>
       ) : groups.map((group) => (
-        <div key={group.key} className="space-y-4">
+        <div key={group.key} className="space-y-3">
           <div className="flex items-center gap-3 pt-1">
             <p className="text-sm font-black uppercase tracking-widest text-slate-900">{group.label}</p>
             <span className="text-xs bg-slate-100 px-2 py-1 rounded-lg font-black">{group.users.length}</span>
           </div>
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3 items-start">
           {group.users.map((u, i) => {
-        const mmName = getMyanmarName ? getMyanmarName(u.id, u.name) : '';
-        return (
-        <div key={i} className="bg-slate-50 rounded-xl p-4 border border-slate-100 hover:bg-white hover:shadow-md transition-all cursor-pointer" onClick={() => onViewDetails(u)}>
-          <div className="flex justify-between items-start mb-3">
-            <div>
-              <p className="font-black text-slate-900 text-base">{mmName || u.name}</p>
-              {mmName && <p className="text-[10px] font-bold text-slate-500 -mt-0.5">{u.name}</p>}
-              <div className="flex gap-2 mt-2 flex-wrap">
-                <span className="text-[11px] px-2 py-1 rounded-md bg-white border border-slate-200 text-slate-600 font-black">{u.id}</span>
-                <span className={`text-[11px] px-2 py-1 rounded-md font-black uppercase ${u.type === 'STUDENT' ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-700'}`}>
-                  {u.type}
-                </span>
-                {u.grade && (
-                  <span className="text-[11px] px-2 py-1 rounded-md bg-sky-100 text-sky-700 font-black">G-{u.grade}</span>
-                )}
-              </div>
-            </div>
-            <div className="text-right">
-              <p className="text-xl font-black text-amber-600">{u.totalDays}d</p>
-              <p className="text-[10px] text-slate-400 uppercase">total</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 mt-3">
-            <div className="bg-white p-2 rounded-lg text-center">
-              <p className="text-sm font-black text-rose-600">{u.consecutiveMax || 0}</p>
-              <p className="text-[10px] text-slate-400 uppercase">Max Consec</p>
-            </div>
-            <div className="bg-white p-2 rounded-lg text-center">
-              <p className="text-sm font-black text-amber-600">{u.weekCount || 0}</p>
-              <p className="text-[10px] text-slate-400 uppercase">This Week</p>
-            </div>
-            <div className="bg-white p-2 rounded-lg text-center">
-              <p className="text-sm font-black text-emerald-600">{u.monthCount || 0}</p>
-              <p className="text-[10px] text-slate-400 uppercase">This Month</p>
-            </div>
-          </div>
-
-          {u.reasons && u.reasons.length > 0 && (
-            <div className="mt-3 pt-3 border-t border-slate-200">
-              <p className="text-[10px] text-slate-400 font-black uppercase mb-2">Recent:</p>
-              <div className="space-y-2">
-                {u.reasons.slice(0, 2).map((r, ri) => (
-                  <div key={ri} className="bg-white p-2 rounded-lg text-[10px]">
-                    <span className="text-slate-500 block mb-1">📅 {formatDateDisplay(r.start)}</span>
-                    <span className="text-slate-700 italic">&quot;{(r.text||'').substring(0, 50)}{(r.text||'').length>50?'...':''}&quot;</span>
-                    {r.remark && r.remark !== '-' && r.remark !== '' && (
-                      <span className="text-amber-600 block text-[11px] font-bold mt-0.5">✏️ {r.remark.substring(0,40)}</span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-        );
+            const mmName = getMyanmarName ? getMyanmarName(u.id, u.name) : '';
+            const hasDuplicates = (u.id && dupTokens.has(`ID:${u.id}`)) || (u.name && dupTokens.has(`NM:${u.name}`));
+            return (
+              <WatchlistPersonRow key={i} user={u} mmName={mmName} hasDuplicates={!!hasDuplicates} onViewDetails={onViewDetails} />
+            );
           })}
+          </div>
         </div>
       ))}
     </div>
@@ -443,31 +394,11 @@ export default function AnalysisPage() {
   const searchedUsers = useMemo(() => {
     const q = historySearchQuery.trim();
     if (q.length < 1) return [];
-
-    const qNorm = norm(q);
-    const qStripped = stripMarks(q);
-
     return statsList.filter(u => {
-      // 1. English / direct name
-      const nameNorm = norm(u.name || '');
-      if (nameNorm.includes(qNorm)) return true;
-      if (stripMarks(u.name || '').includes(qStripped)) return true;
-
-      // 2. ID
-      const idStr = String(u.id || '');
-      if (norm(idStr).includes(qNorm)) return true;
-      if (stripMarks(idStr).includes(qStripped)) return true;
-
-      // 3. ★ Myanmar name — allStudents/allStaff ကနေ ရှာ
-      const myanName = getMyanmarName(u.id, u.name);
-      if (myanName) {
-        if (norm(myanName).includes(qNorm)) return true;
-        if (stripMarks(myanName).includes(qStripped)) return true;
-      }
-
-      return false;
+      const dirRow = findDirectoryPerson(allStudents, allStaff, u.id, u.name);
+      return personMatchFields([u.name, u.id, u.enrollmentNo, ...directoryPersonFields(dirRow)], historySearchQuery);
     });
-  }, [statsList, historySearchQuery, getMyanmarName]);
+  }, [statsList, historySearchQuery, allStudents, allStaff]);
 
   const handlePrint = (title, data) => {
     setPrintView({ title, data });
@@ -788,9 +719,11 @@ export default function AnalysisPage() {
         {watchGroups[watchFilter] && (
           <EnhancedWatchlistGroup
             {...watchGroups[watchFilter]}
-            onViewDetails={resolveUserForModal}
+            onViewDetails={(u) => setSelectedUser(resolveUserForModal(u))}
             getMyanmarName={getMyanmarName}
             resolveClassRow={resolveClassRow}
+            allLeaves={allLeaves}
+            getDuplicates={getDuplicates}
           />
         )}
       </div>

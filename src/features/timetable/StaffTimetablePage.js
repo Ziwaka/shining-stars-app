@@ -1,8 +1,9 @@
 "use client";
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import { apiService } from '@/lib/api-service';
+import { norm, personMatchFields } from '@/lib/personSearch';
 
 const VDAYS      = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const DAYS_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -56,6 +57,7 @@ export default function StaffTimetablePage() {
   const [myRows,      setMyRows]      = useState([]);
   const [allRows,     setAllRows]     = useState([]);
   const [allTeachers, setAllTeachers] = useState([]);
+  const [staffDir, setStaffDir] = useState([]);
   const [loading,     setLoading]     = useState(true);
   const [selDay,      setSelDay]      = useState('');
   const [cmpTeacher,  setCmpTeacher]  = useState('');
@@ -86,6 +88,14 @@ export default function StaffTimetablePage() {
         Object.keys(raw.periods_by_grade).forEach(k=>{raw.periods_by_grade[k]=normPeriods(raw.periods_by_grade[k]);});
         cfgRef.current=raw; setCfg(raw);
       }).catch(()=>{});
+    // One justified new fetch (D-11): the page loads no directory
+    // data, so teacher display names cannot be joined to Myanmar
+    // names / staff ids any other way. Denied or empty degrades to
+    // English-name-only matching; never crashes, never invents names.
+    fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getData', sheetName:'Staff_Login' }) })
+      .then(r => r.json())
+      .then(data => { if (data && data.success) setStaffDir(data.data || []); else setStaffDir([]); })
+      .catch(() => { setStaffDir([]); });
   }, [router]);
 
   // NEW: Fetch effective timetable when date changes
@@ -141,7 +151,22 @@ export default function StaffTimetablePage() {
   const myDays   = new Set(myRows.map(r=>r.Day));
   const getMyRow = (day,no) => myRows.find(r=>r.Day===day && r.Period_No===String(no));
   const getCmpRow= (day,no) => cmpTeacher?allRows.find(r=>r.Day===day && r.Period_No===String(no) && (r.Teacher===cmpTeacher||r.Asst_Teacher===cmpTeacher)):null;
-  const filtered = allTeachers.filter(t=>!cmpSearch||t.toLowerCase().includes(cmpSearch.toLowerCase()));
+  const teacherDir = useMemo(() => {
+    const map = new Map();
+    for (const s of staffDir) {
+      const myanmarName = s['အမည်'] || s.Name_MM || s['Name (MM)'] || s['မြန်မာအမည်'] || '';
+      const staffId = s.Staff_ID || s.ID || '';
+      for (const display of [s['Name (ALL CAPITAL)'], s.Name, s.Staff_Name]) {
+        const key = norm(display);
+        if (key && !map.has(key)) map.set(key, { myanmarName, staffId });
+      }
+    }
+    return map;
+  }, [staffDir]);
+  const filtered = allTeachers.filter((t) => {
+    const entry = teacherDir.get(norm(t));
+    return personMatchFields([t, entry?.myanmarName, entry?.staffId], cmpSearch);
+  });
 
   const handlePrint=()=>{
     let h=`<html><head><title>${me}</title><style>body{font-family:Arial;font-size:11px;padding:20px}h2{margin:0 0 6px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:6px;text-align:center;font-size:10px}th{background:#f0f0f0}.my{background:#fffbeb}.br td{background:#fef9c3;font-style:italic}@media print{@page{margin:1cm}}</style></head><body><h2>${me} — Timetable</h2><table><tr><th>Time</th>${allDays.map(d=>`<th>${DAYS_SHORT[VDAYS.indexOf(d)]||d.slice(0,3)}</th>`).join('')}</tr>`;

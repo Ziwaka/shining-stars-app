@@ -2,6 +2,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { personMatchFields, directoryPersonFields, findDirectoryPerson } from '@/lib/personSearch';
 
 /* ==================== HELPER FUNCTIONS ==================== */
 const SUBJECT_DISTINCTION_MAP = {
@@ -152,11 +153,14 @@ export default function MgtPerformanceHub() {
     else if (perfFilter === 'Medium') list = list.filter(s => s.avg >= 40 && s.avg <= 70);
     else if (perfFilter === 'Strong') list = list.filter(s => s.avg > 70);
     if (searchName.trim()) {
-      const q = searchName.trim().toLowerCase();
-      list = list.filter(s => s.name.toLowerCase().includes(q));
+      const q = searchName.trim();
+      list = list.filter(s => {
+        const dirRow = findDirectoryPerson(data.students || [], [], s.id, s.name);
+        return personMatchFields([s.name, s.id, ...directoryPersonFields(dirRow)], q);
+      });
     }
     return list;
-  }, [selectedGrade, data.rankings, perfFilter, searchName]);
+  }, [selectedGrade, data.rankings, data.students, perfFilter, searchName]);
 
   const analytics = useMemo(() => {
     if (selectedGrade === 'All' || !data.rankings[selectedGrade]) return null;

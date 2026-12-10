@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.09';
+export const CURRENT_APP_VERSION = '1.00.10';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,27 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.10',
+    date: '2026-12-10',
+    changes: [
+      'Leave History တွင် မြန်မာအမည် / English အမည် / ID နဲ့ ရှာနိုင်ပါပြီ',
+      'Leave History card ကို နှိပ်လျှင် ခွင့်မှတ်တမ်းအသေးစိတ်ကို ဖွင့်၍ ပြင်နိုင်ပါပြီ',
+      'နေရာတိုင်းတွင် မြန်မာအမည် / English အမည် / ID နဲ့ ရှာနိုင်ပါပြီ',
+      'Review စာရင်းတွင် မြန်မာ / English / ID နဲ့ ရှာနိုင်ပါပြီ',
+      'Analysis watchlist ကို ကျစ်လစ်ပြီး ဖုန်း/ကွန်ပျူတာ နှစ်မျိုးလုံးတွင် အဆင်ပြေအောင် ပြင်ဆင်ထားသည်',
+      'ဝန်ထမ်းအသစ်/ပြင်ဆင်ခြင်း form တွင် မြန်မာအမည် (အမည်) ထည့်သွင်းနိုင်ပါပြီ',
+      'Attendance အတန်းကတ်တွင် ပျက်ကွက်စာရင်း မရှိလျှင်လည်း ပုံမှန်ပြသပါပြီ',
+      'Leave History can now be searched by Myanmar name, English name, or ID.',
+      'Tapping a Leave History card now opens the leave detail so it can be corrected.',
+      'Search everywhere now works by Myanmar name, English name, or ID.',
+      'The Review list can now be searched by Myanmar name, English name, or ID.',
+      'The Analysis watchlist is now compact and fits phone and computer screens.',
+      'The staff add/edit form now accepts a Myanmar name.',
+      'Attendance class cards now display normally when the absent list is missing.',
+    ],
+    commits: [],
   },
   {
     version: '1.00.09',

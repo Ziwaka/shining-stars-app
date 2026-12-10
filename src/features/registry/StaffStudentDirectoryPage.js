@@ -8,6 +8,7 @@ import { isActiveStudent } from '@/lib/studentCounts';
 import { fetchStudentSnapshot } from '@/lib/studentSnapshot';
 import { findSequenceGaps, formatSeq } from '@/lib/idSequence';
 import { normalizeGradeKey } from '@/lib/gradeKey';
+import { personMatchFields } from '@/lib/personSearch';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 
@@ -165,11 +166,11 @@ export default function StudentDirectoryOnly() {
 
   // ── filter logic ─────────────────────────────────
   const filtered = students.filter(s => {
-    const q = search.toLowerCase();
-    const matchSearch = !search.trim() ||
+    const trimmed = search.trim();
+    const q = trimmed.toLowerCase();
+    const matchSearch = !trimmed ||
       getName(s).toLowerCase().includes(q) ||
-      (s['အမည်'] || '').includes(search) ||
-      getID(s).toString().includes(search) ||
+      personMatchFields([s['အမည်'], s['Enrollment No.'], s['Registration No.'], s['No.'], s.Student_ID], trimmed) ||
       (s['Father\'s Name'] || '').toLowerCase().includes(q) ||
       (s['Mother\'s Name'] || '').toLowerCase().includes(q) ||
       getLeaveHistoryText(getID(s)).toLowerCase().includes(q) ||
