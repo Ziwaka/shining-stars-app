@@ -1,0 +1,15 @@
+{
+  "version": "1.00.11",
+  "changesMy": [
+    "Login စာမျက်နှာတွင် လက်ရှိဗားရှင်းကို မြင်နိုင်ပါပြီ",
+    "Login စာမျက်နှာမှ ဗားရှင်းမှတ်တမ်းကို တိုက်ရိုက်ကြည့်နိုင်ပါပြီ",
+    "ဗားရှင်းအသစ် ရရှိပါက အသိပေးပြီး အလိုအလျောက် အသစ်ဖွင့်ပေးပါမည်",
+    "ဗားရှင်းအသစ် တက်သွားပါက ပြောင်းလဲချက်များကို တစ်ခါ အသိပေးပါမည်"
+  ],
+  "changesEn": [
+    "The login screen now shows the current version.",
+    "The version history can now be opened directly from the login screen.",
+    "A new version is announced and opened automatically when available.",
+    "Changes are announced once after a version update."
+  ]
+}

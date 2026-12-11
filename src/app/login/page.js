@@ -1,10 +1,12 @@
 "use client";
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import { clearStoredUser, getDefaultPathForRole, readStoredUser, saveStoredUser } from '@/features/users/auth';
 import { validateLoginFields } from '@/lib/loginValidation';
+import { CURRENT_APP_VERSION, VERSION_HISTORY } from '@/constants/versionHistory';
+import { compareVersions, fetchVersionInfo } from '@/lib/versionCheck';
 
 export default function LoginPage() {
   const [role, setRole] = useState('STUDENT');
@@ -16,6 +18,11 @@ export default function LoginPage() {
   const [usernameError, setUsernameError] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [ready, setReady] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState(null);
+  const [updateDismissed, setUpdateDismissed] = useState(false);
+  const [changeNotice, setChangeNotice] = useState(null);
+  const hasTypedRef = useRef(false);
   const router = useRouter();
 
   // Mount: validate any stored session against the server before trusting
@@ -67,6 +74,52 @@ export default function LoginPage() {
     validateStored();
     return () => { cancelled = true; };
   }, [router]);
+
+  // Mount: check for a newer deployed version, and note a completed
+  // update once. Both are best-effort: any failure leaves the login
+  // screen exactly as before, with no banner and no error.
+  useEffect(() => {
+    let cancelled = false;
+    try {
+      const lastSeen = localStorage.getItem('ssmt_last_seen_version');
+      if (!lastSeen) {
+        localStorage.setItem('ssmt_last_seen_version', CURRENT_APP_VERSION);
+      } else if (compareVersions(lastSeen, CURRENT_APP_VERSION) < 0) {
+        const entry = VERSION_HISTORY.find((e) => e.version === CURRENT_APP_VERSION);
+        if (entry) setChangeNotice(entry.changes);
+        localStorage.setItem('ssmt_last_seen_version', CURRENT_APP_VERSION);
+      }
+    } catch { /* best effort */ }
+    fetchVersionInfo().then((info) => {
+      if (cancelled) return;
+      if (info && compareVersions(info.version, CURRENT_APP_VERSION) > 0) setUpdateInfo(info);
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  // Remember whether the user has typed anything: once typed, the
+  // auto-reload below never fires for this visit, even if the fields
+  // are cleared again.
+  useEffect(() => {
+    if (username !== '' || password !== '') hasTypedRef.current = true;
+  }, [username, password]);
+
+  // Auto force update: with empty credentials and no login in flight,
+  // reload once after a short visible delay so the new bundle loads.
+  // Guarded per fetched version in sessionStorage: it can never loop.
+  // If the user typed anything, no auto-reload ever fires.
+  useEffect(() => {
+    if (!updateInfo || updateDismissed || hasTypedRef.current) return;
+    if (username !== '' || password !== '' || loading) return;
+    let already = '';
+    try { already = sessionStorage.getItem('ssmt_update_reloaded_' + updateInfo.version) || ''; } catch { /* best effort */ }
+    if (already === '1') return;
+    const timer = setTimeout(() => {
+      try { sessionStorage.setItem('ssmt_update_reloaded_' + updateInfo.version, '1'); } catch { /* best effort */ }
+      window.location.reload();
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [updateInfo, updateDismissed, username, password, loading]);
 
   // Discard a server session that must not be kept (role mismatch): clear
   // the proxy cookie via the intercepted logout action, then local state.
@@ -181,6 +234,52 @@ export default function LoginPage() {
               Authorized Access Only
             </p>
           </div>
+
+          {/* UPDATE NOTICE — a newer deployed version is available */}
+          {updateInfo && !updateDismissed && (
+            <div role="status" style={{
+              marginBottom:'1.25rem', padding:'0.9rem 1rem', borderRadius:'0.6rem',
+              background:'rgba(212,175,55,0.08)', border:'1px solid rgba(212,175,55,0.35)',
+            }}>
+              <div style={{display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:'0.5rem'}}>
+                <p style={{fontFamily:'Georgia,serif', fontSize:'0.75rem', fontWeight:700, color:'#d4af37', lineHeight:1.5}}>
+                  {'ဗားရှင်းအသစ် ' + updateInfo.version + ' ရရှိပါပြီ'}
+                </p>
+                <button type="button" aria-label="Dismiss update notice" onClick={() => setUpdateDismissed(true)}
+                  style={{flex:'none', minWidth:'44px', minHeight:'44px', marginTop:'-0.5rem', marginRight:'-0.5rem', background:'none', border:'none', cursor:'pointer', fontSize:'0.9rem', color:'rgba(255,255,255,0.6)'}}>✕</button>
+              </div>
+              <ul style={{paddingLeft:'18px', display:'flex', flexDirection:'column', gap:'4px', marginTop:'0.4rem', marginBottom:'0.75rem'}}>
+                {(updateInfo.changesMy.length > 0 ? updateInfo.changesMy : updateInfo.changesEn).map((c, i) => (
+                  <li key={i} style={{fontSize:'0.7rem', color:'rgba(255,255,255,0.75)', lineHeight:1.6}}>{c}</li>
+                ))}
+              </ul>
+              <button type="button" onClick={() => window.location.reload()}
+                style={{width:'100%', minHeight:'44px', padding:'0.6rem', borderRadius:'0.6rem', background:'rgba(212,175,55,0.15)', border:'1px solid rgba(212,175,55,0.45)', cursor:'pointer', fontFamily:'Georgia,serif', fontSize:'0.7rem', letterSpacing:'0.15em', textTransform:'uppercase', color:'#d4af37'}}>
+                အသစ်ဖွင့်မည်
+              </button>
+            </div>
+          )}
+
+          {/* CHANGE NOTICE — what changed in this version, shown once */}
+          {changeNotice && (
+            <div role="status" style={{
+              marginBottom:'1.25rem', padding:'0.9rem 1rem', borderRadius:'0.6rem',
+              background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.12)',
+            }}>
+              <div style={{display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:'0.5rem'}}>
+                <p style={{fontFamily:'Georgia,serif', fontSize:'0.75rem', fontWeight:700, color:'rgba(255,255,255,0.85)', lineHeight:1.5}}>
+                  {'ဘာတွေပြောင်းလဲသွားလဲ — ဗားရှင်း ' + CURRENT_APP_VERSION}
+                </p>
+                <button type="button" aria-label="Dismiss change notice" onClick={() => setChangeNotice(null)}
+                  style={{flex:'none', minWidth:'44px', minHeight:'44px', marginTop:'-0.5rem', marginRight:'-0.5rem', background:'none', border:'none', cursor:'pointer', fontSize:'0.9rem', color:'rgba(255,255,255,0.6)'}}>✕</button>
+              </div>
+              <ul style={{paddingLeft:'18px', display:'flex', flexDirection:'column', gap:'4px', marginTop:'0.4rem'}}>
+                {changeNotice.map((c, i) => (
+                  <li key={i} style={{fontSize:'0.7rem', color:'rgba(255,255,255,0.75)', lineHeight:1.6}}>{c}</li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {/* ROLE SELECTOR */}
           <div style={{display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:'0.5rem', marginBottom:'1.5rem'}}>
@@ -305,9 +404,48 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <p className="pb-5 text-center" style={{fontFamily:'Georgia,serif', fontSize:'0.5rem', color:'rgba(255,255,255,0.6)', letterSpacing:'0.4em', textTransform:'uppercase'}}>
-        Shining Stars - Ma Thwe · Est. 2019
-      </p>
+      <div className="pb-5 text-center">
+        <p style={{fontFamily:'Georgia,serif', fontSize:'0.5rem', color:'rgba(255,255,255,0.6)', letterSpacing:'0.4em', textTransform:'uppercase', marginBottom:'0.4rem'}}>
+          Shining Stars - Ma Thwe · Est. 2019
+        </p>
+        <button type="button" onClick={() => setHistoryOpen(true)}
+          style={{fontFamily:'Georgia,serif', fontSize:'0.65rem', color:'rgba(212,175,55,0.85)', letterSpacing:'0.25em', textTransform:'uppercase', background:'none', border:'none', cursor:'pointer', padding:'0.75rem 1rem'}}>
+          {'Version ' + CURRENT_APP_VERSION}
+        </button>
+      </div>
+
+      {/* VERSION HISTORY MODAL — same entries as the public history page */}
+      {historyOpen && (
+        <div role="dialog" aria-modal="true" aria-label="Version History" onClick={() => setHistoryOpen(false)}
+          style={{position:'fixed', inset:0, zIndex:50, background:'rgba(0,0,0,0.7)', display:'flex', alignItems:'center', justifyContent:'center', padding:'1rem'}}>
+          <div onClick={(e) => e.stopPropagation()}
+            style={{background:'#0e0b1a', border:'1px solid rgba(212,175,55,0.35)', borderRadius:'1rem', maxWidth:'480px', width:'100%', maxHeight:'85vh', display:'flex', flexDirection:'column', padding:'1.25rem'}}>
+            <div style={{display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'1rem'}}>
+              <p style={{fontFamily:'Georgia,serif', fontSize:'0.9rem', fontWeight:700, color:'#d4af37', letterSpacing:'0.1em'}}>ဗားရှင်းမှတ်တမ်း</p>
+              <button type="button" aria-label="Close version history" onClick={() => setHistoryOpen(false)}
+                style={{flex:'none', minWidth:'44px', minHeight:'44px', background:'none', border:'none', cursor:'pointer', fontSize:'0.9rem', color:'rgba(255,255,255,0.6)'}}>✕</button>
+            </div>
+            <div style={{overflowY:'auto', display:'flex', flexDirection:'column', gap:'1rem'}}>
+              {VERSION_HISTORY.map((entry, i) => (
+                <div key={i}>
+                  <p style={{fontFamily:'Georgia,serif', fontSize:'0.8rem', fontWeight:700, color:'rgba(255,255,255,0.9)', marginBottom:'2px'}}>
+                    {entry.version ? 'ဗားရှင်း ' + entry.version : 'ဗားရှင်းနံပါတ် မသတ်မှတ်ရသေးသော မှတ်တမ်း'}
+                  </p>
+                  <p style={{fontSize:'0.65rem', color:'rgba(255,255,255,0.5)', marginBottom:'0.5rem'}}>{entry.date ? entry.date : 'ရက်စွဲ မသိရ'}</p>
+                  <ul style={{paddingLeft:'18px', display:'flex', flexDirection:'column', gap:'6px'}}>
+                    {entry.changes.map((change, j) => (
+                      <li key={j} style={{fontSize:'0.8rem', color:'rgba(255,255,255,0.75)', lineHeight:1.6}}>{change}</li>
+                    ))}
+                  </ul>
+                  {entry.commits && entry.commits.length > 0 && (
+                    <p style={{fontSize:'0.6rem', color:'rgba(255,255,255,0.5)', marginTop:'0.5rem'}}>{'Commits: ' + entry.commits.join(', ')}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       <style jsx global>{`
         * { -webkit-tap-highlight-color: transparent; }

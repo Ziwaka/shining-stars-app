@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.10';
+export const CURRENT_APP_VERSION = '1.00.11';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,21 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.11',
+    date: '2026-12-10',
+    changes: [
+      'Login စာမျက်နှာတွင် လက်ရှိဗားရှင်းကို မြင်နိုင်ပါပြီ',
+      'Login စာမျက်နှာမှ ဗားရှင်းမှတ်တမ်းကို တိုက်ရိုက်ကြည့်နိုင်ပါပြီ',
+      'ဗားရှင်းအသစ် ရရှိပါက အသိပေးပြီး အလိုအလျောက် အသစ်ဖွင့်ပေးပါမည်',
+      'ဗားရှင်းအသစ် တက်သွားပါက ပြောင်းလဲချက်များကို တစ်ခါ အသိပေးပါမည်',
+      'The login screen now shows the current version.',
+      'The version history can now be opened directly from the login screen.',
+      'A new version is announced and opened automatically when available.',
+      'Changes are announced once after a version update.',
+    ],
+    commits: [],
   },
   {
     version: '1.00.10',
