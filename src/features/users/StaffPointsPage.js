@@ -267,7 +267,7 @@ export default function StaffHousePointsPage() {
                 </div>
                 {/* Event + Remark */}
                 <div style={S.card}>
-                  <label style={S.label}>Event / ရည်ညွှန်းချက်</label>
+                  <label style={S.label}>ရည်ညွှန်းချက်</label>
                   <input value={eventName} onChange={e=>setEventName(e.target.value)}
                     placeholder="e.g. Science Quiz, Clean Classroom..." style={S.input}/>
                   <div style={{marginTop:'10px'}}>

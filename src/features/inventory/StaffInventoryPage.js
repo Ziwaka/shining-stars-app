@@ -1,5 +1,6 @@
 "use client";
 import { InventorySkeleton } from '@/components/common/SkeletonLoader';
+import InfoTip from '@/components/common/InfoTip';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -1076,8 +1077,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                   {ITEM_TYPES.map(t=>(
                     <button key={t.v} onClick={()=>setForm(f=>({...f,Item_Type:t.v}))}
                       style={{border:`1px solid ${form.Item_Type===t.v?t.border:'rgba(255,255,255,0.08)'}`,background:form.Item_Type===t.v?t.bg:'transparent',borderRadius:'12px',padding:'10px 14px',color:'#fff',cursor:'pointer',textAlign:'left'}}>
-                      <span style={{fontWeight:900,fontSize:'12px',color:form.Item_Type===t.v?t.color:'rgba(255,255,255,0.6)'}}>{t.label}</span>
-                      <span style={{fontSize:'10px',color:'rgba(255,255,255,0.25)',marginLeft:'8px'}}>{t.desc}</span>
+                      <span style={{fontWeight:900,fontSize:'12px',color:form.Item_Type===t.v?t.color:'rgba(255,255,255,0.6)'}}>{t.label}</span><InfoTip text={t.desc} />
                     </button>
                   ))}
                 </div>

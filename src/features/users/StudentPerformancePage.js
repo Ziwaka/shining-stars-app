@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import InfoTip from '@/components/common/InfoTip';
 import { PROFILE_NOT_FOUND_MY, HOUSE_NOT_ASSIGNED_MY } from '@/lib/sessionProfile';
 import { getPhotoUrl } from '@/lib/cloudinary';
 
@@ -592,7 +593,7 @@ export default function MyPerformanceRegistry() {
               ⚡ RANK = ALL-PASS → 1-FAIL → 2-FAIL … (TOTAL DESC) • PASS = {PASS_MARK}
             </div>
             {data.scores.filter(function (sc) { return !getMonthKey(sc.Exam_Name || sc.Term || ''); }).length > 0 && (
-              <div className="text-right text-slate-400 text-[10px] mt-1">လအလိုက် ခွဲခြား၍ မရသော စာမေးပွဲ မှတ်တမ်း {data.scores.filter(function (sc) { return !getMonthKey(sc.Exam_Name || sc.Term || ''); }).length} ခု ရှိသည် — စာမေးပွဲ အမည်တွင် လ (MAY/JUL/OCT/DEC/FEB) ပါဝင်ရန် လိုအပ်သည်</div>
+              <div className="text-right text-slate-400 text-[10px] mt-1"><InfoTip text={`လအလိုက် ခွဲခြား၍ မရသော စာမေးပွဲ မှတ်တမ်း ${data.scores.filter(function (sc) { return !getMonthKey(sc.Exam_Name || sc.Term || ''); }).length} ခု ရှိသည် — စာမေးပွဲ အမည်တွင် လ (MAY/JUL/OCT/DEC/FEB) ပါဝင်ရန် လိုအပ်သည်`} /></div>
             )}
           </div>
 

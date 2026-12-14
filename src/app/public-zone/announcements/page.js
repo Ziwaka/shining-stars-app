@@ -35,9 +35,9 @@ export default function PublicAnnouncements() {
       </div>
       <div style={{flex:1, overflowY:'auto', WebkitOverflowScrolling:'touch', paddingBottom:'80px'}}>
 
-      <div style={{maxWidth:'480px',margin:'0 auto',padding:'16px'}}>
+      <div className="ss-ann-grid" style={{maxWidth:'480px',margin:'0 auto',padding:'16px'}}>
         {/* Search */}
-        <input value={search} onChange={e=>setSearch(e.target.value)}
+        <input className="ss-ann-search" value={search} onChange={e=>setSearch(e.target.value)}
           placeholder="ကြေညာချက် ရှာရန်..."
           style={{width:'100%',background:'#fff',border:'2px solid #e2e8f0',borderRadius:'12px',padding:'10px 14px',fontSize:'13px',outline:'none',marginBottom:'16px',color:'#020617',boxSizing:'border-box'}}/>
 
@@ -47,8 +47,9 @@ export default function PublicAnnouncements() {
             <p style={{fontSize:'13px',color:'#64748b',marginTop:'12px',textAlign:'center'}}>ကြေညာချက်များ ဖွင့်နေတယ်...</p>
           </div>
         ) : (
-          <div style={{display:'flex',flexDirection:'column',gap:'10px'}}>
-            {/* Urgent */}
+          <>
+          <div className="ss-ann-pinned" style={{display:'flex',flexDirection:'column',gap:'10px'}}>
+            {/* Urgent (pinned rail on big screens) */}
             {urgent.map((a,i) => (
               <div key={i} style={{background:'#fef2f2',border:'1px solid #fca5a5',borderLeft:'6px solid #dc2626',borderRadius:'16px',padding:'16px'}}>
                 <div style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'8px'}}>
@@ -60,7 +61,8 @@ export default function PublicAnnouncements() {
                 <p style={{fontSize:'10px',color:'#64748b',marginTop:'10px'}}>✍ {a.Posted_By}</p>
               </div>
             ))}
-
+          </div>
+          <div className="ss-ann-feed" style={{display:'flex',flexDirection:'column',gap:'10px'}}>
             {/* Normal */}
             {normal.map((a,i) => (
               <div key={i} style={{background:'#fff',border:'1px solid #f1f5f9',borderLeft:'5px solid #fbbf24',borderRadius:'16px',padding:'16px',boxShadow:'0 2px 8px rgba(0,0,0,0.04)'}}>
@@ -80,6 +82,7 @@ export default function PublicAnnouncements() {
               </div>
             )}
           </div>
+          </>
         )}
       </div>
       </div>

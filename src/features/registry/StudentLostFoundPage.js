@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import InfoTip from '@/components/common/InfoTip';
 import { uploadToCloudinary } from '@/lib/cloudinary';
 
 const STATUS_COLORS = {
@@ -106,8 +107,7 @@ export default function StudentLostFoundPage() {
         {tab === 'list' && (
           <>
             <div className="bg-amber-500/8 border border-amber-400/20 rounded-2xl px-4 py-3">
-              <p className="text-amber-400/80 font-black uppercase tracking-wider mb-1" style={{fontSize:'10px'}}>ကြည့်ရှုနည်း</p>
-              <p className="text-white/40" style={{fontSize:'10px'}}>ပစ္စည်းပျောက်ဆုံးသွားရင် ဒီမှာ ကြည့်ရှုပါ။ တွေ့မည်ဆိုရင် Staff ထံ claim လုပ်ပါ။</p>
+              <p className="text-amber-400/80 font-black uppercase tracking-wider" style={{fontSize:'10px'}}>ကြည့်ရှုနည်း<InfoTip text="ပစ္စည်းပျောက်ဆုံးသွားရင် ဒီမှာ ကြည့်ရှုပါ။ တွေ့မည်ဆိုရင် Staff ထံ claim လုပ်ပါ။" /></p>
             </div>
 
             <div className="flex gap-2 overflow-x-auto scrollbar-none py-1">
@@ -160,7 +160,7 @@ export default function StudentLostFoundPage() {
         {tab === 'report' && (
           <div className="space-y-4 mt-1">
             <div className="bg-blue-500/8 border border-blue-400/20 rounded-2xl px-4 py-3">
-              <p className="text-blue-300/70" style={{fontSize:'10px'}}>ပစ္စည်းတွေ့ရှိပါက ဒီမှာ Report တင်ပါ။ Staff မှ ပိုင်ရှင်ကို ချိတ်ဆက်ပေးပါမည်။</p>
+              <p className="text-blue-300/70 font-black uppercase tracking-wider" style={{fontSize:'10px'}}>တင်နည်း<InfoTip text="ပစ္စည်းတွေ့ရှိပါက ဒီမှာ Report တင်ပါ။ Staff မှ ပိုင်ရှင်ကို ချိတ်ဆက်ပေးပါမည်။" /></p>
             </div>
 
             <div className="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">

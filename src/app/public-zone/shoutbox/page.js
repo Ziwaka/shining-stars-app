@@ -51,11 +51,11 @@ export default function PublicShoutbox() {
   };
 
   return (
-    <div style={{minHeight:'100vh',background:'#f0fdf4',fontFamily:'system-ui,sans-serif',display:'flex',flexDirection:'column'}}>
+    <div className="ss-shout-grid" style={{minHeight:'100vh',background:'#f0fdf4',fontFamily:'system-ui,sans-serif',display:'flex',flexDirection:'column'}}>
       <style>{`*{box-sizing:border-box;margin:0;padding:0}@keyframes spin{to{transform:rotate(360deg)}}`}</style>
 
       {/* HEADER */}
-      <div style={{background:'#020617',borderBottom:'6px solid #10b981',padding:'14px 16px',display:'flex',alignItems:'center',justifyContent:'space-between',position:'sticky',top:0,zIndex:40}}>
+      <div className="ss-shout-head" style={{background:'#020617',borderBottom:'6px solid #10b981',padding:'14px 16px',display:'flex',alignItems:'center',justifyContent:'space-between',position:'sticky',top:0,zIndex:40}}>
         <Link href="/public-zone" style={{color:'rgba(255,255,255,0.5)',fontSize:'13px',fontWeight:700}}>← Back</Link>
         <div style={{textAlign:'center'}}>
           <p style={{fontWeight:900,fontSize:'13px',color:'#fff',textTransform:'uppercase',letterSpacing:'0.1em'}}>💬 Shoutbox</p>
@@ -72,14 +72,14 @@ export default function PublicShoutbox() {
       )}
 
       {/* INFO BANNER */}
-      <div style={{background:'#ecfdf5',borderBottom:'1px solid #a7f3d0',padding:'10px 16px',textAlign:'center'}}>
+      <div className="ss-shout-banner" style={{background:'#ecfdf5',borderBottom:'1px solid #a7f3d0',padding:'10px 16px',textAlign:'center'}}>
         <p style={{fontSize:'11px',color:'#059669',fontWeight:700}}>
           📌 ဤနေရာတွင် မေးသည့် မေးခွန်းများကို ကျောင်းဝန်ထမ်းများ ဖတ်ရှုပြီး ဖြေပါမည်
         </p>
       </div>
 
       {/* MESSAGES */}
-      <div style={{flex:1,overflowY:'auto',maxWidth:'480px',width:'100%',margin:'0 auto',padding:'16px',display:'flex',flexDirection:'column',gap:'10px',paddingBottom:'0'}}>
+      <div className="ss-shout-feed ss-feed" style={{flex:1,overflowY:'auto',maxWidth:'480px',width:'100%',margin:'0 auto',padding:'16px',display:'flex',flexDirection:'column',gap:'10px',paddingBottom:'0'}}>
         {loading ? (
           <div style={{display:'flex',justifyContent:'center',padding:'40px 0'}}>
             <div style={{width:'28px',height:'28px',border:'3px solid #d1fae5',borderTop:'3px solid #10b981',borderRadius:'50%',animation:'spin 0.8s linear infinite'}}/>
@@ -105,7 +105,7 @@ export default function PublicShoutbox() {
       </div>
 
       {/* INPUT FORM */}
-      <div style={{background:'#fff',borderTop:'2px solid #e2e8f0',padding:'16px',position:'sticky',bottom:0}}>
+      <div className="ss-shout-compose" style={{background:'#fff',borderTop:'2px solid #e2e8f0',padding:'16px',position:'sticky',bottom:0}}>
         <div style={{maxWidth:'480px',margin:'0 auto',display:'flex',flexDirection:'column',gap:'8px'}}>
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px'}}>
             <input value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))}

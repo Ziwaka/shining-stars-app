@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import InfoTip from '@/components/common/InfoTip';
 import * as XLSX from 'xlsx';
 
 const S = {
@@ -626,7 +627,7 @@ export default function ExamRecordsPage() {
 
   // ─── FILTER BAR ───
   const filterBar = (
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '8px', marginBottom: '12px' }}>
+    <div className="ss-filterbar" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '8px', marginBottom: '12px' }}>
       <div><label style={S.label}>Academic Year</label><input value={selYear} onChange={e => setSelYear(e.target.value)} placeholder="2024-2025" style={{ ...S.input, textAlign: 'left', padding: '10px 14px' }} /></div>
       <div><label style={S.label}>Grade</label><select value={selGrade} onChange={e => setSelGrade(e.target.value)} style={S.select}><option value="">— Grade —</option>{GRADES.map(g => <option key={g} style={{ background: '#0a0f1e' }}>{g}</option>)}</select></div>
       <div><label style={S.label}>Section</label><select value={selSection} onChange={e => setSelSection(e.target.value)} style={S.select}><option value="">All</option>{SECTIONS.map(s => <option key={s} style={{ background: '#0a0f1e' }}>{s}</option>)}</select></div>
@@ -672,14 +673,8 @@ export default function ExamRecordsPage() {
                 <div style={{ marginTop: '8px' }}>
                   {filterBar}
                   <div style={{ ...S.card, marginBottom: '12px', border: '1px dashed rgba(251,191,36,0.3)' }}>
-                    <label style={{ ...S.label, color: '#fbbf24' }}>📂 Upload Excel (.xlsx)</label>
+                    <label style={{ ...S.label, color: '#fbbf24' }}>📂 Upload Excel (.xlsx)<InfoTip text="✅ Excel ထဲကအတိုင်း အားလုံးဖတ်ပါမယ် (ဘာသာရပ်အားလုံး အလိုအလျောက် ဖော်ထုတ်မယ်) ✅ Total ကော်လံမှာ ဂဏန်းသီးသန့်ပြမယ် ✅ Excel ထဲက Rank ကို သူ့အတိုင်း သိမ်းမယ် (မပါရင် ပြန်တွက်ပေးမယ်) ✅ Excel ထဲပါတဲ့ ကျောင်းသားတွေကိုသာ ပြမယ်" /></label>
                     <input type="file" accept=".xlsx,.xls" onChange={handleExcelUpload} style={{ ...S.input, padding: '6px', textAlign: 'left' }} />
-                    <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.55)', marginTop: '4px' }}>
-                      ✅ Excel ထဲကအတိုင်း အားလုံးဖတ်ပါမယ် (ဘာသာရပ်အားလုံး အလိုအလျောက် ဖော်ထုတ်မယ်)<br />
-                      ✅ Total ကော်လံမှာ ဂဏန်းသီးသန့်ပြမယ်<br />
-                      ✅ Excel ထဲက Rank ကို သူ့အတိုင်း သိမ်းမယ် (မပါရင် ပြန်တွက်ပေးမယ်)<br />
-                      ✅ Excel ထဲပါတဲ့ ကျောင်းသားတွေကိုသာ ပြမယ်
-                    </p>
                   </div>
 
                   {selGrade && displaySubjects.length === 0 && <div style={{ ...S.card, textAlign: 'center', color: 'rgba(255,255,255,0.3)', fontSize: '12px' }}>⚠️ ဘာသာရပ် မတွေ့ပါ။ Excel တင်ပါ။</div>}
@@ -762,7 +757,7 @@ export default function ExamRecordsPage() {
                 <div style={{ marginTop: '8px' }}>
                   {filterBar}
                   <div style={{ ...S.card, border: '1px solid rgba(52,211,153,0.2)' }}>
-                    <p style={{ fontWeight: 900, fontSize: '14px', color: '#34d399', margin: '0 0 12px' }}>✏️ Single Entry (တစ်ဦးချင်း)</p>
+                    <p style={{ fontWeight: 900, fontSize: '14px', color: '#34d399', margin: '0 0 12px' }}>✏️ တစ်ဦးချင်း</p>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
                       <div>
                         <label style={S.label}>Student</label>

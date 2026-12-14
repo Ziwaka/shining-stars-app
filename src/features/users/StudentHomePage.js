@@ -21,11 +21,11 @@ const C = {
 };
 
 const NAV_CARDS = [
-  { label:'School Dashboard', sublabel:'ကျောင်းသတင်းများ',    icon:'🏫', path:'/student/school-dashboard', accent:'#818CF8' },
-  { label:'My Profile',       sublabel:'ကိုယ်ရေးအချက်အလက်',   icon:'👤', path:'/student/profile',          accent:'#A78BFA' },
-  { label:'My Performance',   sublabel:'ရမှတ်များ / Scores',   icon:'⭐', path:'/student/my-performance',   accent:'#FCD34D' },
-  { label:'My Timetable',     sublabel:'နေ့စဉ် ဘာသာရပ်ဇယား',  icon:'🗓️', path:'/student/timetable',         accent:'#6EE7B7' },
-  { label:'Lost & Found',     sublabel:'ပစ္စည်းပျောက်/တွေ့',  icon:'🔍', path:'/student/lost-found',       accent:'#FCA5A5' },
+  { label:'ကျောင်းသတင်းများ',    icon:'🏫', path:'/student/school-dashboard', accent:'#818CF8' },
+  { label:'ကိုယ်ရေးအချက်အလက်',   icon:'👤', path:'/student/profile',          accent:'#A78BFA' },
+  { label:'ရမှတ်များ',   icon:'⭐', path:'/student/my-performance',   accent:'#FCD34D' },
+  { label:'နေ့စဉ် ဘာသာရပ်ဇယား',  icon:'🗓️', path:'/student/timetable',         accent:'#6EE7B7' },
+  { label:'ပစ္စည်းပျောက်/တွေ့',  icon:'🔍', path:'/student/lost-found',       accent:'#FCA5A5' },
 ];
 
 export default function StudentHome() {
@@ -129,7 +129,7 @@ export default function StudentHome() {
           borderRadius:'50%', pointerEvents:'none',
         }}/>
 
-        <div style={{ maxWidth:'480px', margin:'0 auto', position:'relative', zIndex:1 }}>
+        <div className="ss-centre-cap" style={{ maxWidth:'480px', margin:'0 auto', position:'relative', zIndex:1 }}>
           {loading ? (
             <div style={{ height:'52px', display:'flex', flexDirection:'column', gap:'10px', justifyContent:'center' }}>
               <SkBlock w="55%" h={14} />
@@ -157,14 +157,14 @@ export default function StudentHome() {
         </div>
       </div>
       {profileMissing && (
-        <div style={{ maxWidth:'480px', margin:'0 auto', padding:'0 16px' }}>
+        <div className="ss-centre-cap" style={{ maxWidth:'480px', margin:'0 auto', padding:'0 16px' }}>
           <div style={{ background:'rgba(220,38,38,0.08)', border:'1px solid rgba(220,38,38,0.25)', borderLeft:'4px solid #dc2626', borderRadius:'14px', padding:'12px 14px' }}>
             <p style={{ fontSize:'11px', color:'#fecaca', margin:0, fontWeight:700 }}>{PROFILE_NOT_FOUND_MY}</p>
           </div>
         </div>
       )}
 
-      <div style={{ maxWidth:'480px', margin:'0 auto', padding:'16px',
+      <div className="ss-centre-cap" style={{ maxWidth:'480px', margin:'0 auto', padding:'16px',
                     width:'100%', display:'flex', flexDirection:'column', gap:'14px' }}>
 
         {/* ── Urgent notice ── */}
@@ -254,8 +254,7 @@ export default function StudentHome() {
                 <span style={{ fontSize:'24px', flexShrink:0 }}>{c.icon}</span>
                 <div style={{ flex:1 }}>
                   <p style={{ fontWeight:800, fontSize:'13px', color:C.ink,
-                               margin:'0 0 2px' }}>{c.label}</p>
-                  <p style={{ fontSize:'10px', color:C.mid, margin:0 }}>{c.sublabel}</p>
+                               margin:0 }}>{c.label}</p>
                 </div>
                 <span style={{ color:C.faint, fontSize:'18px', fontWeight:300 }}>›</span>
               </button>

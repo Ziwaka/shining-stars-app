@@ -85,9 +85,9 @@ export default function LeaveEntryForm({ userRole, staffName }) {
               onChange={(e) => setFormData({...formData, leaveType: e.target.value})}
             >
               <option>Sick Leave</option>
-              <option>Funeral (နာရေး)</option>
-              <option>Personal Affair (ကိစ္စရှိ၍)</option>
-              <option>Home Visit (အိမ်ပြန်)</option>
+              <option value="Funeral (နာရေး)">နာရေး</option>
+              <option value="Personal Affair (ကိစ္စရှိ၍)">ကိစ္စရှိ၍</option>
+              <option value="Home Visit (အိမ်ပြန်)">အိမ်ပြန်</option>
             </select>
           </div>
 

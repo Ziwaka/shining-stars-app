@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.13';
+export const CURRENT_APP_VERSION = '1.00.14';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,27 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.14',
+    date: '2026-12-15',
+    changes: [
+      "မျက်နှာပြင်ပုံစံ အသစ်ပြင်ထားပါသည် — ကတ်များ၊ Menu နှင့် ခေါင်းစဉ်များကို ခေတ်မီပုံစံဖြင့် ပြသပါမည်",
+      "Tablet နှင့် Computer မျက်နှာပြင်ကြီးများတွင် ဘယ်ဘက် Menu၊ အလယ် အလုပ်နေရာ၊ ညာဘက် အချက်အလက်နေရာ ဟူ၍ ကော်လံများခွဲ၍ ပြသပါမည်",
+      "Dashboard တွင် စောင့်ဆိုင်းနေသော ခွင့်တောင်းဆိုမှုများကို ညာဘက်ကော်လံတွင် ပြသပါမည်",
+      "Registry တွင် လူတစ်ဦးကို ရွေးလိုက်ပါက အသေးစိတ်အချက်အလက်ကို ညာဘက်ကော်လံတွင် ပြသပါမည်",
+      "ဗားရှင်းမှတ်တမ်းကို မျက်နှာပြင်အောက်ခြေမှ တက်လာသော ပုံစံဖြင့် ပြသပြီး ပိတ်ရန် လွယ်ကူပါသည်",
+      "အမည်များကို မြန်မာတစ်မျိုးတည်းဖြင့် ပြသပြီး ရှင်းလင်းချက်များကို ⓘ အောက်တွင် စုထားပါသည်",
+      "ဖုန်းမျက်နှာပြင်တွင် အစီအစဉ်နှင့် နေရာများ ယခင်အတိုင်း ထားရှိပါသည်",
+      "A fresh modern look: cards, menus and headers have new shapes throughout the app.",
+      "On tablet and computer screens the app now uses columns: a left menu, a centre work area, and a right information column.",
+      "Pending leave requests now appear in the right column on the dashboard.",
+      "Selecting a person in the registry now shows their details in the right column.",
+      "Version History now slides up from the bottom of the screen and is easy to dismiss.",
+      "Labels are shown in Myanmar only, with explanations collected under the ⓘ icon.",
+      "On phones the order and placement of everything stays as before.",
+    ],
+    commits: [],
   },
   {
     version: '1.00.13',

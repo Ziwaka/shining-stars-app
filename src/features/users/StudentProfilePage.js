@@ -188,7 +188,7 @@ export default function UltimateMaThweProfile() {
                 { label: "Current Age", value: selectedStudent['Current Age'] },
                 { label: "Nationality", value: selectedStudent['Nation'] },
                 { label: "Religion", value: selectedStudent['Religion'] },
-                { label: "ဘာသာတွဲ (Stream)", value: selectedStudent['Steam'] },
+                { label: "ဘာသာတွဲ", value: selectedStudent['Steam'] },
                 { label: "Transferred From", value: selectedStudent['Transferred from'] },
                 { label: "Current Grade", value: selectedStudent['Grade'] }
               ]} />

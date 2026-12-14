@@ -3,6 +3,7 @@ import { useState, useRef } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import InfoTip from '@/components/common/InfoTip';
 import { CLOUDINARY_CLOUD } from '@/lib/cloudinary';
 
 const PRESETS = {
@@ -203,9 +204,8 @@ export default function PhotoUploadPage() {
             onChange={e => addFiles(e.target.files)} />
           <div className="text-5xl mb-3">📁</div>
           <p style={{ color: '#94a3b8' }}>
-            <span style={{ color: '#fbbf24', fontWeight: 900 }}>Click or Drag & Drop</span> — JPG, PNG, WEBP
+            <span style={{ color: '#fbbf24', fontWeight: 900 }}>Click or Drag & Drop</span> — JPG, PNG, WEBP<InfoTip text="Photo အများကြီး တစ်ချိန်တည်း ထည့်နိုင်သည်" />
           </p>
-          <p className="text-xs mt-1" style={{ color: '#6b7280' }}>Photo အများကြီး တစ်ချိန်တည်း ထည့်နိုင်သည်</p>
         </div>
 
         {/* QUEUE GRID */}

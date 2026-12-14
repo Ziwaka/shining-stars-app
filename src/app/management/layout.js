@@ -39,7 +39,7 @@ export default function MgtUniversalLayout({ children }) {
                      || activeUser?.['Name (ALL CAPITAL)'] || 'Admin';
 
       return (
-    <div style={{
+    <div className="ss-shell" style={{
       height:'100dvh', display:'flex', flexDirection:'column',
       overflow:'hidden',
       /* ── Dark navy — clearly distinct from student lavender ── */
@@ -110,7 +110,7 @@ export default function MgtUniversalLayout({ children }) {
       <CacheControl />
 
       {/* ── Bottom Nav ── */}
-      <nav style={{
+      <nav className="ss-nav" style={{
         flexShrink:0,
         background:'#1A1830',
         borderTop:'3px solid #9E9ECA',
@@ -122,7 +122,7 @@ export default function MgtUniversalLayout({ children }) {
           const isActive = pathname === item.path
             || (item.path !== '/management/mgt-dashboard' && pathname.startsWith(item.path));
           return (
-            <Link key={item.path} href={item.path} style={{
+            <Link key={item.path} href={item.path} className="ss-nav-link" data-active={isActive ? 'true' : 'false'} style={{
               textDecoration:'none', display:'flex', flexDirection:'column',
               alignItems:'center', gap:'3px', padding:'4px 2px',
               opacity: isActive ? 1 : 0.40,
@@ -140,7 +140,7 @@ export default function MgtUniversalLayout({ children }) {
                 {item.name}
               </span>
               {isActive && (
-                <div style={{
+                <div className="ss-nav-indicator" style={{
                   width:'20px', height:'2.5px',
                   background:'#9E9ECA', borderRadius:'99px',
                   boxShadow:'0 0 8px rgba(158,158,202,0.5)',

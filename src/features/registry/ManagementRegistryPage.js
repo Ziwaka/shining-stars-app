@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import InfoTip from '@/components/common/InfoTip';
 import { personMatchFields } from '@/lib/personSearch';
 import { clearStoredUser } from '@/features/users/auth';
 import { getTodayMM } from '@/lib/dateUtils';
@@ -41,7 +42,7 @@ const S = {
 const EMPTY_STU = { 'Enrollment No.':'', 'Name (ALL CAPITAL)':'', '\u1021\u1019\u100a\u103a':'', Grade:'', Section:'', Class:'', House:'', Sex:'Male', 'School/Hostel':'School', Status:true, 'Date of Birth':'', Religion:'Buddhist', 'Town/City':'', "Father's Name":'', "Mother's Name":'', "Father's Occupation":'', "Mother's Occupation":'', Phone:'', Photo_URL:'', Password:'' };
 const EMPTY_STAFF = { Staff_ID:'', Username:'', 'Name (ALL CAPITAL)':'', Name:'', 'အမည်':'', Position:'Teacher', Department:'Academic', Phone:'', Email:'', Status:true, Photo_URL:'', Password:'' };
 
-const PersonCard = ({ item, type, onEdit, onToggle, isMgt }) => {
+const PersonCard = ({ item, type, onEdit, onToggle, isMgt, onSelect, isSelected }) => {
   const name = item['Name (ALL CAPITAL)'] || item.Name || '';
   const myanmarName = item['အမည်'] || '';
   const id   = type === 'student' ? (item['Enrollment No.'] || item.Student_ID || '') : (item.Staff_ID || item.Username || '');
@@ -52,7 +53,7 @@ const PersonCard = ({ item, type, onEdit, onToggle, isMgt }) => {
     ? `G${item.Grade || '?'} ${item.Section || item.Class || ''} · ${item.House || '-'} · ${hostel === 'Hostel' ? '🏠 အဆောင်' : '🏫 ကျောင်း'}`
     : `${item.Position || ''} · ${item.Department || ''}`;
   return (
-    <div style={{ ...S.card, display:'flex', alignItems:'center', gap:'12px', opacity: active ? 1 : 0.5 }}>
+    <div className="ss-person-card" data-selected={isSelected ? 'true' : 'false'} onClick={() => onSelect && onSelect(item, type)} style={{ ...S.card, display:'flex', alignItems:'center', gap:'12px', opacity: active ? 1 : 0.5, cursor: onSelect ? 'pointer' : 'default' }}>
       <div style={{ width:44, height:44, borderRadius:'50%', background:'rgba(255,255,255,0.08)', overflow:'hidden', flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center', fontSize:20 }}>
         {photo ? <Image src={photo} alt={name} width={44} height={44} unoptimized style={{ width:'100%', height:'100%', objectFit:'cover' }} onError={e => e.target.style.display='none'} /> : '👤'}
       </div>
@@ -62,8 +63,8 @@ const PersonCard = ({ item, type, onEdit, onToggle, isMgt }) => {
         <div style={{ fontSize:10, color:'rgba(255,255,255,0.6)', marginTop:2 }}>{id} · {sub}</div>
       </div>
       <div style={{ display:'flex', gap:6, flexShrink:0 }}>
-        {isMgt && <button style={S.btnSm} onClick={() => onEdit(item)}>✏️ Edit</button>}
-        {isMgt && <button style={active ? S.btnRed : S.btnGreen} onClick={() => onToggle(item, !active)}>{active ? 'Deactivate' : 'Activate'}</button>}
+        {isMgt && <button style={S.btnSm} onClick={(e) => { e.stopPropagation(); onEdit(item); }}>✏️ Edit</button>}
+        {isMgt && <button style={active ? S.btnRed : S.btnGreen} onClick={(e) => { e.stopPropagation(); onToggle(item, !active); }}>{active ? 'Deactivate' : 'Activate'}</button>}
       </div>
     </div>
   );
@@ -85,6 +86,7 @@ export default function RegistryPage() {
   const [filterHostel, setFilterHostel] = useState('ALL');   // NEW: School/Hostel filter
   const [filterStatus, setFilterStatus] = useState('active');
   const [modal, setModal]       = useState(null);
+  const [selectedPerson, setSelectedPerson] = useState(null);
   const [form, setForm]         = useState({});
   const [uploading, setUploading] = useState(false);
   const [resetPw, setResetPw] = useState('');
@@ -271,7 +273,7 @@ export default function RegistryPage() {
             {isStu ? (
               <>
                 <div style={g2}><Field label="Enrollment No." fkey="Enrollment No." required={!isEdit} /><Field label="Password (Login)" fkey="Password" /></div>
-                <div style={g2}><Field label="Name (ALL CAPITAL)" fkey="Name (ALL CAPITAL)" required /><Field label="Myanmar Name (အမည်)" fkey="အမည်" /></div>
+                <div style={g2}><Field label="Name (ALL CAPITAL)" fkey="Name (ALL CAPITAL)" required /><Field label="အမည်" fkey="အမည်" /></div>
                 <div style={g3}><Field label="Grade" fkey="Grade" options={grades} /><Field label="Section" fkey="Section" options={sections} /><Field label="Class" fkey="Class" /></div>
                 <div style={g3}><Field label="House" fkey="House" options={houses} /><Field label="Sex" fkey="Sex" options={cfg?.sexOptions || ['Male','Female']} /><Field label="School/Hostel" fkey="School/Hostel" options={cfg?.schoolHostel || ['School','Hostel']} /></div>
                 <div style={g2}><Field label="Date of Birth" fkey="Date of Birth" type="date" /><Field label="Religion" fkey="Religion" options={cfg?.religions || []} /></div>
@@ -283,7 +285,7 @@ export default function RegistryPage() {
             ) : (
               <>
                 <div style={g2}><Field label="Staff ID" fkey="Staff_ID" required={!isEdit} /><Field label="Password (Login)" fkey="Password" /></div>
-                <div style={g2}><Field label="Name (ALL CAPITAL)" fkey="Name (ALL CAPITAL)" required /><Field label="Display Name" fkey="Name" /><Field label="Myanmar Name (အမည်)" fkey="အမည်" /></div>
+                <div style={g2}><Field label="Name (ALL CAPITAL)" fkey="Name (ALL CAPITAL)" required /><Field label="Display Name" fkey="Name" /><Field label="အမည်" fkey="အမည်" /></div>
                 <div style={g2}><Field label="Position" fkey="Position" options={positions} /><Field label="Department" fkey="Department" options={depts} /></div>
                 <div style={g2}><Field label="Phone" fkey="Phone" /><Field label="Email" fkey="Email" type="email" /></div>
                 <div><label style={S.label}>Status</label><select style={S.select} value={String(form.Status)} onChange={e => setF('Status', e.target.value === 'true')}><option value="true">Active</option><option value="false">Inactive</option></select></div>
@@ -291,9 +293,7 @@ export default function RegistryPage() {
             )}
             {isEdit && isMgt && (
               <div style={{ borderTop:'1px solid rgba(255,255,255,0.1)', paddingTop:16, marginTop:4, display:'flex', flexDirection:'column', gap:12 }}>
-                <h3 style={{ fontSize:14, fontWeight:900, margin:0 }}>🔑 Password ပြန်သတ်မှတ်ခြင်း</h3>
-                <p style={{ fontSize:11, color:'rgba(255,255,255,0.7)', margin:0 }}>Password အသစ်ဖြင့် တိုက်ရိုက် ဝင်ရောက်နိုင်ပါသည် — Password ပြောင်းရန် မလိုအပ်ပါ။ အသုံးပြုသူ၏ လက်ရှိ ဝင်ရောက်မှုများ ထွက်သွားမည်။</p>
-                <p style={{ fontSize:11, color:'rgba(255,255,255,0.7)', margin:0 }}>Save နှိပ်စရာ မလိုပါ — အောက်ပါခလုတ်နှိပ်လိုက်တာနှင့် ချက်ချင်း ပြောင်းလဲမည်။</p>
+                <h3 style={{ fontSize:14, fontWeight:900, margin:0 }}>🔑 Password ပြန်သတ်မှတ်ခြင်း<InfoTip text="Password အသစ်ဖြင့် တိုက်ရိုက် ဝင်ရောက်နိုင်ပါသည် — Password ပြောင်းရန် မလိုအပ်ပါ။ အသုံးပြုသူ၏ လက်ရှိ ဝင်ရောက်မှုများ ထွက်သွားမည်။ Save နှိပ်စရာ မလိုပါ — အောက်ပါခလုတ်နှိပ်လိုက်တာနှင့် ချက်ချင်း ပြောင်းလဲမည်။" /></h3>
                 <div>
                   <label style={S.label}>Password အသစ်</label>
                   <div style={{ position:'relative' }}>
@@ -351,6 +351,8 @@ export default function RegistryPage() {
       )}
 
       <div style={S.body}>
+       <div className="ss-columns">
+        <div className="ss-centre">
         <div style={{ display:'flex', gap:8, marginBottom:16 }}>
           {['student','staff'].map(t => (
             <button key={t} style={{ padding:'8px 18px', borderRadius:10, border:'none', cursor:'pointer', fontSize:11, fontWeight:900, textTransform:'uppercase', letterSpacing:'0.06em', background: tab === t ? '#fbbf24' : 'rgba(255,255,255,0.06)', color: tab === t ? '#09080f' : 'rgba(255,255,255,0.5)' }}
@@ -370,9 +372,9 @@ export default function RegistryPage() {
                 {grades.map(g => <option key={g} value={g}>Grade {g}</option>)}
               </select>
               <select style={{ ...S.select, width:'auto' }} value={filterHostel} onChange={e => setFilterHostel(e.target.value)}>
-                <option value="ALL">All (ကျောင်း/အဆောင်)</option>
-                <option value="School">ကျောင်း (School)</option>
-                <option value="Hostel">အဆောင် (Hostel)</option>
+                <option value="ALL">ကျောင်း/အဆောင်</option>
+                <option value="School">ကျောင်း</option>
+                <option value="Hostel">အဆောင်</option>
               </select>
             </>
           )}
@@ -396,15 +398,63 @@ export default function RegistryPage() {
           ))}
         </div>
 
+        <div className="ss-person-list">
         {tab === 'student' ? (
           filteredStu.length === 0
             ? <div style={{ textAlign:'center', padding:40, color:'rgba(255,255,255,0.6)', fontSize:13 }}>ကျောင်းသား မတွေ့ပါ</div>
-            : filteredStu.map((s,i) => <PersonCard key={i} item={s} type="student" onEdit={openEditStu} onToggle={toggleStatus} isMgt={isMgt} />)
+            : filteredStu.map((s,i) => <PersonCard key={i} item={s} type="student" onEdit={openEditStu} onToggle={toggleStatus} isMgt={isMgt} onSelect={(item, type) => setSelectedPerson({ item, type })} isSelected={selectedPerson?.item === s} />)
         ) : (
           filteredStaff.length === 0
             ? <div style={{ textAlign:'center', padding:40, color:'rgba(255,255,255,0.6)', fontSize:13 }}>ဝန်ထမ်း မတွေ့ပါ</div>
-            : filteredStaff.map((s,i) => <PersonCard key={i} item={s} type="staff" onEdit={openEditStaff} onToggle={toggleStatus} isMgt={isMgt} />)
+            : filteredStaff.map((s,i) => <PersonCard key={i} item={s} type="staff" onEdit={openEditStaff} onToggle={toggleStatus} isMgt={isMgt} onSelect={(item, type) => setSelectedPerson({ item, type })} isSelected={selectedPerson?.item === s} />)
         )}
+        </div>
+        </div>
+        <aside className="ss-person-detail ss-rail-r" style={{ background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.08)', borderRadius:18, padding:16 }}>
+          {selectedPerson ? (() => {
+            const it = selectedPerson.item;
+            const isStu = selectedPerson.type === 'student';
+            const rows = isStu ? [
+              ['Enrollment No.', it['Enrollment No.'] || it.Student_ID],
+              ['Grade / Section', [it.Grade, it.Section || it.Class].filter(Boolean).join(' / ')],
+              ['House', it.House],
+              ['School / Hostel', it['School/Hostel']],
+              ['Sex', it.Sex],
+              ['Date of Birth', it['Date of Birth']],
+              ['Town / City', it['Town/City']],
+              ['Phone', it.Phone],
+              ["Father's Name", it["Father's Name"]],
+              ["Mother's Name", it["Mother's Name"]],
+            ] : [
+              ['Staff ID', it.Staff_ID || it.Username],
+              ['Position', it.Position],
+              ['Department', it.Department],
+              ['Phone', it.Phone],
+              ['Email', it.Email],
+            ];
+            return (
+              <div>
+                <p style={{ fontSize:10, color:'rgba(255,255,255,0.5)', textTransform:'uppercase', letterSpacing:'0.12em', fontWeight:900, margin:'0 0 8px' }}>{isStu ? '🎓 Student Detail' : '👔 Staff Detail'}</p>
+                <p style={{ fontSize:16, fontWeight:900, margin:'0 0 2px' }}>{it['Name (ALL CAPITAL)'] || it.Name || ''}</p>
+                {it['အမည်'] && <p style={{ fontSize:12, color:'rgba(255,255,255,0.65)', margin:'0 0 12px' }}>{it['အမည်']}</p>}
+                <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
+                  {rows.filter(([, v]) => v).map(([k, v]) => (
+                    <div key={k} style={{ display:'flex', justifyContent:'space-between', gap:12, fontSize:12 }}>
+                      <span style={{ color:'rgba(255,255,255,0.5)' }}>{k}</span>
+                      <span style={{ fontWeight:700, textAlign:'right' }}>{String(v)}</span>
+                    </div>
+                  ))}
+                </div>
+                {isMgt && (
+                  <button style={{ ...S.btn, width:'100%', marginTop:16 }} onClick={() => isStu ? openEditStu(it) : openEditStaff(it)}>✏️ Edit</button>
+                )}
+              </div>
+            );
+          })() : (
+            <p style={{ fontSize:12, color:'rgba(255,255,255,0.5)', margin:0, lineHeight:1.6 }}>Select a person to see details here.</p>
+          )}
+        </aside>
+       </div>
       </div>
 
       <ModalContent />

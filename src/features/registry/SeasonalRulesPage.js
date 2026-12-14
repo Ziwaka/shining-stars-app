@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import InfoTip from '@/components/common/InfoTip';
 
 const S = {
   page:   { display:'flex', flexDirection:'column', minHeight:'100dvh', background:'#0F0E1A', color:'#E2E2F0', fontFamily:'system-ui,sans-serif' },
@@ -117,7 +118,7 @@ export default function SeasonalRulesPage() {
       <div style={S.header}>
         <button onClick={() => router.push('/management/mgt-dashboard')}
           style={{width:'44px',height:'44px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0, background:'none', border:'none', color:'rgba(255,255,255,0.4)', cursor:'pointer', fontSize:'18px', padding:'4px' }}>←</button>
-        <div style={{ fontSize:'14px', fontWeight:900, letterSpacing:'0.04em' }}>🌤️ Seasonal Rules</div>
+        <div style={{ fontSize:'14px', fontWeight:900, letterSpacing:'0.04em' }}>🌤️ Seasonal Rules<InfoTip text="ကျောင်းနှစ်အတွင်း ကာလများ (ဥပမာ ဝါတွင်းကာလ) အတွက် ပုံမှန် schedule ပြောင်းလဲချင်ရင် သတ်မှတ်ပါ။ ဥပမာ ဝါတွင်းကာလတွင် တနင်္ဂနွေပိတ်၊ စနေနေ့ပွင့်လည်ပတ်မည်။" /></div>
         {msg && (
           <div style={{ marginLeft:'auto', fontSize:'11px', fontWeight:700,
             color: msg.type==='err' ? '#f87171' : '#34d399' }}>
@@ -127,14 +128,6 @@ export default function SeasonalRulesPage() {
       </div>
 
       <div style={S.body}>
-        {/* Help text */}
-        <div style={{ ...S.card, background:'rgba(158,158,202,0.08)', border:'1px solid rgba(158,158,202,0.2)', marginBottom:'16px' }}>
-          <p style={{ fontSize:'11px', color:'rgba(255,255,255,0.5)', lineHeight:1.6, margin:0 }}>
-            <strong style={{ color:'#9E9ECA' }}>Seasonal Rules</strong> — ကျောင်းနှစ်အတွင်း ကာလများ (ဥပမာ ဝါတွင်းကာလ) အတွက် ပုံမှန် schedule ပြောင်းလဲချင်ရင် သတ်မှတ်ပါ။
-            ဥပမာ ဝါတွင်းကာလတွင် တနင်္ဂနွေပိတ်၊ စနေနေ့ပွင့်လည်ပတ်မည်။
-          </p>
-        </div>
-
         {/* Add Form */}
         <div style={S.card}>
           <p style={{ fontSize:'11px', fontWeight:900, color:'#9E9ECA', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:'14px' }}>

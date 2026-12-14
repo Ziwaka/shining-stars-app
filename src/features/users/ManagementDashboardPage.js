@@ -1,5 +1,6 @@
 "use client";
 import { DashboardSkeleton } from '@/components/common/SkeletonLoader';
+import InfoTip from '@/components/common/InfoTip';
 import useLeaveData from '@/hooks/useLeaveData';
 import UserDetailModal from '@/features/leave/components/UserDetailModal';
 import { useEffect, useState, useCallback, useMemo } from 'react';
@@ -527,7 +528,7 @@ export default function ManagementDashboard() {
         `}</style>
 
         {/* ====== TAB BAR ====== */}
-        <div style={{ maxWidth:500, margin:'0 auto', padding:'16px 16px 0' }}>
+        <div className="ss-wide-inner" style={{ maxWidth:500, margin:'0 auto', padding:'16px 16px 0' }}>
           <div style={{ display:'flex', gap:0, background:'#E2E8F0', borderRadius:12, padding:4 }}>
             <button
               onClick={() => setActiveTab('dashboard')}
@@ -567,8 +568,8 @@ export default function ManagementDashboard() {
               <div style={{ position:'absolute', top:-70, right:-70, width:240, height:240,
                             borderRadius:'50%', border:'1px solid rgba(212,175,55,0.10)', pointerEvents:'none' }}/>
 
-              <div style={{ maxWidth:500, margin:'0 auto', position:'relative', zIndex:1 }}>
-                <div style={{ display:'flex', alignItems:'center', gap:14, marginBottom:20 }}>
+              <div className="ss-wide-inner ss-hero-grid" style={{ maxWidth:500, margin:'0 auto', position:'relative', zIndex:1 }}>
+                <div className="ss-span2" style={{ display:'flex', alignItems:'center', gap:14, marginBottom:20 }}>
                   <div style={{ width:60, height:60, borderRadius:16,
                                 background:'linear-gradient(135deg,#D4AF37,#F0D060)',
                                 display:'flex', alignItems:'center', justifyContent:'center',
@@ -778,10 +779,10 @@ export default function ManagementDashboard() {
             </div>
 
             {/* Dashboard tab lower content (Attendance, Leaves, Roster) */}
-            <div style={{ maxWidth:500, margin:'0 auto', padding:'16px', display:'flex', flexDirection:'column', gap:18 }}>
+            <div className="ss-dash-lower" style={{ maxWidth:500, margin:'0 auto', padding:'16px', display:'flex', flexDirection:'column', gap:18 }}>
 
               {/* Today's Attendance */}
-              <div style={{ borderRadius:18, overflow:'hidden',
+              <div className="ss-dash-attendance ss-centre" style={{ borderRadius:18, overflow:'hidden',
                             boxShadow:'0 4px 16px rgba(0,0,0,0.09)', animation:'fadeUp 0.35s ease 0.1s both' }}>
                 <div style={{ background:'linear-gradient(135deg,#1A1845,#2E2C6A)', padding:'11px 16px',
                               display:'flex', alignItems:'center', justifyContent:'space-between' }}>
@@ -927,7 +928,7 @@ export default function ManagementDashboard() {
 
               {/* Pending Leaves Card */}
               {!loading && leaves.length > 0 && (
-                <div style={{ borderRadius:18, overflow:'hidden',
+                <div className="ss-dash-pending ss-rail-r" style={{ borderRadius:18, overflow:'hidden',
                               boxShadow:'0 4px 16px rgba(0,0,0,0.09)', animation:'fadeUp 0.35s ease 0.2s both' }}>
                   <div style={{ background:'linear-gradient(135deg,#1A1845,#2E2C6A)', padding:'11px 16px',
                                 display:'flex', alignItems:'center', justifyContent:'space-between' }}>
@@ -963,7 +964,7 @@ export default function ManagementDashboard() {
               )}
 
               {/* Student Roster Summary (School / Hostel breakdown) */}
-              <div style={{ borderRadius:18, overflow:'hidden',
+              <div className="ss-dash-roster ss-centre" style={{ borderRadius:18, overflow:'hidden',
                             boxShadow:'0 4px 16px rgba(0,0,0,0.09)', animation:'fadeUp 0.35s ease 0.25s both' }}>
                 <div style={{ background:'#fff', padding:'16px' }}>
                   <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:14 }}>
@@ -1004,7 +1005,7 @@ export default function ManagementDashboard() {
           </div>
         ) : (
           /* ====== TOOLS TAB ====== */
-          <div style={{ maxWidth:500, margin:'0 auto', padding:'16px',
+          <div className="ss-wide-inner" style={{ maxWidth:500, margin:'0 auto', padding:'16px',
                         display:'flex', flexDirection:'column', gap:18,
                         fontFamily:"'DM Sans',system-ui,sans-serif" }}>
             {TOOL_SECTIONS.map((sec, si) => (
@@ -1015,7 +1016,7 @@ export default function ManagementDashboard() {
                   <div style={{ flex:1, height:1,
                                 background:'linear-gradient(90deg,rgba(212,175,55,0.3),transparent)' }}/>
                 </div>
-                <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
+                <div className="ss-statgrid" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
                   {sec.tools.map((t, ti) => (
                     <div key={ti} className="tool-card" onClick={() => router.push(t.path)}
                       style={{ borderRadius:18, overflow:'hidden',
@@ -1025,8 +1026,7 @@ export default function ManagementDashboard() {
                                     display:'flex', alignItems:'center',
                                     justifyContent:'center', fontSize:40 }}>{t.icon}</div>
                       <div style={{ background:'#fff', padding:'10px 12px 12px' }}>
-                        <p style={{ fontSize:12, fontWeight:700, color:'#1E293B', marginBottom:1 }}>{t.name}</p>
-                        <p style={{ fontSize:10, color:'#94A3B8' }}>{t.desc}</p>
+                        <p style={{ fontSize:12, fontWeight:700, color:'#1E293B', margin:0 }}>{t.name}<InfoTip text={t.desc} /></p>
                       </div>
                     </div>
                   ))}

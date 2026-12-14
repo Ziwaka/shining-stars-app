@@ -585,7 +585,7 @@ export default function AttendancePage() {
 
       {/* Body */}
       <div style={{ flex:1, overflowY:'auto', WebkitOverflowScrolling:'touch', paddingBottom:'80px' }}>
-        <div style={{ padding:'12px 14px', display:'flex', flexDirection:'column', gap:'12px' }}>
+        <div className="ss-att-grid" style={{ padding:'12px 14px', display:'flex', flexDirection:'column', gap:'12px' }}>
 
           {/* ══ TODAY TAB ══ */}
           {tab === 'TODAY' && (

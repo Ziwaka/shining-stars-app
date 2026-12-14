@@ -3,6 +3,7 @@ import { useState, useMemo, useRef, useCallback } from 'react';
 import { useDebounce } from 'use-debounce';
 import useLeaveData from '@/hooks/useLeaveData';
 import StatCard from '@/features/leave/components/StatCard';
+import InfoTip from '@/components/common/InfoTip';
 import GradeBreakdown from '@/features/leave/components/GradeBreakdown';
 import WatchlistPersonRow from '@/features/leave/components/WatchlistPersonRow';
 import CompactAdvancedFilter from '@/features/leave/components/CompactAdvancedFilter';
@@ -439,7 +440,7 @@ export default function AnalysisPage() {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-700 pb-10">
+    <div className="space-y-8 animate-in fade-in duration-700 pb-10 ss-analysis-grid">
       {printView && (
         <div id="print-content" className="hidden">
           <PrintableView
@@ -521,7 +522,7 @@ export default function AnalysisPage() {
       )}
 
       {/* Key Metrics Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 ss-analysis-metrics">
         <StatCard
           title="ယနေ့ ပျက်ကွက်"
           value={getTodayAbsentCount}
@@ -611,7 +612,7 @@ export default function AnalysisPage() {
       </div>
 
       {/* Filter Bar */}
-      <div className="flex items-center justify-between bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
+      <div className="flex items-center justify-between bg-white p-3 rounded-2xl shadow-sm border border-slate-100 ss-analysis-filter">
         <CompactAdvancedFilter
           filters={advancedFilters}
           onFilterChange={setAdvancedFilters}
@@ -760,7 +761,7 @@ export default function AnalysisPage() {
             );
           })}
         </div>
-        <p className="text-[10px] text-slate-400 font-bold mt-4 text-center">နံပါတ် = ထိုနေ့၏ အတည်ပြု ခွင့်မှတ်တမ်း အရေအတွက် · နံပါတ်ပါသောနေ့ကို နှိပ်ပါ</p>
+        <p className="text-[10px] text-slate-400 font-bold mt-4 text-center"><InfoTip text="နံပါတ် = ထိုနေ့၏ အတည်ပြု ခွင့်မှတ်တမ်း အရေအတွက် · နံပါတ်ပါသောနေ့ကို နှိပ်ပါ" /></p>
       </div>
 
       {/* Grade-wise Breakdowns */}

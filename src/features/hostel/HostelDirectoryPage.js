@@ -373,7 +373,7 @@ export default function HostelResidentRegistryV2() {
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 pl-4">
                         <div className="w-1 h-4 bg-blue-500 rounded-full"></div>
-                        <h3 className="text-sm font-medium text-blue-400">Male (ကျား) · {maleInGrade.length}</h3>
+                        <h3 className="text-sm font-medium text-blue-400">ကျား · {maleInGrade.length}</h3>
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
                         {maleInGrade.map((s, idx) => (
@@ -392,7 +392,7 @@ export default function HostelResidentRegistryV2() {
                     <div className="space-y-2 mt-4">
                       <div className="flex items-center gap-2 pl-4">
                         <div className="w-1 h-4 bg-pink-500 rounded-full"></div>
-                        <h3 className="text-sm font-medium text-pink-400">Female (မ) · {femaleInGrade.length}</h3>
+                        <h3 className="text-sm font-medium text-pink-400">မ · {femaleInGrade.length}</h3>
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
                         {femaleInGrade.map((s, idx) => (

@@ -49,6 +49,7 @@ export default function CacheControl() {
     <>
       {/* ── Floating Button ── */}
       <button
+        className="ss-fab"
         onClick={handleOpen}
         title="Cache Control (Testing)"
         style={{
@@ -142,7 +143,7 @@ export default function CacheControl() {
                 marginBottom: 14,
               }}
             >
-              🗑️ Cache အားလုံးဖျက် (Full Refresh)
+              🗑️ Cache အားလုံးဖျက်
             </button>
 
             {/* Cache Status List */}

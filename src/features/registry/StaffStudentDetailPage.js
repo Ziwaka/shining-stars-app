@@ -426,7 +426,7 @@ export default function StudentDetailPage() {
                 {/* Leave History Section */}
                 <div className="bg-white p-6 md:p-8 rounded-[2rem] border-2 border-orange-100 shadow-sm space-y-4">
                   <h4 className="text-[10px] uppercase text-orange-400 font-black tracking-widest border-b border-orange-100 pb-2 flex justify-between">
-                    <span>Leave History (ခွင့်မှတ်တမ်း)</span>
+                    <span>ခွင့်မှတ်တမ်း</span>
                     <span className="text-[10px] bg-orange-100 px-2 py-0.5 rounded text-orange-600">APPROVED</span>
                   </h4>
                   <div className="space-y-3">
@@ -445,7 +445,7 @@ export default function StudentDetailPage() {
 
                 {/* Vehicle Info Section */}
                 <div className="bg-white p-6 md:p-8 rounded-[2rem] border-2 border-blue-100 shadow-sm space-y-4">
-                  <h4 className="text-[10px] uppercase text-blue-400 font-bold tracking-widest border-b border-blue-100 pb-2">Vehicle Log (ယာဉ်အချက်အလက်)</h4>
+                  <h4 className="text-[10px] uppercase text-blue-400 font-bold tracking-widest border-b border-blue-100 pb-2">ယာဉ်အချက်အလက်</h4>
                   <div className="flex items-center gap-5 py-4">
                     <div className="w-16 h-16 bg-blue-100 text-blue-500 rounded-[1.5rem] flex items-center justify-center text-3xl shadow-inner border border-blue-200">🚌</div>
                     <div className="min-w-0">

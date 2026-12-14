@@ -19,7 +19,7 @@ export default function StudentMasterLayout({ children }) {
 
   return (
     <AuthGate allowedRoles={['student']}>
-    <div style={{
+    <div className="ss-shell" style={{
       height:'100dvh', display:'flex', flexDirection:'column',
       overflow:'hidden', background:'#CBCBE5',
       color:'#1E1B4B', fontFamily:'system-ui,sans-serif',
@@ -73,7 +73,7 @@ export default function StudentMasterLayout({ children }) {
       </main>
 
       {/* ── Bottom Nav: frosted white, high-contrast icons ── */}
-      <nav style={{
+      <nav className="ss-nav" style={{
         flexShrink:0,
         background:'rgba(255,255,255,0.92)',
         backdropFilter:'blur(16px)',
@@ -85,7 +85,7 @@ export default function StudentMasterLayout({ children }) {
         {nav.map(item => {
           const active = pathname === item.path;
           return (
-            <button key={item.path} onClick={() => router.push(item.path)}
+            <button key={item.path} onClick={() => router.push(item.path)} className="ss-nav-link" data-active={active ? 'true' : 'false'}
               style={{
                 background:'none', border:'none', cursor:'pointer',
                 display:'flex', flexDirection:'column', alignItems:'center',

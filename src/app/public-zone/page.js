@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { WEB_APP_URL } from '@/lib/api';
+import InfoTip from '@/components/common/InfoTip';
 
 export default function PublicZoneMenu() {
   const [announcements, setAnnouncements] = useState([]);
@@ -74,8 +75,7 @@ export default function PublicZoneMenu() {
           <div style={{...S.card,borderBottom:'6px solid #fbbf24',cursor:'pointer',transition:'transform 0.2s',display:'flex',alignItems:'center',gap:'16px'}}>
             <div style={{fontSize:'36px',flexShrink:0}}>📢</div>
             <div>
-              <p style={{fontWeight:900,fontSize:'15px',color:'#020617',marginBottom:'3px'}}>ကျောင်းကြေညာချက်များ</p>
-              <p style={{fontSize:'11px',color:'#64748b'}}>နောက်ဆုံးရ သတင်းများနှင့် အသိပေးချက်များ</p>
+              <p style={{fontWeight:900,fontSize:'15px',color:'#020617',marginBottom:'3px'}}>ကျောင်းကြေညာချက်များ<InfoTip text="နောက်ဆုံးရ သတင်းများနှင့် အသိပေးချက်များ" /></p>
               {announcements.length > 0 && <p style={{fontSize:'10px',color:'#b45309',fontWeight:900,marginTop:'4px',textTransform:'uppercase',letterSpacing:'0.1em'}}>{announcements.length}+ announcements →</p>}
             </div>
           </div>
@@ -85,8 +85,7 @@ export default function PublicZoneMenu() {
           <div style={{...S.card,borderBottom:'6px solid #10b981',cursor:'pointer',display:'flex',alignItems:'center',gap:'16px'}}>
             <div style={{fontSize:'36px',flexShrink:0}}>💬</div>
             <div>
-              <p style={{fontWeight:900,fontSize:'15px',color:'#020617',marginBottom:'3px'}}>မေးမြန်းချက် / Shoutbox</p>
-              <p style={{fontSize:'11px',color:'#64748b'}}>ကျောင်းနှင့်ပတ်သက်ပြီး မေးမြန်းရန်</p>
+              <p style={{fontWeight:900,fontSize:'15px',color:'#020617',marginBottom:'3px'}}>မေးမြန်းချက်<InfoTip text="ကျောင်းနှင့်ပတ်သက်ပြီး မေးမြန်းရန်" /></p>
               <p style={{fontSize:'10px',color:'#047857',fontWeight:900,marginTop:'4px',textTransform:'uppercase',letterSpacing:'0.1em'}}>ကျောင်းဝန်ထမ်းများ ဖတ်ရှုမည် →</p>
             </div>
           </div>
@@ -96,8 +95,7 @@ export default function PublicZoneMenu() {
           <div style={{...S.card,borderBottom:'6px solid #6366f1',cursor:'pointer',display:'flex',alignItems:'center',gap:'16px'}}>
             <div style={{fontSize:'36px',flexShrink:0}}>📜</div>
             <div>
-              <p style={{fontWeight:900,fontSize:'15px',color:'#020617',marginBottom:'3px'}}>ဗားရှင်းမှတ်တမ်း</p>
-              <p style={{fontSize:'11px',color:'#64748b'}}>အပ်ဒိတ်မှတ်တမ်းနှင့် ဗားရှင်းနံပါတ်ကို ကြည့်ရန်</p>
+              <p style={{fontWeight:900,fontSize:'15px',color:'#020617',marginBottom:'3px'}}>ဗားရှင်းမှတ်တမ်း<InfoTip text="အပ်ဒိတ်မှတ်တမ်းနှင့် ဗားရှင်းနံပါတ်ကို ကြည့်ရန်" /></p>
               <p style={{fontSize:'10px',color:'#4f46e5',fontWeight:900,marginTop:'4px',textTransform:'uppercase',letterSpacing:'0.1em'}}>ကြည့်ရှုရန် →</p>
             </div>
           </div>

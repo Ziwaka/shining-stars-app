@@ -213,3 +213,383 @@ input, select, textarea {
     min-height: 36px;
   }
 }
+/* ══════════════════════════════════════════════════════════════════════════
+   BIG-SCREEN COLUMN LAYOUT (v1.00.14)
+   Phone (<768px) is untouched: every rule below lives inside a
+   min-width:768px media query, except the phone-hidden person detail
+   (new element, hidden on phone so the phone screen is identical)
+   and print rules. CSS classes only — no JS innerWidth checks.
+   Breakpoints: 768 left rail 200 + centre fluid (max 880);
+   1024 left 220 + centre (max 880) + right rail 300;
+   1280 left 248 + centre (max 880) + right rail 320.
+   Gap 20px, page padding 20px.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Selected-person detail (registry): phone keeps the edit modal only. */
+.ss-person-detail { display: none; }
+
+@media (min-width: 768px) {
+  /* ── Shell: header full width, left rail replaces bottom nav ── */
+  .ss-shell {
+    display: grid !important;
+    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 20px;
+    padding: 0 20px 20px;
+  }
+  .ss-shell > header { grid-column: 1 / -1; margin: 0 -20px; }
+  .ss-shell > .ss-nav {
+    grid-column: 1; grid-row: 2;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    gap: 6px;
+    margin-top: 20px;
+    padding: 16px 10px !important;
+    border-top: none !important;
+    border-radius: 18px;
+    overflow-y: auto;
+  }
+  .ss-shell > main {
+    grid-column: 2; grid-row: 2;
+    min-width: 0;
+    width: 100%;
+    max-width: 880px;
+    margin: 0 auto;
+  }
+  .ss-nav-link {
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    padding: 10px 12px !important;
+    border-radius: 12px;
+    opacity: 0.75 !important;
+    transform: none !important;
+    text-align: left;
+  }
+  .ss-nav-link[data-active="true"] {
+    opacity: 1 !important;
+    background: rgba(251, 191, 36, 0.16);
+    box-shadow: inset 3px 0 0 #fbbf24;
+  }
+  .ss-nav-link > .ss-nav-indicator { display: none !important; }
+  .ss-nav-link span:last-child { font-size: 12px !important; }
+
+  /* FAB stays floating bottom-right at every width. */
+  .ss-fab { right: 28px !important; bottom: 28px !important; }
+
+  /* ── Staff shell (rail only exists on big screens) ── */
+  .ss-staff-shell {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    column-gap: 20px;
+    height: 100dvh;
+    padding: 0 20px;
+    background: #E9E7F5;
+  }
+  .ss-staff-rail {
+    display: flex; flex-direction: column; gap: 6px;
+    margin: 20px 0; padding: 16px 10px;
+    background: #1A1830; border-radius: 18px;
+    overflow-y: auto;
+  }
+  .ss-staff-main { min-width: 0; overflow-y: auto; width: 100%; max-width: 880px; margin: 0 auto; }
+
+  /* ── Content columns ── */
+  .ss-columns { display: grid; grid-template-columns: minmax(0, 880px); gap: 20px; align-items: start; }
+  .ss-centre { min-width: 0; max-width: 880px; width: 100%; }
+  .ss-feed { max-width: 680px !important; }
+  .ss-form-col { max-width: 640px; }
+  .ss-wide-inner { max-width: 1220px !important; }
+  .ss-centre-cap { max-width: 880px !important; margin-left: auto; margin-right: auto; }
+  .ss-person-detail { display: block; }
+  .ss-statgrid { grid-template-columns: 1fr 1fr !important; }
+  .ss-dash-lower {
+    max-width: 1220px !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .ss-dash-lower > .ss-dash-roster { grid-column: 1 / -1; }
+  .ss-filterbar { grid-template-columns: repeat(4, 1fr) !important; }
+  .max-w-\[1400px\] { max-width: 1220px !important; }
+  .max-w-7xl { max-width: 1220px !important; }
+}
+
+@media (max-width: 767px) {
+  /* Staff rail never renders on phone; shell is transparent. */
+  .ss-staff-shell { display: contents; }
+  .ss-staff-rail { display: none; }
+  .ss-staff-main { display: contents; }
+  /* Communication tabs: phone shows one tab at a time, as before. */
+  .ss-comms[data-tab="post"] .ss-comms-list { display: none !important; }
+  .ss-comms[data-tab="list"] .ss-comms-compose { display: none !important; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ss-comms[data-tab="post"] .ss-comms-list { display: none !important; }
+  .ss-comms[data-tab="list"] .ss-comms-compose { display: none !important; }
+}
+
+@media (min-width: 1024px) {
+  .ss-shell { grid-template-columns: 220px minmax(0, 1fr); }
+  .ss-shell > main { max-width: 1220px; }
+  .ss-staff-shell { grid-template-columns: 220px minmax(0, 1fr); }
+  .ss-staff-main { max-width: 1220px; }
+  .ss-columns { grid-template-columns: minmax(0, 880px) 300px; }
+  .ss-rail-r {
+    position: sticky; top: 20px;
+    max-height: calc(100dvh - 150px);
+    overflow-y: auto;
+    min-width: 0;
+  }
+  .ss-statgrid { grid-template-columns: repeat(4, 1fr) !important; }
+  .ss-hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .ss-hero-grid > * { margin-bottom: 0 !important; }
+  .ss-hero-grid > .ss-span2 { grid-column: 1 / -1; }
+  .ss-dash-lower { grid-template-columns: minmax(0, 880px) 300px; }
+  .ss-dash-lower > .ss-dash-attendance { grid-column: 1; grid-row: 1; }
+  .ss-dash-lower > .ss-dash-pending { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 20px; }
+  .ss-dash-lower > .ss-dash-roster { grid-column: 1; grid-row: 2; }
+  .ss-comms-grid { display: grid; grid-template-columns: minmax(0, 680px) 300px; gap: 20px; align-items: start; }
+  .ss-comms-tabs { display: none !important; }
+  .ss-history-grid { display: grid; grid-template-columns: minmax(0, 880px) 300px; gap: 20px; align-items: start; }
+  .ss-history-grid > .ss-history-filter { grid-column: 2; grid-row: 1; position: sticky; top: 20px; flex-direction: column; align-items: stretch; }
+  .ss-history-grid > .ss-history-list { grid-column: 1; grid-row: 1; min-width: 0; }
+  .ss-history-cards { grid-template-columns: 1fr 1fr !important; }
+  .ss-analysis-grid { display: grid; grid-template-columns: minmax(0, 880px) 300px; gap: 20px; align-items: start; }
+  .ss-analysis-grid > * { grid-column: 1; min-width: 0; }
+  .ss-analysis-grid > .ss-analysis-metrics { grid-column: 1 / -1; }
+  .ss-analysis-grid > .ss-analysis-filter { grid-column: 2; grid-row: 3; position: sticky; top: 20px; flex-direction: column; align-items: stretch; gap: 10px; }
+  .ss-att-grid { display: grid !important; grid-template-columns: 1fr 1fr; align-items: start; }
+  .ss-att-grid > .ss-span2 { grid-column: 1 / -1; }
+  .ss-perm-grid { display: grid !important; grid-template-columns: 1fr 1fr; align-items: start; }
+  /* Detail modal becomes a right-rail panel (same component, one mount). */
+  .ss-detail-overlay {
+    position: fixed !important;
+    top: 84px !important; right: 20px !important; bottom: 20px !important; left: auto !important;
+    width: 320px !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    align-items: stretch !important;
+    z-index: 90 !important;
+  }
+  .ss-detail-overlay > div {
+    width: 100% !important; max-width: 320px !important;
+    max-height: 100% !important; height: 100%;
+    border-radius: 20px !important;
+    overflow-y: auto;
+  }
+  .ss-has-detail:has(.ss-detail-overlay) { padding-right: 340px; }
+}
+
+@media (min-width: 1280px) {
+  .ss-shell { grid-template-columns: 248px minmax(0, 1fr); }
+  .ss-staff-shell { grid-template-columns: 248px minmax(0, 1fr); }
+  .ss-columns { grid-template-columns: minmax(0, 880px) 320px; }
+  .ss-dash-lower { grid-template-columns: minmax(0, 880px) 320px; }
+  .ss-history-grid { grid-template-columns: minmax(0, 880px) 320px; }
+  .ss-analysis-grid { grid-template-columns: minmax(0, 880px) 320px; }
+  .ss-person-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+  .ss-person-list > * { margin-bottom: 0 !important; }
+}
+
+/* Print: rails and floating button never print; tables use full width. */
+@media print {
+  .ss-shell { display: block !important; padding: 0 !important; }
+  .ss-shell > header { margin: 0 !important; }
+  .ss-nav, .ss-rail-r, .ss-fab, .ss-staff-rail, .ss-person-detail, .ss-detail-overlay, .ss-comms-pinned, .ss-version-sheet-wrap, .ss-version-toast { display: none !important; }
+  .ss-shell > main, .ss-staff-main, .ss-centre, .ss-columns, .ss-dash-lower {
+    max-width: none !important; width: 100% !important;
+    display: block !important; padding-right: 0 !important;
+  }
+  .ss-staff-shell { display: block !important; height: auto !important; padding: 0 !important; }
+  table { width: 100% !important; }
+}
+@media (min-width: 1024px) {
+  .ss-comms-grid > .ss-comms-list { grid-column: 1; grid-row: 1; }
+  .ss-comms-grid > .ss-comms-compose { grid-column: 2; grid-row: 1; }
+  .ss-history-grid > *, .ss-analysis-grid > * { margin-top: 0 !important; }
+  .ss-dash-lower:not(:has(.ss-dash-pending)) { grid-template-columns: minmax(0, 880px); }
+  .ss-ann-grid { display: grid; grid-template-columns: minmax(0, 680px) 300px; gap: 20px; align-items: start; max-width: 1220px !important; }
+  .ss-ann-grid > .ss-ann-search { grid-column: 1; grid-row: 1; }
+  .ss-ann-grid > .ss-ann-feed { grid-column: 1; grid-row: 2; }
+  .ss-ann-grid > .ss-ann-pinned { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 20px; }
+  .ss-shout-grid { display: grid !important; grid-template-columns: minmax(0, 680px) 300px; column-gap: 20px; align-items: start; max-width: 1220px; margin: 0 auto; width: 100%; }
+  .ss-shout-grid > .ss-shout-head, .ss-shout-grid > .ss-shout-banner { grid-column: 1 / -1; }
+  .ss-shout-grid > .ss-shout-feed { grid-column: 1; max-width: 680px !important; width: 100%; }
+  .ss-shout-grid > .ss-shout-compose { grid-column: 2; position: sticky; top: 20px; border: 2px solid #e2e8f0; border-radius: 16px; }
+}
+@media (min-width: 768px) { .ss-ann-pinned { margin-bottom: 10px; } }
+.ss-ann-grid:has(.ss-ann-feed:empty) .ss-ann-pinned { margin-bottom: 0; }
+/* Communication pinned summary: right-rail only, never on phone. */
+.ss-comms-pinned { display: none !important; }
+@media (min-width: 1024px) { .ss-comms-pinned { display: block !important; } }
+@media (min-width: 768px) { .ss-person-card[data-selected="true"] { outline: 2px solid #fbbf24; } }
+.ss-ann-pinned:empty { display: none !important; margin-bottom: 0; }
+@media (min-width: 1024px) { .ss-ann-pinned { margin-bottom: 0; } }
+
+/* ══════════════════════════════════════════════════════════════════
+   FRESH MODERN UI (v1.00.14) — layout/shapes/structure, not colours
+   only. Identity: Shining Stars — Ma Thwe (မသွယ်) school: lavender
+   fields, gold star accent, soft squircle cards, floating pill nav,
+   rounded-bottom headers, tile grids with a notched corner.
+   Phone (<768px) structure/order is preserved; only the visual
+   shapes refresh. Big-screen columns above stay as built.
+   ══════════════════════════════════════════════════════════════════ */
+:root {
+  --ss-radius-card: 24px;
+  --ss-radius-tile: 20px;
+  --ss-shadow-card: 0 10px 30px rgba(30,27,75,0.14), 0 2px 6px rgba(30,27,75,0.08);
+  --ss-shadow-float: 0 18px 44px rgba(15,14,26,0.38), 0 4px 14px rgba(15,14,26,0.22);
+}
+body {
+  background:
+    radial-gradient(560px 320px at 108% -6%, rgba(251,191,36,0.20), transparent 62%),
+    radial-gradient(720px 460px at -12% 104%, rgba(158,158,202,0.38), transparent 64%),
+    var(--background);
+}
+/* Cards: squircle with one notched corner + layered shadow */
+.lav-card {
+  border-radius: var(--ss-radius-card) var(--ss-radius-card) var(--ss-radius-card) 8px;
+  box-shadow: var(--ss-shadow-card);
+  backdrop-filter: blur(8px);
+}
+/* Tailwind-shaped surfaces across feature pages get the new geometry */
+main .rounded-3xl, main .rounded-2xl { border-radius: var(--ss-radius-card) !important; }
+main .rounded-xl { border-radius: var(--ss-radius-tile) !important; }
+main .rounded-lg { border-radius: 16px !important; }
+main .shadow, main .shadow-sm, main .shadow-md, main .shadow-lg, main .shadow-xl {
+  box-shadow: var(--ss-shadow-card) !important;
+}
+/* Headers: rounded-bottom banner instead of a flat stripe bar */
+.ss-shell > header {
+  border-bottom: none !important;
+  border-radius: 0 0 26px 26px;
+  box-shadow: 0 14px 34px rgba(15,14,26,0.34) !important;
+  position: relative; z-index: 100;
+}
+.ss-shell > header::after {
+  content: ""; position: absolute; left: 50%; bottom: 5px;
+  width: 44px; height: 4px; border-radius: 99px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, #fbbf24, transparent);
+  opacity: 0.85; pointer-events: none;
+}
+/* Phone bottom nav: floating pill dock (same items, same order) */
+@media (max-width: 767px) {
+  .ss-shell > .ss-nav {
+    margin: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid rgba(158,158,202,0.35) !important;
+    border-radius: 26px;
+    box-shadow: var(--ss-shadow-float) !important;
+    padding: 8px 6px !important;
+  }
+  .ss-nav-link { border-radius: 18px; padding: 6px 10px !important; }
+  .ss-nav-link[data-active="true"] {
+    background: rgba(251,191,36,0.18);
+    box-shadow: inset 0 0 0 1px rgba(251,191,36,0.45);
+  }
+  .ss-nav-link > .ss-nav-indicator { display: none !important; }
+}
+/* Big-screen rail: tall rounded panel, pill active item */
+@media (min-width: 768px) {
+  .ss-shell > .ss-nav, .ss-staff-rail {
+    border-radius: 28px !important;
+    box-shadow: var(--ss-shadow-float);
+  }
+  .ss-nav-link { border-radius: 16px !important; }
+  .ss-nav-link[data-active="true"] {
+    background: rgba(251,191,36,0.20) !important;
+    box-shadow: inset 0 0 0 1px rgba(251,191,36,0.45) !important;
+  }
+  .ss-shell > header { border-radius: 0 0 26px 26px; }
+}
+/* Headings: gold star tick + tighter rhythm */
+main h1, main h2 { letter-spacing: -0.01em; }
+main h1::before, main h2::before {
+  content: "★ "; color: #fbbf24; font-size: 0.72em; vertical-align: 0.18em;
+}
+/* Tiles/buttons/inputs: soft squircle geometry */
+main button { border-radius: 16px; }
+main input, main select, main textarea { border-radius: 14px !important; }
+main a[class*="rounded"] { border-radius: var(--ss-radius-tile); }
+/* Tables: card-like sheet with pill header row */
+main table { border-collapse: separate; border-spacing: 0; }
+main table thead th { border-radius: 0; }
+main table thead th:first-child { border-top-left-radius: 16px; }
+main table thead th:last-child { border-top-right-radius: 16px; }
+main table tbody tr { transition: background 0.15s ease; }
+main table tbody tr:hover { background: rgba(158,158,202,0.14); }
+/* FAB: squircle, never removed, floats above the pill dock */
+.ss-fab {
+  border-radius: 20px 20px 20px 8px !important;
+  box-shadow: var(--ss-shadow-float) !important;
+}
+@media (max-width: 767px) { .ss-fab { bottom: 104px !important; } }
+/* Focus + motion */
+:focus-visible { outline: 3px solid rgba(251,191,36,0.75); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+/* Version History pop-up: bottom sheet on phone, corner card on
+   big screens — never a centred modal. Dismiss: ✕, backdrop, Esc. */
+.ss-version-sheet-wrap {
+  position: fixed; inset: 0; z-index: 120;
+  background: rgba(8,6,20,0.62);
+  display: flex; align-items: flex-end; justify-content: center;
+  animation: ss-fade-in 0.18s ease both;
+}
+.ss-version-sheet {
+  width: 100%; max-width: 560px; max-height: 82dvh;
+  display: flex; flex-direction: column;
+  border-radius: 28px 28px 0 0;
+  box-shadow: var(--ss-shadow-float);
+  animation: ss-sheet-up 0.26s cubic-bezier(0.22,1,0.36,1) both;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.ss-version-sheet::before {
+  content: ""; flex: none; width: 48px; height: 5px;
+  margin: 10px auto 2px; border-radius: 99px;
+  background: rgba(212,175,55,0.55);
+}
+@media (min-width: 768px) {
+  .ss-version-sheet-wrap { align-items: flex-end; justify-content: flex-end; padding: 20px; }
+  .ss-version-sheet {
+    max-width: 440px; max-height: calc(100dvh - 40px);
+    border-radius: 26px 26px 26px 10px;
+    animation: ss-toast-in 0.26s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .ss-version-sheet::before { display: none; }
+}
+/* Update / change notices: corner toast above the dock, not inline */
+.ss-version-toast {
+  position: fixed; left: 12px; right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 115; max-height: 60dvh; overflow-y: auto;
+  border-radius: 22px 22px 22px 10px;
+  box-shadow: var(--ss-shadow-float);
+  animation: ss-sheet-up 0.26s cubic-bezier(0.22,1,0.36,1) both;
+}
+@media (min-width: 768px) {
+  .ss-version-toast { left: auto; right: 20px; bottom: 20px; width: 400px; }
+}
+@keyframes ss-sheet-up { from { transform: translateY(56px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes ss-toast-in { from { transform: translate(40px, 24px); opacity: 0; } to { transform: translate(0, 0); opacity: 1; } }
+@keyframes ss-fade-in { from { opacity: 0; } to { opacity: 1; } }
+/* Dark scheme: deep ink surfaces, same shapes */
+@media (prefers-color-scheme: dark) {
+  :root { --background: #14122B; --foreground: #E6E4F5; --lav-card-bg: rgba(38,35,74,0.82); }
+  body { color: #E6E4F5; }
+  .lav-card { background: rgba(38,35,74,0.82); border-color: rgba(158,158,202,0.34); color: #E6E4F5; }
+  main table tbody tr:hover { background: rgba(158,158,202,0.20); }
+  main input, main select, main textarea {
+    background-color: rgba(26,24,48,0.85); color: #E6E4F5;
+    border-color: rgba(158,158,202,0.40);
+  }
+  .ss-staff-shell { background: #14122B; }
+}
+@media (min-width: 1280px) {
+  .ss-comms-grid, .ss-ann-grid, .ss-shout-grid { grid-template-columns: minmax(0, 680px) 320px; }
+}

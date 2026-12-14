@@ -1,6 +1,7 @@
 "use client";
 import { useState } from 'react';
 import { WEB_APP_URL } from '@/lib/api';
+import InfoTip from '@/components/common/InfoTip';
 
 export default function PointAdjustmentForm({ originalRecord, staffName }) {
   const [newPoints, setNewPoints] = useState(originalRecord?.oldPoints || 0);
@@ -65,7 +66,7 @@ export default function PointAdjustmentForm({ originalRecord, staffName }) {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="space-y-2">
-          <label className="text-xs font-black text-slate-500 uppercase ml-2">Adjust Points (+ or -)</label>
+          <label className="text-xs font-black text-slate-500 uppercase ml-2">Adjust Points (+ or -)<InfoTip text="အမှတ်လျှော့ချင်ပါက ( - ) သင်္ကေတ ထည့်ရိုက်ပါ (ဥပမာ - -5)" /></label>
           <input
             type="number"
             value={newPoints}
@@ -73,7 +74,6 @@ export default function PointAdjustmentForm({ originalRecord, staffName }) {
             className="w-full px-6 py-4 bg-white border-2 border-slate-100 rounded-2xl text-xl font-bold focus:border-indigo-600 outline-none"
             placeholder="e.g. -10 for penalty"
           />
-          <p className="text-[10px] text-slate-400 ml-2 italic">* အမှတ်လျှော့ချင်ပါက ( - ) သင်္ကေတ ထည့်ရိုက်ပါ (ဥပမာ - -5)</p>
         </div>
 
         <div className="space-y-2">

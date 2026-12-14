@@ -4,6 +4,7 @@ import { useDebounce } from 'use-debounce';
 import useLeaveData from '@/hooks/useLeaveData';
 import { getDisplayName, getTodayMM, formatMMDate } from '@/features/leave/components/DateHelpers';
 import { WEB_APP_URL } from '@/lib/api';
+import InfoTip from '@/components/common/InfoTip';
 import { calcLeaveDays, displayLeaveDays } from '@/lib/duration';
 import { readStoredUser } from '@/features/users/auth/authStorage';
 
@@ -365,9 +366,8 @@ export default function SubmitPage() {
           <span className="text-xl">{isBackDate ? '🕐' : '📅'}</span>
           <div className="flex-1">
             <p className="text-xs font-bold" style={{color: isBackDate ? '#ea580c' : '#64748b'}}>
-              {isBackDate ? 'Back Date Mode — ဖွင့်ထားသည်' : 'Back Date Mode — ပိတ်ထားသည်'}
+              {isBackDate ? 'Back Date Mode — ဖွင့်ထားသည်' : 'Back Date Mode — ပိတ်ထားသည်'}<InfoTip text="ခွင့်မဲ့ ဖြစ်ပြီးမှ ပြန်တိုင်ရန် — ယခင်ရက်ကို ရွေးနိုင်သည်" />
             </p>
-            <p className="text-[11px] text-gray-400">ခွင့်မဲ့ ဖြစ်ပြီးမှ ပြန်တိုင်ရန် — ယခင်ရက်ကို ရွေးနိုင်သည်</p>
           </div>
           <div className="relative w-8 h-5 rounded-full transition-colors" style={{background: isBackDate ? '#ea580c' : '#e2e8f0'}}>
             <div className="absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all shadow" style={{left: isBackDate ? '14px' : '2px'}} />

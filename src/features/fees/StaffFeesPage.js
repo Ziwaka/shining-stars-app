@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import InfoTip from '@/components/common/InfoTip';
 import { personMatchFields } from '@/lib/personSearch';
 
 const GRADES = ['KG','1','2','3','4','5','6','7','8','9','10','11','12'];
@@ -345,7 +346,7 @@ export default function FeesManagementHub() {
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}*{box-sizing:border-box}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}input[type=number]{-moz-appearance:textfield}::-webkit-scrollbar{height:4px}::-webkit-scrollbar-thumb{background:#fbbf24;border-radius:4px}`}</style>
 
       <div style={{background:'#4c1d95',padding:'20px 16px',borderBottom:'8px solid #fbbf24'}}>
-        <div style={{display:'flex',alignItems:'center',gap:'12px',maxWidth:'700px',margin:'0 auto'}}>
+        <div className="ss-wide-inner" style={{display:'flex',alignItems:'center',gap:'12px',maxWidth:'700px',margin:'0 auto'}}>
           <button onClick={()=>router.back()} style={{width:'44px',height:'44px',background:'#fbbf24',borderRadius:'14px',border:'none',fontSize:'20px',cursor:'pointer',flexShrink:0}}>←</button>
           <div>
             <p style={{color:'white',fontWeight:900,fontSize:'22px',fontStyle:'italic',textTransform:'uppercase',letterSpacing:'-0.02em',margin:0}}>Fees Hub</p>
@@ -361,7 +362,7 @@ export default function FeesManagementHub() {
         </div>
       )}
 
-      <div style={{maxWidth:'700px',margin:'0 auto',padding:'16px'}}>
+      <div className="ss-wide-inner" style={{maxWidth:'700px',margin:'0 auto',padding:'16px'}}>
         <div style={{display:'flex',gap:'8px',marginBottom:'16px',overflowX:'auto',paddingBottom:'4px'}}>
           {tabBtn('single','👤 Single')}
           {tabBtn('bulk','📋 Bulk Entry')}
@@ -437,14 +438,12 @@ export default function FeesManagementHub() {
                 </select>
               </div>
               <div>
-                <label style={{fontSize:'10px',fontWeight:900,color:'#64748b',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ပေးပြီးငွေ (MMK)</label>
+                <label style={{fontSize:'10px',fontWeight:900,color:'#64748b',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>ပေးပြီးငွေ (MMK)<InfoTip text="ယနေ့ လက်ခံရရှိသော ငွေပမာဏ" /></label>
                 <input type="text" inputMode="numeric" value={form.amount} onChange={e=>setForm(f=>({...f,amount:sanitizeDigits(e.target.value)}))} style={inp({fontSize:'22px',color:'#16a34a'})}/>
-                <p style={{fontSize:'10px',color:'#64748b',fontWeight:700,fontStyle:'italic',margin:'4px 2px 0'}}>ယနေ့ လက်ခံရရှိသော ငွေပမာဏ</p>
               </div>
               <div>
-                <label style={{fontSize:'10px',fontWeight:900,color:'#a855f7',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>Additional Fee (MMK)</label>
+                <label style={{fontSize:'10px',fontWeight:900,color:'#a855f7',textTransform:'uppercase',fontStyle:'italic',display:'block',marginBottom:'4px'}}>Additional Fee (MMK)<InfoTip text="ထဘီစရိတ်၊ စာအုပ်ဖိုး၊ အားကစားကြေး ကဲ့သို့ ထူးခြားသော အပိုဖီးများ (ရှိလျှင်သာ ဖြည့်ပါ)" /></label>
                 <input type="text" inputMode="numeric" value={form.additionalFee} placeholder="0" onChange={e=>setForm(f=>({...f,additionalFee:sanitizeDigits(e.target.value)}))} style={inp({color:'#a855f7',background:'#faf5ff',border:'2px solid #e9d5ff'})}/>
-                <p style={{fontSize:'10px',color:'#64748b',fontWeight:700,fontStyle:'italic',margin:'4px 2px 0'}}>ထဘီစရိတ်၊ စာအုပ်ဖိုး၊ အားကစားကြေး ကဲ့သို့ ထူးခြားသော အပိုဖီးများ (ရှိလျှင်သာ ဖြည့်ပါ)</p>
               </div>
 
               <div style={{borderTop:'2px dashed #f1f5f9',paddingTop:'12px'}}>

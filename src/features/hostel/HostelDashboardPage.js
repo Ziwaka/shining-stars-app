@@ -1,5 +1,6 @@
 "use client";
 import { HostelSkeleton } from '@/components/common/SkeletonLoader';
+import InfoTip from '@/components/common/InfoTip';
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL, GIDS } from '@/lib/api';
@@ -30,9 +31,8 @@ const StatCard = ({ title, value, subtitle, icon, color, trend }) => (
         {trend}
       </span>
     </div>
-    <h3 className="text-gray-600 text-sm font-medium mb-2">{title}</h3>
+    <h3 className="text-gray-600 text-sm font-medium mb-2">{title}<InfoTip text={subtitle} /></h3>
     <p className="text-4xl font-bold text-gray-900 mb-2">{value}</p>
-    <p className="text-gray-500 text-sm">{subtitle}</p>
   </div>
 );
 

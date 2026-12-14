@@ -61,7 +61,7 @@ export default function AdministrativeStudentRegistry() {
 
   return (
     <div className="min-h-screen p-6 md:p-14 font-black selection:bg-gold" style={{background:'#0F071A'}}>
-      <div className="mx-auto space-y-12" style={{maxWidth:'1700px'}}>
+      <div className="mx-auto space-y-12 ss-wide-inner" style={{maxWidth:'1700px'}}>
         
         {/* CLEAN HEADER - No Redundant Paths [cite: 2026-02-25] */}
         <div className="flex flex-col lg:flex-row justify-between items-center gap-10 bg-white/5 p-12 border-b-8 shadow-3xl" style={{borderRadius:'4rem', borderColor:'#fbbf24'}}>

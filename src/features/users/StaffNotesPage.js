@@ -136,8 +136,8 @@ export default function RegistryNotes() {
   }, [students]);
 
   const handleSave = async () => {
-    if (!selectedStudent) return showMsg('ကျောင်းသား ရွေးချယ်ရန် လိုအပ်ပါသည် (Select a student)', 'error');
-    if (!form.Note.trim()) return showMsg('မှတ်တမ်း အသေးစိတ် ရေးသားရန် လိုအပ်ပါသည် (Write description)', 'error');
+    if (!selectedStudent) return showMsg('ကျောင်းသား ရွေးချယ်ရန် လိုအပ်ပါသည်', 'error');
+    if (!form.Note.trim()) return showMsg('မှတ်တမ်း အသေးစိတ် ရေးသားရန် လိုအပ်ပါသည်', 'error');
 
     setSaving(true);
     const payload = [{
@@ -154,7 +154,7 @@ export default function RegistryNotes() {
       const res = await fetch(WEB_APP_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({ action: 'recordNote', sheetName: 'Student_Notes_Log', data: payload, userRole: user?.userRole||'staff', staffId: user?.Staff_ID||user?.username||'' }) });
       const r = await res.json();
       if (r.success) {
-        showMsg('မှတ်တမ်း သိမ်းဆည်းပြီးပါပြီ (Saved successfully)');
+        showMsg('မှတ်တမ်း သိမ်းဆည်းပြီးပါပြီ');
         setForm(f => ({ ...f, Note: '' }));
         setSelectedStudent(null);
         setStudentSearch('');
@@ -206,12 +206,12 @@ export default function RegistryNotes() {
           <div className="space-y-6">
              <div className="bg-white rounded-[2rem] border border-slate-200 p-6 md:p-8 shadow-xl relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-sky-50 rounded-bl-full -mr-10 -mt-10 pointer-events-none opacity-50" />
-                <h2 className="text-sm uppercase tracking-widest text-slate-800 mb-6 pb-3 border-b border-slate-100 flex items-center gap-2 relative z-10"><span className="text-2xl">✍️</span> New Note <span className="text-[10px] text-sky-600 bg-sky-50 px-2 py-1 rounded-md ml-2">မှတ်တမ်းသစ်</span></h2>
+                <h2 className="text-sm uppercase tracking-widest text-slate-800 mb-6 pb-3 border-b border-slate-100 flex items-center gap-2 relative z-10"><span className="text-2xl">✍️</span> မှတ်တမ်းသစ်</h2>
                 
                 <div className="space-y-6 relative z-10">
                   {/* Select Student */}
                   <div>
-                    <label className="block text-[10px] uppercase text-slate-400 mb-2 tracking-widest">Student Name <span className="text-slate-500 font-bold">(ကျောင်းသားအမည်)</span> *</label>
+                    <label className="block text-[10px] uppercase text-slate-400 mb-2 tracking-widest">ကျောင်းသားအမည် *</label>
                     {!selectedStudent ? (
                       <div className="relative">
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
@@ -259,13 +259,13 @@ export default function RegistryNotes() {
 
                   {/* Date */}
                   <div>
-                    <label className="block text-[10px] uppercase text-slate-400 mb-2 tracking-widest">Date <span className="text-slate-500 font-bold">(ရက်စွဲ)</span> *</label>
+                    <label className="block text-[10px] uppercase text-slate-400 mb-2 tracking-widest">ရက်စွဲ *</label>
                     <input type="date" value={form.Date} onChange={e => setForm({...form, Date: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 text-sm outline-none focus:border-[#fbbf24] focus:bg-white transition-colors" />
                   </div>
 
                   {/* Category */}
                   <div>
-                    <label className="block text-[10px] uppercase text-slate-400 mb-2 tracking-widest">Category <span className="text-slate-500 font-bold">(အမျိုးအစား)</span> *</label>
+                    <label className="block text-[10px] uppercase text-slate-400 mb-2 tracking-widest">အမျိုးအစား *</label>
                     <div className="grid grid-cols-2 gap-3">
                       {CATEGORIES.map(c => (
                         <button key={c.id} onClick={() => setForm({...form, Category: c.id})} className={`p-4 rounded-2xl border flex items-center gap-3 transition-all ${form.Category === c.id ? `border-transparent shadow-md ${c.bg}` : 'bg-white border-slate-200 hover:border-slate-300'}`}>
@@ -282,14 +282,14 @@ export default function RegistryNotes() {
 
                   {/* Description */}
                   <div>
-                    <label className="block text-[10px] uppercase text-slate-400 mb-2 tracking-widest">Description <span className="text-slate-500 font-bold">(အသေးစိတ်ရေးသားရန်)</span> *</label>
+                    <label className="block text-[10px] uppercase text-slate-400 mb-2 tracking-widest">အသေးစိတ်ရေးသားရန် *</label>
                     <textarea value={form.Note} onChange={e => setForm({...form, Note: e.target.value})} placeholder="Write detailed report here..." rows={4} className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-4 text-sm outline-none focus:border-[#fbbf24] focus:bg-white transition-colors resize-none leading-relaxed" />
                   </div>
 
                   {/* Submit Button */}
                   <div className="pt-4 border-t border-slate-100">
                     <button onClick={handleSave} disabled={saving || !selectedStudent} className={`w-full py-4 rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl transition-all flex items-center justify-center gap-2 border-b-[6px] ${saving || !selectedStudent ? 'bg-slate-200 text-slate-400 border-slate-300' : 'bg-[#fbbf24] text-slate-950 border-amber-500 hover:bg-amber-300 active:scale-95'}`}>
-                      {saving ? 'Saving...' : '💾 Submit Record (သိမ်းမည်)'}
+                      {saving ? 'သိမ်းနေသည်...' : '💾 သိမ်းမည်'}
                     </button>
                   </div>
 
@@ -300,7 +300,7 @@ export default function RegistryNotes() {
           {/* ── RIGHT: HISTORY ── */}
           <div className="flex flex-col h-full min-h-[500px]">
              <div className="bg-white rounded-[2rem] border border-slate-200 p-6 md:p-8 shadow-sm flex flex-col h-full">
-                <h2 className="text-sm uppercase tracking-widest text-slate-800 mb-6 pb-3 border-b border-slate-100 flex items-center gap-2 shrink-0"><span className="text-2xl">📋</span> Recent Notes <span className="text-[10px] text-sky-600 bg-sky-50 px-2 py-1 rounded-md ml-2">မှတ်တမ်းဟောင်းများ</span></h2>
+                <h2 className="text-sm uppercase tracking-widest text-slate-800 mb-6 pb-3 border-b border-slate-100 flex items-center gap-2 shrink-0"><span className="text-2xl">📋</span> မှတ်တမ်းဟောင်းများ</h2>
                 
                 <div className="flex-1 overflow-y-auto pr-2 space-y-4 scrollbar-thin scrollbar-thumb-slate-200">
                   {loading ? (

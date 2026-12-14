@@ -797,10 +797,10 @@ const performLeaveRecordEdit = async (payload) => {
   const selectedDups = selectedLeave ? getDuplicates(selectedLeave) : [];
 
   return (
-    <div style={{ paddingBottom:24 }}>
+    <div className="ss-has-detail" style={{ paddingBottom:24 }}>
 
       {selectedLeave && (
-        <div style={{
+        <div className="ss-detail-overlay" style={{
           position:'fixed', inset:0, zIndex:9999,
           background:'rgba(0,0,0,0.55)', backdropFilter:'blur(4px)',
           display:'flex', alignItems:'center', justifyContent:'center', padding:16,
@@ -937,7 +937,7 @@ const performLeaveRecordEdit = async (payload) => {
                           ))}
                         </div>
                         <div style={{ marginBottom:8 }}>
-                          <p style={{ fontSize:11, color:'#94a3b8', margin:'0 0 4px' }}>အခြေအနေ (Status){statusOptions.length <= 1 ? ' (အားလုံး တူညီသည်)' : ''}</p>
+                          <p style={{ fontSize:11, color:'#94a3b8', margin:'0 0 4px' }}>အခြေအနေ{statusOptions.length <= 1 ? ' (အားလုံး တူညီသည်)' : ''}</p>
                           {statusOptions.length <= 1 ? (
                             <p style={{ fontSize:12, fontWeight:700, margin:0 }}>{statusOptions[0] || '-'}</p>
                           ) : statusOptions.map((v) => (
@@ -946,7 +946,7 @@ const performLeaveRecordEdit = async (payload) => {
                             </label>
                           ))}
                         </div>
-                        <p style={{ fontSize:12, margin:'0 0 6px' }}><span style={{ color:'#94a3b8', fontSize:11 }}>ပုံစံ (Mode): </span><span style={{ fontWeight:700 }}>{survivorRow.Leave_Mode || survivorRow.Duration_Type || '-'}</span> <span style={{ color:'#64748b' }}>— ထားမည့် မှတ်တမ်း၏ ပုံစံအတိုင်း ထားသည်</span></p>
+                        <p style={{ fontSize:12, margin:'0 0 6px' }}><span style={{ color:'#94a3b8', fontSize:11 }}>ပုံစံ: </span><span style={{ fontWeight:700 }}>{survivorRow.Leave_Mode || survivorRow.Duration_Type || '-'}</span> <span style={{ color:'#64748b' }}>— ထားမည့် မှတ်တမ်း၏ ပုံစံအတိုင်း ထားသည်</span></p>
                         <p style={{ fontSize:12, margin:'0 0 6px' }}><span style={{ color:'#94a3b8', fontSize:11 }}>သတင်းပို့သူ: </span><span style={{ fontWeight:700 }}>{survivorRow.Reporter_Name || '-'}{survivorRow.Relationship && survivorRow.Relationship !== '-' ? ` (${survivorRow.Relationship})` : ''}</span></p>
                         <p style={{ fontSize:12, margin:0 }}><span style={{ color:'#94a3b8', fontSize:11 }}>ပေါင်းစည်းမည့် မှတ်တမ်းများ: </span><span style={{ fontWeight:700 }}>{checkedRows.length} ခု ပေါင်းစည်းမည် · {Math.max(0, checkedRows.length - 1)} ခု ဖယ်ရှားမည်</span></p>
                       </div>
@@ -1421,7 +1421,7 @@ const performLeaveRecordEdit = async (payload) => {
                           <p style={{ fontSize:12, margin:'0 0 6px' }}><span style={{ color:'#94a3b8', fontSize:11 }}>အမျိုးအစား: </span><span style={{ fontWeight:700 }}>{survivorRow.Leave_Type || '-'}</span></p>
                           <p style={{ fontSize:12, margin:'0 0 6px' }}><span style={{ color:'#94a3b8', fontSize:11 }}>အကြောင်းပြချက်: </span><span style={{ fontStyle:'italic', overflowWrap:'break-word', wordBreak:'break-word' }}>&quot;{survivorRow.Reason || '—'}&quot;</span></p>
                           <p style={{ fontSize:12, margin:'0 0 6px' }}><span style={{ color:'#94a3b8', fontSize:11 }}>အခြေအနေ: </span><span style={{ fontSize:10, fontWeight:900, background:survivorStyle.bg, color:survivorStyle.color, padding:'2px 8px', borderRadius:20 }}>{survivorStyle.label}</span></p>
-                          <p style={{ fontSize:12, margin:'0 0 6px' }}><span style={{ color:'#94a3b8', fontSize:11 }}>ပုံစံ (Mode): </span><span style={{ fontWeight:700 }}>{survivorRow.Leave_Mode || survivorRow.Duration_Type || '-'}</span> <span style={{ color:'#64748b' }}>— ထားမည့် မှတ်တမ်း၏ ပုံစံအတိုင်း ထားသည်</span></p>
+                          <p style={{ fontSize:12, margin:'0 0 6px' }}><span style={{ color:'#94a3b8', fontSize:11 }}>ပုံစံ: </span><span style={{ fontWeight:700 }}>{survivorRow.Leave_Mode || survivorRow.Duration_Type || '-'}</span> <span style={{ color:'#64748b' }}>— ထားမည့် မှတ်တမ်း၏ ပုံစံအတိုင်း ထားသည်</span></p>
                           <p style={{ fontSize:12, margin:0 }}><span style={{ color:'#94a3b8', fontSize:11 }}>ပေါင်းစည်းမည့် မှတ်တမ်းများ: </span><span style={{ fontWeight:700 }}>{group.members.length} ခု ပေါင်းစည်းမည် · {Math.max(0, group.members.length - 1)} ခု ဖယ်ရှားမည်</span></p>
                         </div>
                       </div>

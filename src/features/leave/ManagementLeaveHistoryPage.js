@@ -85,9 +85,9 @@ export default function HistoryPage() {
   }
 
   return (
-    <div className="space-y-4 pb-6">
+    <div className="space-y-4 pb-6 ss-history-grid">
       {/* Filter Bar */}
-      <div className="flex flex-wrap gap-2 mb-4">
+      <div className="flex flex-wrap gap-2 mb-4 ss-history-filter">
         <input
           placeholder="Search by name..."
           value={histSearchRaw}
@@ -109,13 +109,13 @@ export default function HistoryPage() {
         <div className="py-20 text-center text-slate-300 italic text-2xl font-black">No records found</div>
       ) : (
         sortedHistoryDates.map(date => (
-          <div key={date} className="space-y-2">
+          <div key={date} className="space-y-2 ss-history-list">
             <div className="sticky top-0 bg-white/90 backdrop-blur-sm z-10 py-2 px-4 rounded-full shadow-sm border border-slate-100 inline-block">
               <span className="text-xs font-black text-slate-700 uppercase tracking-wider">
                 📅 {formatDateDisplay(date)} · {groupedHistory[date].length} ဦး
               </span>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 ss-history-cards">
               {groupedHistory[date].map((item, idx) => {
                 const mmName = getJoinedMyanmarName(allStudents, allStaff, item.User_ID, item.Name);
                 return (

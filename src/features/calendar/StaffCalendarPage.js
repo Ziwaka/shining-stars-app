@@ -506,7 +506,7 @@ export default function CalendarTimetablePage() {
 
       {/* EVENT FORM MODAL */}
       {showEventForm && isMgt && (
-        <div style={{position:'fixed',inset:0,zIndex:50,display:'flex',alignItems:'flex-end',justifyContent:'center',background:'rgba(0,0,0,0.7)',backdropFilter:'blur(6px)'}}
+        <div className="ss-detail-overlay" style={{position:'fixed',inset:0,zIndex:50,display:'flex',alignItems:'flex-end',justifyContent:'center',background:'rgba(0,0,0,0.7)',backdropFilter:'blur(6px)'}}
           onClick={()=>setShowEventForm(false)}>
           <div style={{width:'100%',maxWidth:'420px',background:'#1a1030',border:'1px solid rgba(255,255,255,0.1)',borderRadius:'24px 24px 0 0',padding:'24px',paddingBottom:'32px',display:'flex',flexDirection:'column',gap:'12px'}}
             onClick={e=>e.stopPropagation()}>

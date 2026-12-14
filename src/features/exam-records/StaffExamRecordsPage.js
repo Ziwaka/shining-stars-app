@@ -220,7 +220,7 @@ export default function ExamRecordsPage() {
   };
 
   const filterBar = (
-    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px',marginTop:'8px',marginBottom:'12px'}}>
+    <div className="ss-filterbar" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px',marginTop:'8px',marginBottom:'12px'}}>
       <div>
         <label style={S.label}>Academic Year</label>
         <input value={selYear} onChange={e=>setSelYear(e.target.value)} placeholder="2024-2025" style={{...S.input,textAlign:'left',padding:'10px 14px'}}/>

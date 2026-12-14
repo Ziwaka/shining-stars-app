@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 // Canonical grade key (bare token) — same rule as GAS.
 import { normalizeGradeKey } from '@/lib/gradeKey';
 import { WEB_APP_URL } from '@/lib/api';
+import InfoTip from '@/components/common/InfoTip';
 
 const S = {
   page: { display:'flex', flexDirection:'column', height:'100%', overflow:'hidden', background:'#0f0a1e', color:'#fff', fontFamily:'system-ui,sans-serif' },
@@ -1223,12 +1224,12 @@ export default function CalendarTimetablePage() {
                     return (
                       <div style={{display:'flex',flexDirection:'column',gap:'10px'}}>
                         <div style={{...S.card,padding:'10px 14px'}}>
-                          <label style={S.label}>Grade အလိုက် Period သတ်မှတ်မည်</label>
+                          <label style={S.label}>Grade အလိုက် Period သတ်မှတ်မည်<InfoTip text="☰ ဘယ်ဘက်ဆုံး handle ကို ဆွဲ၍ အစဉ်ပြောင်းနိုင်သည်" /></label>
                           <select value={cfgPeriodGrade} onChange={e=>setCfgPeriodGrade(e.target.value)}
                             style={{...S.select,marginTop:'6px',fontWeight:900}}>
                             {gradeKeys.map(gk=>(
                               <option key={gk} value={gk} style={{background:'#1a1030'}}>
-                                {gk==='default'?'🌐 Default (အတန်းအားလုံး)':gk+(byGrade[gk]?' ✓':'')}
+                                {gk==='default'?'🌐 အတန်းအားလုံး':gk+(byGrade[gk]?' ✓':'')}
                               </option>
                             ))}
                           </select>
@@ -1248,7 +1249,6 @@ export default function CalendarTimetablePage() {
                             </button>
                           )}
                         </div>
-                        <p style={{fontSize:'10px',color:'rgba(255,255,255,0.25)',margin:'0 2px',letterSpacing:'0.05em'}}>☰ ဘယ်ဘက်ဆုံး handle ကို ဆွဲ၍ အစဉ်ပြောင်းနိုင်သည်</p>
                         {activePeriods.map((p,i)=>{
                           const lbl = String(p.label||'').toLowerCase();
                           const isBreakNow = p.isBreak===true||['break','lunch','recess','duty','assembly','prayer','chapel','နားချိန်','အနားယူ'].some(kw=>lbl.includes(kw));
@@ -1383,7 +1383,7 @@ export default function CalendarTimetablePage() {
 
         {/* EVENT FORM MODAL */}
         {showEventForm && isMgt && (
-          <div style={{position:'fixed',inset:0,zIndex:50,display:'flex',alignItems:'flex-end',justifyContent:'center',background:'rgba(0,0,0,0.7)',backdropFilter:'blur(6px)',paddingBottom:'72px'}}
+          <div className="ss-detail-overlay" style={{position:'fixed',inset:0,zIndex:50,display:'flex',alignItems:'flex-end',justifyContent:'center',background:'rgba(0,0,0,0.7)',backdropFilter:'blur(6px)',paddingBottom:'72px'}}
             onClick={()=>setShowEventForm(false)}>
             <div style={{width:'100%',maxWidth:'420px',background:'#1a1030',border:'1px solid rgba(255,255,255,0.1)',borderRadius:'24px 24px 0 0',padding:'24px',paddingBottom:'32px',display:'flex',flexDirection:'column',gap:'12px',maxHeight:'85dvh',overflowY:'auto'}}
               onClick={e=>e.stopPropagation()}>

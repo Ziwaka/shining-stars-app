@@ -76,7 +76,7 @@ export default function TimetableExceptionsPage() {
   // ── Derived data from config ───────────────────────────────
   const gradeKeys    = cfg ? Object.keys(cfg.grades||{}) : [];
   const classOptions = cfg ? [
-    { value:'all', label:'📚 အတန်းအားလုံး (All Classes)' },
+    { value:'all', label:'📚 အတန်းအားလုံး' },
     ...gradeKeys.flatMap(g => {
       const secs = Array.isArray((cfg.grades||{})[g]) ? (cfg.grades||{})[g] : ['A'];
       if (secs.length <= 1) return [{ value:`Grade ${g}`, label:`Grade ${g}` }];
@@ -178,7 +178,7 @@ export default function TimetableExceptionsPage() {
                 style={S.input} min={getTodayMM()} />
             </div>
             <div style={{flex:2,minWidth:'180px'}}>
-              <label style={S.label}>အတန်း / Class *</label>
+              <label style={S.label}>အတန်း *</label>
               <select value={form.Class} onChange={e=>f('Class',e.target.value)} style={S.select}>
                 {classOptions.map(o=>(
                   <option key={o.value} value={o.value} style={{background:'#1A1830'}}>{o.label}</option>

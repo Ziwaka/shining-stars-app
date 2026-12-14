@@ -9,11 +9,11 @@ const S = {
 };
 
 const NAV_CARDS = [
-  { label:'School Dashboard', sublabel:'ကျောင်းသတင်းများ', icon:'🏫', path:'/student/school-dashboard', color:'#60a5fa' },
-  { label:'My Profile',       sublabel:'ကိုယ်ရေးအချက်အလက်', icon:'👤', path:'/student/profile',          color:'#c084fc' },
-  { label:'My Performance',   sublabel:'ရမှတ်များ / Scores',  icon:'⭐', path:'/student/my-performance',   color:'#fbbf24' },
-  { label:'Leave Form',       sublabel:'ခွင့်လျှောက်ရန်',      icon:'📄', path:'/student/student-leave',    color:'#34d399' },
-  { label:'Lost & Found',     sublabel:'ပစ္စည်းပျောက်/တွေ့',   icon:'🔍', path:'/student/lost-found',       color:'#fb923c' },
+  { label:'ကျောင်းသတင်းများ', icon:'🏫', path:'/student/school-dashboard', color:'#60a5fa' },
+  { label:'ကိုယ်ရေးအချက်အလက်', icon:'👤', path:'/student/profile',          color:'#c084fc' },
+  { label:'ရမှတ်များ',  icon:'⭐', path:'/student/my-performance',   color:'#fbbf24' },
+  { label:'ခွင့်လျှောက်ရန်',      icon:'📄', path:'/student/student-leave',    color:'#34d399' },
+  { label:'ပစ္စည်းပျောက်/တွေ့',   icon:'🔍', path:'/student/lost-found',       color:'#fb923c' },
 ];
 
 export default function StudentHome() {
@@ -123,8 +123,7 @@ export default function StudentHome() {
                 onMouseLeave={e => e.currentTarget.style.background='rgba(255,255,255,0.04)'}>
                 <span style={{ fontSize:'24px', flexShrink:0 }}>{c.icon}</span>
                 <div style={{ flex:1 }}>
-                  <p style={{ fontWeight:900, fontSize:'13px', color:'#fff', margin:'0 0 2px' }}>{c.label}</p>
-                  <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.35)', margin:0 }}>{c.sublabel}</p>
+                  <p style={{ fontWeight:900, fontSize:'13px', color:'#fff', margin:0 }}>{c.label}</p>
                 </div>
                 <span style={{ color:'rgba(255,255,255,0.2)', fontSize:'16px' }}>›</span>
               </button>

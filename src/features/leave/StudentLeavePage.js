@@ -546,7 +546,7 @@ export default function StaffMyLeavePage() {
 
                 {otherTarget==='STUDENT' && (
                   <div style={S.card}>
-                    <p style={{fontSize:'11px',color:'rgba(255,255,255,0.6)',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 10px'}}>Reporter (မိဘ / အုပ်ထိန်းသူ)</p>
+                    <p style={{fontSize:'11px',color:'rgba(255,255,255,0.6)',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 10px'}}>မိဘ / အုပ်ထိန်းသူ</p>
                     <div style={{display:'flex',flexDirection:'column',gap:'8px'}}>
                       <div><label style={S.label}>Reporter Name</label><input value={otherForm.Reporter_Name} onChange={e=>setOtherForm(f=>({...f,Reporter_Name:e.target.value}))} placeholder="မိဘ/အုပ်ထိန်းသူ နာမည်" style={S.input}/></div>
                       <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px'}}>

@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import InfoTip from '@/components/common/InfoTip';
 
 const S = {
   page: { display:'flex', flexDirection:'column', height:'100dvh', overflow:'hidden', background:'#0f0a1e', color:'#fff', fontFamily:'system-ui,sans-serif' },
@@ -126,14 +127,14 @@ export default function CommunicationPage() {
       )}
 
       {/* TABS */}
-      <div style={{display:'flex',gap:'6px',padding:'12px 16px 8px'}}>
+      <div className="ss-comms-tabs" style={{display:'flex',gap:'6px',padding:'12px 16px 8px'}}>
         <button onClick={()=>setTab('post')} style={tab==='post'?S.tabOn:S.tabOff}>📢 Post New</button>
         <button onClick={()=>setTab('list')} style={tab==='list'?S.tabOn:S.tabOff}>
           📋 All ({announcements.length})
         </button>
       </div>
 
-      <div style={{padding:'0 16px'}}>
+      <div className="ss-comms ss-comms-grid ss-wide-inner" data-tab={tab} style={{padding:'0 16px',margin:'0 auto'}}>
         {loading ? (
           <div style={{display:'flex',justifyContent:'center',padding:'60px 0'}}>
             <div style={{width:'32px',height:'32px',border:'3px solid rgba(255,255,255,0.1)',borderTop:'3px solid #fbbf24',borderRadius:'50%',animation:'spin 0.8s linear infinite'}}/>
@@ -141,8 +142,8 @@ export default function CommunicationPage() {
         ) : (
           <>
             {/* ── POST FORM ── */}
-            {tab==='post' && (
-              <div style={{display:'flex',flexDirection:'column',gap:'12px',marginTop:'8px'}}>
+            {(
+              <div className="ss-comms-compose ss-rail-r" style={{display:'flex',flexDirection:'column',gap:'12px',marginTop:'8px'}}>
 
                 {/* Priority toggle */}
                 <div style={{
@@ -153,9 +154,8 @@ export default function CommunicationPage() {
                 }}>
                   <div>
                     <p style={{fontWeight:900,fontSize:'12px',color:form.Is_Priority?'#f87171':'rgba(255,255,255,0.5)',margin:0}}>
-                      {form.Is_Priority ? '🚨 URGENT / Priority' : '📌 Normal Announcement'}
+                      {form.Is_Priority ? '🚨 URGENT / Priority' : '📌 Normal Announcement'}<InfoTip text="Priority ဆိုရင် Marquee ပြမည်" />
                     </p>
-                    <p style={{fontSize:'10px',color:'rgba(255,255,255,0.25)',margin:'2px 0 0'}}>Priority ဆိုရင် Marquee ပြမည်</p>
                   </div>
                   <button onClick={()=>setForm(f=>({...f,Is_Priority:!f.Is_Priority}))}
                     style={{width:'48px',height:'26px',borderRadius:'99px',border:'none',cursor:'pointer',position:'relative',
@@ -217,12 +217,20 @@ export default function CommunicationPage() {
                     color: form.Is_Priority ? '#fff' : '#0f172a'}}>
                   {saving ? 'Posting...' : form.Is_Priority ? '🚨 Post Urgent' : '📢 Post Announcement'}
                 </button>
+                {announcements.some(a => isPriority(a)) && (
+                  <div className="ss-comms-pinned" style={{...S.card}}>
+                    <p style={{fontSize:'10px',color:'rgba(255,255,255,0.35)',margin:'0 0 8px',textTransform:'uppercase',letterSpacing:'0.1em'}}>📌 Pinned / Urgent</p>
+                    {announcements.filter(a => isPriority(a)).map((ann, i) => (
+                      <p key={i} style={{fontSize:'12px',fontWeight:700,color:'#fff',margin:'0 0 6px'}}>🚨 {ann.Title}</p>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
             {/* ── LIST ── */}
-            {tab==='list' && (
-              <div style={{display:'flex',flexDirection:'column',gap:'10px',marginTop:'8px'}}>
+            {(
+              <div className="ss-comms-list ss-feed" style={{display:'flex',flexDirection:'column',gap:'10px',marginTop:'8px'}}>
                 {announcements.length===0 ? (
                   <div style={{textAlign:'center',padding:'60px 0',color:'rgba(255,255,255,0.2)'}}>Announcement မရှိသေးပါ</div>
                 ) : announcements.map((ann,i)=>{

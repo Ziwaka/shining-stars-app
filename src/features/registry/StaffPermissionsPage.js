@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import InfoTip from '@/components/common/InfoTip';
 import { personMatchFields } from '@/lib/personSearch';
 
 // Can_Manage_Staff is a real GAS column (03 getPermCols).
@@ -144,7 +145,7 @@ export default function StaffPermissionsPage() {
 
       {/* ── Scrollable body ── */}
       <div style={{ flex:1, overflowY:'auto', WebkitOverflowScrolling:'touch', paddingBottom:80 }}>
-        <div style={{ maxWidth:600, margin:'0 auto', padding:'16px', display:'flex', flexDirection:'column', gap:12 }}>
+        <div className="ss-centre-cap" style={{ maxWidth:600, margin:'0 auto', padding:'16px', display:'flex', flexDirection:'column', gap:12 }}>
 
           {loading ? (
             <div style={{ display:'flex', justifyContent:'center', padding:'80px 0' }}>
@@ -227,8 +228,7 @@ export default function StaffPermissionsPage() {
                       <div style={{ display:'flex', alignItems:'center', gap:14 }}>
                         <span style={{ fontSize:22, opacity: perms[key] ? 1 : 0.25 }}>{icon}</span>
                         <div>
-                          <p style={{ fontWeight:800, fontSize:13, color: perms[key]?'#f1f5f9':'rgba(255,255,255,0.35)', margin:0 }}>{label}</p>
-                          <p style={{ fontSize:11, color:'rgba(255,255,255,0.25)', margin:0 }}>{desc}</p>
+                          <p style={{ fontWeight:800, fontSize:13, color: perms[key]?'#f1f5f9':'rgba(255,255,255,0.35)', margin:0 }}>{label}<InfoTip text={desc} /></p>
                         </div>
                       </div>
                       {/* Toggle switch */}
