@@ -68,6 +68,33 @@ export default function ApprovalPage() {
     }
     return groups;
   })();
+  // Review card person line (display-only): the student's grade/class
+  // + Enrollment Number under the card header. Grade comes from the
+  // leave row first, falling back to the joined directory student
+  // row; enrollment comes from the joined student row only. Staff
+  // cards and unresolvable rows get no line - never invent a value.
+  const resolveCardPerson = (leave) => {
+    if (!leave || leave.User_Type === 'STAFF') return null;
+    const dirRow = findDirectoryPerson(allStudents, allStaff, leave.User_ID, leave.Name);
+    const isStudentRow = !!(dirRow && (dirRow.Student_ID || dirRow['Enrollment No.']));
+    const enrollmentNo = isStudentRow ? (dirRow['Enrollment No.'] || leave['Enrollment No.'] || '') : (leave['Enrollment No.'] || '');
+    const gradeVal = leave.Grade || (isStudentRow ? dirRow.Grade : '');
+    const sectionVal = leave.Section || (isStudentRow ? dirRow.Section : '');
+    const gradeStr = String(gradeVal || '').trim();
+    const sectionStr = String(sectionVal || '').trim();
+    let gradeLabel = '';
+    if (gradeStr) {
+      const lower = gradeStr.toLowerCase();
+      gradeLabel = (lower === 'kg' || lower.indexOf('grade') === 0) ? gradeStr : 'Grade ' + gradeStr;
+      if (sectionStr) gradeLabel += ' ' + sectionStr;
+    }
+    const parts = [];
+    if (gradeLabel) parts.push(gradeLabel);
+    const enrollmentStr = String(enrollmentNo || '').trim();
+    if (enrollmentStr) parts.push('ID: ' + enrollmentStr);
+    if (!parts.length) return null;
+    return parts.join(' · ');
+  };
   // Review search: visible lists only. Empty query = full lists.
   // A group matches when ANY member matches (members can carry
   // different Name spellings for the same person).
@@ -1474,6 +1501,7 @@ const performLeaveRecordEdit = async (payload) => {
           )}
           {visibleDupGroups.map((group) => {
             const union = unionRangeOf(group.members);
+            const cardPerson = resolveCardPerson(group.focal);
             return (
               <div
                 key={group.focal._rowIndex}
@@ -1490,6 +1518,7 @@ const performLeaveRecordEdit = async (payload) => {
                   <div>
                     <p style={{ fontSize:14, fontWeight:900, color:'#1a1a2e', margin:'0 0 2px' }}>{group.focal.Name}</p>
                     <p style={{ fontSize:12, color:'#64748b', margin:0 }}>{group.focal.User_Type} · {group.focal.Leave_Type}</p>
+                    {cardPerson && (<p style={{ fontSize:12, color:'#64748b', margin:'4px 0 0' }}>{cardPerson}</p>)}
                   </div>
                   <span style={{ fontSize:10, fontWeight:900, background:'#fef3c7', color:'#d97706', padding:'3px 8px', borderRadius:20, whiteSpace:'nowrap' }}>⚠️ DUPLICATE</span>
                 </div>
@@ -1530,6 +1559,7 @@ const performLeaveRecordEdit = async (payload) => {
           {visiblePending.map((l, i) => {
             const isChecked = selected.has(l._rowIndex);
             const cardDups = getDuplicates(l);
+            const cardPerson = resolveCardPerson(l);
             return (
             <div
               key={i}
@@ -1548,6 +1578,7 @@ const performLeaveRecordEdit = async (payload) => {
                   <p style={{ fontSize:12, color:'#64748b', margin:0 }}>
                     {l.User_Type} · {l.Leave_Type}
                   </p>
+                  {cardPerson && (<p style={{ fontSize:12, color:'#64748b', margin:'4px 0 0' }}>{cardPerson}</p>)}
                   {cardDups.length > 0 && (
                     <p style={{ fontSize:10, color:'#b45309', margin:'4px 0 0' }}>
                       {`ရက်ထပ်နေသည်: ${cardDups[0].Leave_Type} ${formatDateDisplay(cardDups[0].Start_Date)}${cardDups[0].End_Date && formatMMDate(cardDups[0].End_Date) !== formatMMDate(cardDups[0].Start_Date) ? ` → ${formatDateDisplay(cardDups[0].End_Date)}` : ''} (${cardDups[0].Status})${cardDups.length > 1 ? ` +${cardDups.length - 1} ခု` : ''}`}

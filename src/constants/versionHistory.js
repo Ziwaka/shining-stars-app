@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.11';
+export const CURRENT_APP_VERSION = '1.00.12';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,15 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.12',
+    date: '2026-12-11',
+    changes: [
+      'Review ကတ်များတွင် ကျောင်းသား၏ အတန်း နှင့် Enrollment Number ကို ပြသပါပြီ',
+      'Review cards now show the student grade and enrollment number.',
+    ],
+    commits: [],
   },
   {
     version: '1.00.11',
