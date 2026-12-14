@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.12';
+export const CURRENT_APP_VERSION = '1.00.13';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,23 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.13',
+    date: '2026-12-11',
+    changes: [
+      'Login စာမျက်နှာတွင် စာသားများ ပိုမိုရှင်းလင်းစွာ မြင်နိုင်ပါပြီ',
+      'Version History စာမျက်နှာကို ကျစ်လစ်ပြီး ခေါက်သိမ်းနိုင်အောင် ပြင်ဆင်ထားသည်',
+      'Login စာမျက်နှာတွင် စကားဝှက်အကူအညီ လင့်ခ် ထည့်သွင်းထားသည်',
+      'ကြေညာချက်များ ဖွင့်နေစဉ် အခြေအနေစာသား ပြသပါမည်',
+      'Shoutbox တွင် ဖုန်းနံပါတ် ကိုယ်ရေးကိုယ်တာ မှတ်ချက် ထည့်သွင်းထားသည်',
+      'Login input and placeholder text is now easier to read.',
+      'The Version History page is now compact with collapsible older versions.',
+      'The login screen now has a password help link.',
+      'Announcements now show a loading message while opening.',
+      'The shoutbox now shows a privacy note under the phone field.',
+    ],
+    commits: [],
   },
   {
     version: '1.00.12',

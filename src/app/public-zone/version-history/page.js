@@ -1,4 +1,5 @@
 "use client";
+import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { CURRENT_APP_VERSION, VERSION_HISTORY } from '@/constants/versionHistory';
@@ -8,6 +9,28 @@ export default function VersionHistoryPage() {
     page: { minHeight: '100vh', background: '#fdfcf0', fontFamily: 'system-ui,sans-serif', color: '#020617' },
     card: { background: '#fff', borderRadius: '24px', padding: '20px', boxShadow: '0 4px 20px rgba(0,0,0,0.06)', border: '1px solid #f1f5f9' },
   };
+
+  // Collapsed older versions (display-only): entries without a version
+  // number (internal history) are hidden; the current version renders
+  // exactly as before; older numbered entries collapse/expand on tap.
+  const [expanded, setExpanded] = useState({});
+  const visibleEntries = VERSION_HISTORY.filter((entry) => entry.version);
+  const entryBody = (entry) => (
+    <>
+      <p style={{ fontWeight: 900, fontSize: '15px', color: '#020617', marginBottom: '3px' }}>
+        {'ဗားရှင်း ' + entry.version}
+      </p>
+      <p style={{ fontSize: '11px', color: '#64748b', marginBottom: '10px' }}>{entry.date ? entry.date : 'ရက်စွဲ မသိရ'}</p>
+      <ul style={{ paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        {entry.changes.map((change, j) => (
+          <li key={j} style={{ fontSize: '13px', color: '#334155', lineHeight: 1.6 }}>{change}</li>
+        ))}
+      </ul>
+      {entry.commits && entry.commits.length > 0 && (
+        <p style={{ fontSize: '10px', color: '#64748b', marginTop: '10px' }}>{'Commits: ' + entry.commits.join(', ')}</p>
+      )}
+    </>
+  );
 
   return (
     <div style={S.page}>
@@ -29,22 +52,30 @@ export default function VersionHistoryPage() {
           <p style={{ fontSize: '11px', color: '#64748b' }}>{'လက်ရှိဗားရှင်း ' + CURRENT_APP_VERSION}</p>
         </div>
 
-        {VERSION_HISTORY.map((entry, i) => (
-          <div key={i} style={S.card}>
-            <p style={{ fontWeight: 900, fontSize: '15px', color: '#020617', marginBottom: '3px' }}>
-              {entry.version ? 'ဗားရှင်း ' + entry.version : 'ဗားရှင်းနံပါတ် မသတ်မှတ်ရသေးသော မှတ်တမ်း'}
-            </p>
-            <p style={{ fontSize: '11px', color: '#64748b', marginBottom: '10px' }}>{entry.date ? entry.date : 'ရက်စွဲ မသိရ'}</p>
-            <ul style={{ paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              {entry.changes.map((change, j) => (
-                <li key={j} style={{ fontSize: '13px', color: '#334155', lineHeight: 1.6 }}>{change}</li>
-              ))}
-            </ul>
-            {entry.commits && entry.commits.length > 0 && (
-              <p style={{ fontSize: '10px', color: '#64748b', marginTop: '10px' }}>{'Commits: ' + entry.commits.join(', ')}</p>
-            )}
-          </div>
-        ))}
+        {visibleEntries.map((entry, i) => {
+          const isCurrent = entry.version === CURRENT_APP_VERSION;
+          if (isCurrent) {
+            return (
+              <div key={i} style={S.card}>
+                {entryBody(entry)}
+              </div>
+            );
+          }
+          const open = !!expanded[entry.version];
+          return (
+            <div key={i} style={S.card}>
+              <button type="button" aria-expanded={open} onClick={() => setExpanded((prev) => ({ ...prev, [entry.version]: !prev[entry.version] }))}
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', width: '100%', background: 'none', border: 'none', cursor: 'pointer', padding: '0', textAlign: 'left', minHeight: '44px' }}>
+                <span>
+                  <span style={{ display: 'block', fontWeight: 900, fontSize: '15px', color: '#020617', marginBottom: '3px' }}>{'ဗားရှင်း ' + entry.version}</span>
+                  <span style={{ display: 'block', fontSize: '11px', color: '#64748b' }}>{entry.date ? entry.date : 'ရက်စွဲ မသိရ'}</span>
+                </span>
+                <span aria-hidden="true" style={{ fontSize: '14px', color: '#64748b', flexShrink: 0 }}>{open ? '▴' : '▾'}</span>
+              </button>
+              {open && entryBody(entry)}
+            </div>
+          );
+        })}
 
         <Link href="/public-zone" style={{ textAlign: 'center', color: '#64748b', fontSize: '12px', display: 'block', padding: '8px' }}>
           ◀ အများပြည်သူ ဇုန်သို့

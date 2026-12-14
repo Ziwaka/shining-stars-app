@@ -42,8 +42,9 @@ export default function PublicAnnouncements() {
           style={{width:'100%',background:'#fff',border:'2px solid #e2e8f0',borderRadius:'12px',padding:'10px 14px',fontSize:'13px',outline:'none',marginBottom:'16px',color:'#020617',boxSizing:'border-box'}}/>
 
         {loading ? (
-          <div style={{display:'flex',justifyContent:'center',padding:'60px 0'}}>
+          <div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'60px 0'}}>
             <div style={{width:'32px',height:'32px',border:'3px solid #e2e8f0',borderTop:'3px solid #fbbf24',borderRadius:'50%',animation:'spin 0.8s linear infinite'}}/>
+            <p style={{fontSize:'13px',color:'#64748b',marginTop:'12px',textAlign:'center'}}>ကြေညာချက်များ ဖွင့်နေတယ်...</p>
           </div>
         ) : (
           <div style={{display:'flex',flexDirection:'column',gap:'10px'}}>

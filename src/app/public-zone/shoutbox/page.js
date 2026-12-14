@@ -115,6 +115,7 @@ export default function PublicShoutbox() {
               placeholder="ဖုန်း (optional)"
               style={{minWidth:0,width:'100%',boxSizing:'border-box',background:'#f8fafc',border:'1.5px solid #e2e8f0',borderRadius:'10px',padding:'9px 12px',fontSize:'12px',outline:'none',color:'#020617'}}/>
           </div>
+          <p style={{fontSize:'11px',color:'#64748b',textAlign:'left',margin:0}}>ဖုန်းနံပါတ်ကို အများမြင်ကွင်းတွင် မပြပါ။</p>
           <div style={{display:'flex',gap:'8px'}}>
             <textarea value={form.message} onChange={e=>setForm(f=>({...f,message:e.target.value}))}
               placeholder="မေးမြန်းချက် ရေးပါ... (max 300)" maxLength={300} rows={2}

@@ -22,6 +22,7 @@ export default function LoginPage() {
   const [updateInfo, setUpdateInfo] = useState(null);
   const [updateDismissed, setUpdateDismissed] = useState(false);
   const [changeNotice, setChangeNotice] = useState(null);
+  const [helpOpen, setHelpOpen] = useState(false);
   const hasTypedRef = useRef(false);
   const router = useRouter();
 
@@ -319,7 +320,7 @@ export default function LoginPage() {
                 placeholder="Enter username"
                 className="w-full outline-none transition-all"
                 style={{
-                  background:'transparent', color:'rgba(255,255,255,0.85)',
+                  background:'transparent', color:'#fff',
                   fontFamily:'Georgia,serif', fontSize:'0.9rem',
                   padding:'0.4rem 0', border:'none',
                   borderBottom:'1px solid rgba(255,255,255,0.12)',
@@ -339,7 +340,7 @@ export default function LoginPage() {
                   placeholder="Enter password"
                   className="w-full outline-none transition-all"
                   style={{
-                    background:'transparent', color:'rgba(255,255,255,0.85)',
+                    background:'transparent', color:'#fff',
                     fontFamily:'Georgia,serif', fontSize:'0.9rem',
                     padding:'0.4rem 0', paddingRight:'3rem',
                     border:'none', borderBottom:'1px solid rgba(255,255,255,0.12)',
@@ -394,6 +395,19 @@ export default function LoginPage() {
               </span>
             )}
           </button>
+
+          {/* FORGOT PASSWORD HELP — inline note only, no reset flow */}
+          <div style={{textAlign:'center', marginTop:'1rem'}}>
+            <button type="button" onClick={() => setHelpOpen(!helpOpen)}
+              style={{fontFamily:'Georgia,serif', fontSize:'0.65rem', color:'rgba(212,175,55,0.85)', letterSpacing:'0.15em', background:'none', border:'none', cursor:'pointer', padding:'0.75rem 1rem', minHeight:'44px'}}>
+              {'စကားဝှက် မေ့သွားသလား? အကူအညီ'}
+            </button>
+          </div>
+          {helpOpen && (
+            <p style={{fontFamily:'Georgia,serif', fontStyle:'italic', fontSize:'0.7rem', color:'rgba(255,255,255,0.75)', textAlign:'center', lineHeight:1.6, margin:'0 0 0.5rem'}}>
+              {'စကားဝှက်ကို သင်ကိုယ်တိုင် ပြန်သတ်မှတ်၍ မရပါ — စီမံခန့်ခွဲသူထံ ဆက်သွယ်ပါ။'}
+            </p>
+          )}
 
           {/* BOTTOM ORNAMENT */}
           <div className="flex items-center gap-3 mt-8">
@@ -450,7 +464,7 @@ export default function LoginPage() {
       <style jsx global>{`
         * { -webkit-tap-highlight-color: transparent; }
         body { background: #0e0b1a !important; }
-        input::placeholder { color: rgba(255,255,255,0.15) !important; font-style:italic; }
+        input::placeholder { color: rgba(255,255,255,0.55) !important; font-style:italic; }
         input:-webkit-autofill { -webkit-box-shadow: 0 0 0 100px #0e0b1a inset !important; -webkit-text-fill-color: rgba(255,255,255,0.85) !important; }
       `}</style>
     </div>
