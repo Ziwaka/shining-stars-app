@@ -1,21 +1,21 @@
 {
-  "version": "1.00.14",
+  "version": "1.00.15",
   "changesMy": [
-    "မျက်နှာပြင်ပုံစံ အသစ်ပြင်ထားပါသည် — ကတ်များ၊ Menu နှင့် ခေါင်းစဉ်များကို ခေတ်မီပုံစံဖြင့် ပြသပါမည်",
-    "Tablet နှင့် Computer မျက်နှာပြင်ကြီးများတွင် ဘယ်ဘက် Menu၊ အလယ် အလုပ်နေရာ၊ ညာဘက် အချက်အလက်နေရာ ဟူ၍ ကော်လံများခွဲ၍ ပြသပါမည်",
-    "Dashboard တွင် စောင့်ဆိုင်းနေသော ခွင့်တောင်းဆိုမှုများကို ညာဘက်ကော်လံတွင် ပြသပါမည်",
-    "Registry တွင် လူတစ်ဦးကို ရွေးလိုက်ပါက အသေးစိတ်အချက်အလက်ကို ညာဘက်ကော်လံတွင် ပြသပါမည်",
-    "ဗားရှင်းမှတ်တမ်းကို မျက်နှာပြင်အောက်ခြေမှ တက်လာသော ပုံစံဖြင့် ပြသပြီး ပိတ်ရန် လွယ်ကူပါသည်",
-    "အမည်များကို မြန်မာတစ်မျိုးတည်းဖြင့် ပြသပြီး ရှင်းလင်းချက်များကို ⓘ အောက်တွင် စုထားပါသည်",
-    "ဖုန်းမျက်နှာပြင်တွင် အစီအစဉ်နှင့် နေရာများ ယခင်အတိုင်း ထားရှိပါသည်"
+    "ကတ်၊ ခလုတ်၊ ဖြည့်ရန်အကွက်၊ ဇယား၊ အမှတ်အသားလေးများနှင့် စာရင်းများကို တစ်ပုံစံတည်း လှပသပ်ရပ်စွာ ပြင်ထားပါသည်",
+    "ကတ်များ ကျစ်ကျစ်လစ်လစ် ဖြစ်လာပြီး မျက်နှာပြင်တစ်ချပ်တွင် အချက်အလက် ပိုမိုမြင်နိုင်ပါမည်",
+    "စာမျက်နှာတစ်ခုမှ တစ်ခုသို့ ကူးပြောင်းရာတွင် နူးညံ့ချောမွေ့စွာ ရွေ့လျားပြသပါမည်",
+    "ပေါ်လာသော Pop-up များလည်း နူးညံ့စွာ ပေါ်လာပါမည်",
+    "အချက်အလက်မရှိသေးသော နေရာများတွင် နေရာလွတ်ကြီးများ လျော့နည်းသွားပါမည်",
+    "ဖုန်းတွင် ဖြည့်ရန်အကွက်ကို နှိပ်လိုက်လျှင် မျက်နှာပြင် အလိုအလျောက် ကြီးမသွားတော့ပါ",
+    "စာမျက်နှာကူးပြောင်းစဉ် လိုင်းနှေးသွားပါက Log in သို့ ပြန်ရောက်သွားခြင်းမျိုး မဖြစ်တော့ပါ"
   ],
   "changesEn": [
-    "A fresh modern look: cards, menus and headers have new shapes throughout the app.",
-    "On tablet and computer screens the app now uses columns: a left menu, a centre work area, and a right information column.",
-    "Pending leave requests now appear in the right column on the dashboard.",
-    "Selecting a person in the registry now shows their details in the right column.",
-    "Version History now slides up from the bottom of the screen and is easy to dismiss.",
-    "Labels are shown in Myanmar only, with explanations collected under the ⓘ icon.",
-    "On phones the order and placement of everything stays as before."
+    "Cards, buttons, input fields, tables, badges and lists now share one polished design on every screen.",
+    "Cards are compact, so more information fits on each screen.",
+    "Moving from page to page now glides smoothly instead of jumping.",
+    "Pop-ups now appear with a soft, smooth motion.",
+    "Empty areas no longer leave large blank spaces.",
+    "Tapping an input field on a phone no longer zooms the screen in.",
+    "A slow connection while moving between pages no longer sends you back to the login screen."
   ]
 }

@@ -593,3 +593,167 @@ main table tbody tr:hover { background: rgba(158,158,202,0.14); }
 @media (min-width: 1280px) {
   .ss-comms-grid, .ss-ann-grid, .ss-shout-grid { grid-template-columns: minmax(0, 680px) 320px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   COMPONENT POLISH + COMPACT (v1.00.15)
+   One shared component layer reaching every screen through
+   element/class selectors — no per-page hacks, no behaviour change.
+   Cards/buttons/inputs/tables/badges/modals/list items/header/
+   sidebar/empty states/toasts get one compact design system:
+   spacing 2/4/6/8/10/12/14/16/20, card padding 14 (phone) / 16,
+   radii card 20 / tile 16 / control 12, motion 160ms micro /
+   240ms page / 220ms modal, transform+opacity only.
+   ══════════════════════════════════════════════════════════════════ */
+:root {
+  --ss-radius-card: 20px;
+  --ss-radius-tile: 16px;
+  --ss-shadow-card: 0 6px 20px rgba(30,27,75,0.12), 0 1px 4px rgba(30,27,75,0.07);
+  --ss-ease: cubic-bezier(0.22,1,0.36,1);
+}
+* { -webkit-tap-highlight-color: transparent; }
+::selection { background: rgba(251,191,36,0.45); }
+
+/* ── Page transition: route enter (template.js remounts per nav).
+   Ends at natural state (fill backwards only) so fixed FAB/dock/
+   modals are never trapped in a transformed ancestor after settle.
+   Reduced-motion crush above makes this instant when requested. ── */
+.ss-page-enter {
+  animation: ss-page-in 0.24s var(--ss-ease) backwards;
+}
+@keyframes ss-page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Compact spacing remap inside the work area ── */
+main .p-10 { padding: 20px !important; }
+main .p-8  { padding: 18px !important; }
+main .p-6  { padding: 14px !important; }
+main .p-5  { padding: 12px !important; }
+main .px-8 { padding-left: 16px !important; padding-right: 16px !important; }
+main .px-6 { padding-left: 14px !important; padding-right: 14px !important; }
+main .py-8 { padding-top: 16px !important; padding-bottom: 16px !important; }
+main .py-6 { padding-top: 12px !important; padding-bottom: 12px !important; }
+main .gap-8 { gap: 16px !important; }
+main .gap-6 { gap: 14px !important; }
+main .gap-5 { gap: 12px !important; }
+main .mb-8 { margin-bottom: 16px !important; }
+main .mb-6 { margin-bottom: 14px !important; }
+main .mt-8 { margin-top: 16px !important; }
+main .mt-6 { margin-top: 14px !important; }
+main .space-y-8 > :not([hidden]) ~ :not([hidden]) { margin-top: 16px !important; }
+main .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 14px !important; }
+main .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 10px !important; }
+@media (min-width: 768px) {
+  main .p-6 { padding: 16px !important; }
+  main .p-8 { padding: 20px !important; }
+}
+
+/* ── Cards: hairline ring + top highlight over the layered shadow ── */
+main .rounded-3xl, main .rounded-2xl, main .rounded-xl, .lav-card {
+  box-shadow: var(--ss-shadow-card),
+    inset 0 0 0 1px rgba(158,158,202,0.20),
+    inset 0 1px 0 rgba(255,255,255,0.45) !important;
+}
+main { line-height: 1.45; }
+.ss-person-card { padding: 12px 14px !important; }
+@media (hover: hover) and (pointer: fine) {
+  main a.rounded-2xl, main a.rounded-xl, main button.rounded-2xl, main button.rounded-xl {
+    transition: transform 0.16s var(--ss-ease), box-shadow 0.16s var(--ss-ease);
+  }
+  main a.rounded-2xl:hover, main a.rounded-xl:hover,
+  main button.rounded-2xl:hover, main button.rounded-xl:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* ── Buttons ── */
+main button, .ss-nav-link, .ss-staff-rail a {
+  transition: transform 0.16s var(--ss-ease), box-shadow 0.16s var(--ss-ease),
+    background-color 0.16s ease, opacity 0.16s ease;
+}
+main button:active:not(:disabled) { transform: scale(0.97); }
+main button:disabled { opacity: 0.55; cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) {
+  main button:not(:disabled):hover { transform: translateY(-1px); }
+  main button:not(:disabled):active { transform: scale(0.97); }
+  .ss-nav-link:hover { background: rgba(158,158,202,0.16); }
+}
+
+/* ── Inputs / forms ── */
+main input, main select, main textarea {
+  padding: 10px 12px;
+  transition: box-shadow 0.16s ease, border-color 0.16s ease;
+}
+main input:focus, main select:focus, main textarea:focus {
+  outline: none;
+  border-color: #d97706 !important;
+  box-shadow: 0 0 0 3px rgba(251,191,36,0.35);
+}
+main input::placeholder, main textarea::placeholder { color: rgba(107,107,168,0.65); }
+main label { font-size: 12px; font-weight: 700; }
+main input[type="checkbox"], main input[type="radio"] {
+  accent-color: #d97706; width: 18px; height: 18px; padding: 0;
+}
+@media (max-width: 767px) {
+  /* 16px stops iOS Safari auto-zoom on focus; deliberate micro
+     inputs (text-[11px] etc.) keep their designed size. */
+  main input:not([class*="text-["]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  main select:not([class*="text-["]),
+  main textarea:not([class*="text-["]),
+  form input:not([class*="text-["]):not([type="checkbox"]):not([type="radio"]) {
+    font-size: 16px !important;
+  }
+}
+
+/* ── Tables: compact cells, micro-label header, zebra, tabular ── */
+main table th, main table td {
+  padding: 8px 10px;
+  font-variant-numeric: tabular-nums;
+}
+main table thead th {
+  font-size: 11px; font-weight: 800;
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+main table tbody tr:nth-child(even) { background: rgba(158,158,202,0.06); }
+
+/* ── Badges / chips ── */
+main span.rounded-full:not([class*="w-"]) {
+  padding: 2px 8px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+  box-shadow: inset 0 0 0 1px rgba(30,27,75,0.10);
+}
+
+/* ── Modals / pop-ups: overlay fade + panel pop (animation only;
+   targeted by serialized inline-style patterns used app-wide) ── */
+[style*="position: fixed"][style*="inset: 0"]:not(.ss-version-sheet-wrap),
+[style*="position: fixed"][style*="top: 0px"][style*="left: 0px"][style*="right: 0px"][style*="bottom: 0px"]:not(.ss-version-sheet-wrap) {
+  animation: ss-fade-in 0.18s ease backwards;
+}
+[style*="position: fixed"][style*="inset: 0"]:not(.ss-version-sheet-wrap) > div:first-child,
+[style*="position: fixed"][style*="top: 0px"][style*="left: 0px"][style*="right: 0px"][style*="bottom: 0px"]:not(.ss-version-sheet-wrap) > div:first-child {
+  animation: ss-modal-pop 0.22s var(--ss-ease) backwards;
+}
+@keyframes ss-modal-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── Empty / loading states: 50–60px voids become compact ── */
+[style*="padding: 60px 0px"], [style*="padding: 50px 0px"] {
+  padding: 28px 0 !important;
+}
+
+/* ── Header / rail / dock: compact + hover ── */
+.ss-shell > header { padding: 8px 14px !important; }
+@media (min-width: 768px) {
+  .ss-nav-link { padding: 9px 12px !important; }
+  .ss-shell > .ss-nav, .ss-staff-rail { padding: 14px 10px !important; }
+}
+.ss-nav-link[data-active="true"] > div:first-child { transform: scale(1.06); }
+.ss-nav-link > div:first-child { transition: transform 0.16s var(--ss-ease); }
+
+/* ── Print: transitions/animations never print ── */
+@media print {
+  .ss-page-enter { animation: none !important; }
+}

@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.14';
+export const CURRENT_APP_VERSION = '1.00.15';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,27 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.15',
+    date: '2026-12-15',
+    changes: [
+      "ကတ်၊ ခလုတ်၊ ဖြည့်ရန်အကွက်၊ ဇယား၊ အမှတ်အသားလေးများနှင့် စာရင်းများကို တစ်ပုံစံတည်း လှပသပ်ရပ်စွာ ပြင်ထားပါသည်",
+      "ကတ်များ ကျစ်ကျစ်လစ်လစ် ဖြစ်လာပြီး မျက်နှာပြင်တစ်ချပ်တွင် အချက်အလက် ပိုမိုမြင်နိုင်ပါမည်",
+      "စာမျက်နှာတစ်ခုမှ တစ်ခုသို့ ကူးပြောင်းရာတွင် နူးညံ့ချောမွေ့စွာ ရွေ့လျားပြသပါမည်",
+      "ပေါ်လာသော Pop-up များလည်း နူးညံ့စွာ ပေါ်လာပါမည်",
+      "အချက်အလက်မရှိသေးသော နေရာများတွင် နေရာလွတ်ကြီးများ လျော့နည်းသွားပါမည်",
+      "ဖုန်းတွင် ဖြည့်ရန်အကွက်ကို နှိပ်လိုက်လျှင် မျက်နှာပြင် အလိုအလျောက် ကြီးမသွားတော့ပါ",
+      "စာမျက်နှာကူးပြောင်းစဉ် လိုင်းနှေးသွားပါက Log in သို့ ပြန်ရောက်သွားခြင်းမျိုး မဖြစ်တော့ပါ",
+      "Cards, buttons, input fields, tables, badges and lists now share one polished design on every screen.",
+      "Cards are compact, so more information fits on each screen.",
+      "Moving from page to page now glides smoothly instead of jumping.",
+      "Pop-ups now appear with a soft, smooth motion.",
+      "Empty areas no longer leave large blank spaces.",
+      "Tapping an input field on a phone no longer zooms the screen in.",
+      "A slow connection while moving between pages no longer sends you back to the login screen.",
+    ],
+    commits: [],
   },
   {
     version: '1.00.14',

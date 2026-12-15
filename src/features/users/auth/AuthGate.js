@@ -25,60 +25,103 @@ export default function AuthGate({
   // Children render only after validation (fallback while validating).
   useEffect(() => {
     let cancelled = false;
-    const validate = async () => {
-      const stored = readStoredUser();
-      if (!stored) {
-        if (!cancelled) router.replace(redirectTo);
-        return;
-      }
+    // One validateSession attempt. Returns { kind: 'ok', result } when
+    // the server answered, { kind: 'rejected', result } when it
+    // explicitly refused the session, or { kind: 'transient' } when
+    // the call itself failed (network drop, proxy/GAS timeout, 5xx,
+    // non-JSON). A transient failure must never destroy a live
+    // session: revalidating on every navigation otherwise turns one
+    // slow GAS response into a bounce back to the login screen
+    // (reported 2026-12-15: tapping Leave Hub returned to Log in).
+    const attempt = async () => {
       try {
         const res = await fetch(WEB_APP_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'validateSession' }),
         });
-        const result = await res.json();
-        const serverUser = result && (result.user || result.data || null);
-        const serverRole = serverUser ? String(serverUser.userRole || serverUser.role || '').toLowerCase() : '';
-        if (cancelled) return;
-        if (!result || !result.success || !serverUser || !serverRole) {
-          clearStoredUser();
-          router.replace(redirectTo);
-          return;
-        }
-        if (result.permissions) {
-          Object.keys(result.permissions).forEach(function (k) {
-            if (k.indexOf('Can_') === 0) serverUser[k] = result.permissions[k];
-          });
-        }
-        if (serverUser.perms) {
-          Object.keys(serverUser.perms).forEach(function (k) {
-            if (k.indexOf('Can_') === 0) serverUser[k] = serverUser.perms[k];
-          });
-        }
-        const roles = allowedRoleKey ? allowedRoleKey.split('|') : [];
-        const allowed = roles.length === 0 || roles.includes(serverRole);
-        const pageAllowed = !checkPagePermission || hasPageAccess(serverUser, pathname);
-        if (!allowed) {
-          clearStoredUser();
-          router.replace(redirectTo);
-          return;
-        }
-        if (!pageAllowed) {
-          router.replace(getDefaultPathForRole(serverRole));
-          return;
-        }
-        // Refresh the stored user with validated permissions, keeping the
-        // same storage (local vs session) the session was saved in.
-        const wasLocal = typeof window !== 'undefined' && !!window.localStorage.getItem(AUTH_STORAGE_KEY);
-        saveStoredUser(serverUser, { remember: wasLocal });
-        setUser(serverUser);
-        setReady(true);
+        if (res.status === 401 || res.status === 403) return { kind: 'rejected', result: null };
+        if (!res.ok) return { kind: 'transient', result: null };
+        const result = await res.json().catch(() => null);
+        if (!result || typeof result !== 'object') return { kind: 'transient', result: null };
+        const serverUser = result.user || result.data || null;
+        if (!result.success || !serverUser) return { kind: 'rejected', result };
+        return { kind: 'ok', result };
       } catch (err) {
+        return { kind: 'transient', result: null };
+      }
+    };
+    const validate = async () => {
+      const stored = readStoredUser();
+      if (!stored) {
+        if (!cancelled) router.replace(redirectTo);
+        return;
+      }
+      let outcome = await attempt();
+      if (outcome.kind !== 'ok') {
+        // One retry: a single slow/failed validation is not proof
+        // the session is gone.
+        await new Promise((resolve) => setTimeout(resolve, 800));
         if (cancelled) return;
+        outcome = await attempt();
+      }
+      if (cancelled) return;
+      if (outcome.kind === 'transient') {
+        // Server unreachable twice, but a stored session exists.
+        // This gate is UX only (proxy + GAS enforce for real), so
+        // keep the user where they are with the stored profile; the
+        // next navigation revalidates. Never clear, never bounce.
+        const storedRole = String(stored.userRole || stored.role || '').toLowerCase();
+        const roles = allowedRoleKey ? allowedRoleKey.split('|') : [];
+        if (storedRole && (roles.length === 0 || roles.includes(storedRole))) {
+          setUser(stored);
+          setReady(true);
+          return;
+        }
+        router.replace(redirectTo);
+        return;
+      }
+      if (outcome.kind === 'rejected') {
         clearStoredUser();
         router.replace(redirectTo);
+        return;
       }
+      const result = outcome.result;
+      const serverUser = result.user || result.data || null;
+      const serverRole = serverUser ? String(serverUser.userRole || serverUser.role || '').toLowerCase() : '';
+      if (!serverRole) {
+        clearStoredUser();
+        router.replace(redirectTo);
+        return;
+      }
+      if (result.permissions) {
+        Object.keys(result.permissions).forEach(function (k) {
+          if (k.indexOf('Can_') === 0) serverUser[k] = result.permissions[k];
+        });
+      }
+      if (serverUser.perms) {
+        Object.keys(serverUser.perms).forEach(function (k) {
+          if (k.indexOf('Can_') === 0) serverUser[k] = serverUser.perms[k];
+        });
+      }
+      const roles = allowedRoleKey ? allowedRoleKey.split('|') : [];
+      const allowed = roles.length === 0 || roles.includes(serverRole);
+      const pageAllowed = !checkPagePermission || hasPageAccess(serverUser, pathname);
+      if (!allowed) {
+        clearStoredUser();
+        router.replace(redirectTo);
+        return;
+      }
+      if (!pageAllowed) {
+        router.replace(getDefaultPathForRole(serverRole));
+        return;
+      }
+      // Refresh the stored user with validated permissions, keeping the
+      // same storage (local vs session) the session was saved in.
+      const wasLocal = typeof window !== 'undefined' && !!window.localStorage.getItem(AUTH_STORAGE_KEY);
+      saveStoredUser(serverUser, { remember: wasLocal });
+      setUser(serverUser);
+      setReady(true);
     };
     setReady(false);
     validate();
