@@ -3,6 +3,7 @@ import { useState, useRef } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { invalidateForWrite } from '@/lib/gasClient';
 import InfoTip from '@/components/common/InfoTip';
 import { CLOUDINARY_CLOUD } from '@/lib/cloudinary';
 
@@ -64,6 +65,9 @@ export default function PhotoUploadPage() {
       }),
     });
     const data = await res.json();
+    if (data && data.success) {
+      invalidateForWrite('updatePhotoUrl', { sheetName: cfg.sheetName });
+    }
     return data;
   };
 

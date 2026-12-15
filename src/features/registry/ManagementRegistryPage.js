@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { gasRead, invalidateForWrite } from '@/lib/gasClient';
 import InfoTip from '@/components/common/InfoTip';
 import { personMatchFields } from '@/lib/personSearch';
 import { clearStoredUser } from '@/features/users/auth';
@@ -17,12 +18,18 @@ const canManage = (u) => {
 
 const gas = async (action, payload = {}) => {
   const _u = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || 'null');
+  const body = { action, userRole: _u?.userRole || 'management', ...payload };
+  // Reads are cached/deduped (directory 60s, config 5min); writes are
+  // never cached and invalidate the reads they affect.
+  if (action === 'getData' || action === 'getRegistryConfig') return gasRead(body);
   const res = await fetch(WEB_APP_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action, userRole: _u?.userRole || 'management', ...payload }),
+    body: JSON.stringify(body),
   });
-  return res.json();
+  const data = await res.json();
+  if (data && data.success) invalidateForWrite(action, payload);
+  return data;
 };
 
 const S = {

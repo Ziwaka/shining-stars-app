@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { invalidateForWrite } from '@/lib/gasClient';
 import InfoTip from '@/components/common/InfoTip';
 
 const S = {
@@ -26,7 +27,11 @@ const gas = async (action, payload = {}) => {
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action, userRole: _u?.userRole || 'management', ...payload }),
   });
-  return res.json();
+  const data = await res.json();
+  if (!String(action).startsWith('get') && data && data.success) {
+    invalidateForWrite(action, payload);
+  }
+  return data;
 };
 
 const EMPTY = { Name:'', StartDate:'', EndDate:'', ApplyToAll:true };

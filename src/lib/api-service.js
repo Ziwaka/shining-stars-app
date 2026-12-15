@@ -3,6 +3,7 @@
 // Read actions → cache-first  |  Write actions → always live (no cache)
 
 import { WEB_APP_URL } from './api';
+import { invalidateForWrite } from './gasClient';
 import { cachedFetch, CacheDB, CACHE_TTL } from './cache';
 import { clearStoredUser } from '@/features/users/auth/authStorage';
 import { normalizeGradeKey } from '@/lib/gradeKey';
@@ -27,6 +28,13 @@ function gasCall(body) {
       throw new Error('session expired');
     }
     if (data === null) throw new Error('Invalid response from server');
+    // Own writes must drop the shared gasClient read cache too, not
+    // only the IndexedDB cache below, or cached views serve the
+    // pre-write payload until their TTL expires.
+    if (body && body.action && !String(body.action).startsWith('get')
+        && body.action !== 'validateSession' && data.success) {
+      invalidateForWrite(body.action, body);
+    }
     return data;
   });
 }

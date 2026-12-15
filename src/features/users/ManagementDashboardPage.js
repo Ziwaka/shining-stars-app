@@ -10,7 +10,7 @@ import { displayLeaveDays } from '@/lib/duration';
 import { isActiveStudent, classifySex, classifyResidence } from '@/lib/studentCounts';
 // Headline student totals come only from the GAS getStudentSnapshot action (see studentSnapshot.js).
 import { fetchStudentSnapshot } from '@/lib/studentSnapshot';
-import { WEB_APP_URL } from '@/lib/api';
+import { gasRead } from '@/lib/gasClient';
 
 const fmtDate = (d) => {
   if (!d) return '-';
@@ -184,8 +184,7 @@ export default function ManagementDashboard() {
     if (!auth || auth.userRole !== 'management') { router.push('/login'); return; }
     setUser(auth);
     fetchStudentSnapshot().then(function (c) { setSnapshotCounts(c); setSnapshotFailed(c === null); });
-    fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ action:'getDashboardData' }) })
-      .then(r => r.json())
+    gasRead({ action:'getDashboardData' })
       .then(res => { if (res.success) setDash(res); })
       .catch(e => console.error('getDashboardData error:', e))
       .finally(() => setLoading(false));
@@ -197,8 +196,7 @@ export default function ManagementDashboard() {
 
   const fetchAttendance = useCallback(() => {
     setAttLoading(true);
-    fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ action:'getAttendance', date:todayMM }) })
-      .then(r => r.json())
+    gasRead({ action:'getAttendance', date:todayMM })
       .then(res => { if (res.success) setAtt(res); })
       .catch(e => console.error('attendance error:', e))
       .finally(() => setAttLoading(false));

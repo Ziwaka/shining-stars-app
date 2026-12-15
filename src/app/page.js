@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { WEB_APP_URL } from '@/lib/api';
+import { gasRead } from '@/lib/gasClient';
 
 export default function LandingPage() {
   const router = useRouter();
@@ -12,8 +12,8 @@ export default function LandingPage() {
   useEffect(() => {
     setTimeout(() => setReady(true), 80);
     setTimeout(() => setZonesReady(true), 1200);
-    fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getData', sheetName:'Announcements' }) })
-      .then(r=>r.json()).then(d=>{ if(d.data) localStorage.setItem('cached_announcements', JSON.stringify(d.data)); })
+    gasRead({ action:'getData', sheetName:'Announcements' })
+      .then(d=>{ if(d.data) localStorage.setItem('cached_announcements', JSON.stringify(d.data)); })
       .catch(()=>{});
   }, []);
 

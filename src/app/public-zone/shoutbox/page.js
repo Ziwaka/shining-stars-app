@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { WEB_APP_URL } from '@/lib/api';
+import { invalidateForWrite } from '@/lib/gasClient';
 
 export default function PublicShoutbox() {
   const [messages, setMessages] = useState([]);
@@ -32,6 +33,7 @@ export default function PublicShoutbox() {
       const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'postShoutbox', ...form }) });
       const r = await res.json();
       if (r.success) {
+        invalidateForWrite('postShoutbox');
         showMsg('Message ပို့ပြီးပါပြီ ✓');
         setForm({ name:'', message:'', phone:'' });
         fetchMsgs();

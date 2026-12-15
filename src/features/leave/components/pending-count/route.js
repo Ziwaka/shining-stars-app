@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { countPendingLeaves } from '@/lib/leavePending';
 
 // DECISION (recorded): this server route is NOT exempt from the proxy 401.
 // It forwards the caller's Cookie header to /api/gas, so the proxy injects
@@ -20,7 +21,7 @@ export async function GET(request) {
     const data = await res.json();
 
     if (data.success) {
-      const pendingCount = (data.leaves || []).filter(l => l.Status === 'Pending').length;
+      const pendingCount = countPendingLeaves(data.leaves || []);
       return NextResponse.json({ count: pendingCount });
     } else {
       return NextResponse.json({ count: 0 });

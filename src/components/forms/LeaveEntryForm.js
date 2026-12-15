@@ -1,6 +1,7 @@
 "use client";
 import { useState } from 'react';
 import { WEB_APP_URL } from '@/lib/api';
+import { invalidateForWrite } from '@/lib/gasClient';
 
 export default function LeaveEntryForm({ userRole, staffName }) {
   const [formData, setFormData] = useState({
@@ -38,6 +39,7 @@ export default function LeaveEntryForm({ userRole, staffName }) {
       const result = await res.json();
 
       if (result.success) {
+        invalidateForWrite('recordNote', { sheetName: 'Leave_Records' });
         setBtnState('success');
         setTimeout(() => {
           setBtnState('idle');

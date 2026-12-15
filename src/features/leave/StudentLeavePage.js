@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { gasRead, invalidateForWrite } from '@/lib/gasClient';
 import { calcLeaveDays, displayLeaveDays } from '@/lib/duration';
 import { personMatchFields, personSearchFields } from '@/lib/personSearch';
 
@@ -73,11 +74,11 @@ export default function StaffMyLeavePage() {
     setLoading(true);
     try {
       const calls = [
-        fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getStaffLeaveBalance', Staff_ID: auth.Staff_ID||'', Name: auth.Name||auth['Name (ALL CAPITAL)']||'' }) }),
-        ...(can ? [fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getInitialData' }) })] : [])
+        gasRead({ action:'getStaffLeaveBalance', Staff_ID: auth.Staff_ID||'', Name: auth.Name||auth['Name (ALL CAPITAL)']||'' }),
+        ...(can ? [gasRead({ action:'getInitialData' })] : [])
       ];
       const results = await Promise.all(calls);
-      const balRes = await results[0].json();
+      const balRes = results[0];
       if (balRes.success) {
         setLeaveTypes(balRes.leaveTypes || []);
         setHistory(balRes.history || []);
@@ -85,7 +86,7 @@ export default function StaffMyLeavePage() {
           setMyForm(f => ({ ...f, Leave_Type: f.Leave_Type || balRes.leaveTypes[0].type }));
       }
       if (can && results[1]) {
-        const init = await results[1].json();
+        const init = results[1];
         if (init.success) {
           const active = s => String(s.Status||'TRUE').toUpperCase() !== 'FALSE';
           setAllStaff((init.staffList||init.staff||[]).filter(active));
@@ -145,7 +146,8 @@ export default function StaffMyLeavePage() {
         action:'recordNote', sheetName:'Leave_Records', data: _entry,
       })});
       const r = await res.json();
-      if (r.success) { 
+      if (r.success) {
+        invalidateForWrite('recordNote', { sheetName:'Leave_Records' });
         showMsg('Leave request တင်ပြီး ✓'); 
         setMyForm(f=>({
           ...f,
@@ -206,6 +208,7 @@ export default function StaffMyLeavePage() {
       const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'recordNote', sheetName:'Leave_Records', data: entry }) });
       const r = await res.json();
       if (r.success) {
+        invalidateForWrite('recordNote', { sheetName:'Leave_Records' });
         showMsg('Leave Form တင်ပြီး ✓');
         setOtherSel(null); setOtherSearch('');
         setOtherForm(f=>({
@@ -272,6 +275,7 @@ export default function StaffMyLeavePage() {
         method:'POST', 
         body: JSON.stringify({ action:'recordNote', sheetName:'Leave_Records', data: entry }) 
       });
+      invalidateForWrite('recordNote', { sheetName:'Leave_Records' });
       setHistory(prev => prev.map(h => {
         const k = `${h.Leave_Type}-${h.Start_Date}-${h.End_Date}-${h.Total_Days}`;
         if (k === key) return { ...h, Status:'Cancelled (Staff)' };

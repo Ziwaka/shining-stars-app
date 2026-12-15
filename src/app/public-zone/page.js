@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { WEB_APP_URL } from '@/lib/api';
+import { gasRead } from '@/lib/gasClient';
 import InfoTip from '@/components/common/InfoTip';
 
 export default function PublicZoneMenu() {
@@ -10,8 +10,7 @@ export default function PublicZoneMenu() {
   const [urgent, setUrgent] = useState([]);
 
   useEffect(() => {
-    fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getPublicData' }) })
-      .then(r => r.json()).then(d => {
+    gasRead({ action:'getPublicData' }).then(d => {
         if (d.success) {
           const all = d.announcements || [];
           setAnnouncements(all.slice(0, 3));

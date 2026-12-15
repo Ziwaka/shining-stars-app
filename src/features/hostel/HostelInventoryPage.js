@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { InventorySkeleton } from '@/components/common/SkeletonLoader';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { gasRead, invalidateForWrite } from '@/lib/gasClient';
 
 // ── Constants ───────────────────────────────────────────
 const DEFAULT_CATEGORIES = [
@@ -582,8 +583,7 @@ export default function HostelInventoryPage() {
 
   const fetchConfig = async () => {
     try {
-      const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getInventoryConfig' }) });
-      const data = await res.json();
+      const data = await gasRead({ action:'getInventoryConfig' });
       if (data.success) {
         if (data.categories?.length) setInvCategories(data.categories);
         if (data.locations?.length) setInvLocations(data.locations);
@@ -678,6 +678,7 @@ export default function HostelInventoryPage() {
       const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload) });
       const data = await res.json();
       if (data.success) {
+        invalidateForWrite('saveInventoryConfig');
         if (isCat) setInvCategories(updated);
         else setInvLocations(updated);
         showMsg(`"${val}" added`);
@@ -700,6 +701,7 @@ export default function HostelInventoryPage() {
       const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload) });
       const data = await res.json();
       if (data.success) {
+        invalidateForWrite('saveInventoryConfig');
         if (type === 'category') setInvCategories(updated);
         else setInvLocations(updated);
         showMsg(`"${val}" removed`);
@@ -1085,7 +1087,7 @@ export default function HostelInventoryPage() {
             {selectedCategory && selectedLocation && selectedItemName && (
               <div>
                 <p style={{fontSize:'13px', color:'rgba(255,255,255,0.5)', marginBottom:'12px'}}>{selectedItemName} ({itemsOfType.length} items)</p>
-                <div style={{display:'flex', flexDirection:'column', gap:'10px'}}>
+                <div className="ss-card-grid">
                   {itemsOfType.map(asset => (
                     <ItemCard 
                       key={asset.Asset_ID} 
@@ -1123,7 +1125,8 @@ export default function HostelInventoryPage() {
                 <p>No assets match your filters</p>
               </div>
             ) : (
-              filteredAssets.map(asset => (
+              <div className="ss-card-grid">
+              {filteredAssets.map(asset => (
                 <ItemCard 
                   key={asset.Asset_ID} 
                   asset={asset}
@@ -1133,7 +1136,8 @@ export default function HostelInventoryPage() {
                   }}
                   onEdit={startEdit}
                 />
-              ))
+              ))}
+              </div>
             )}
           </div>
         )}

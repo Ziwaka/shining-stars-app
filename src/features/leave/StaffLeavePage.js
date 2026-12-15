@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useDebounce } from 'use-debounce';
 import { WEB_APP_URL } from '@/lib/api';
+import { gasRead, invalidateForWrite } from '@/lib/gasClient';
 import { calcLeaveDays, displayLeaveDays } from '@/lib/duration';
 import { personMatchFields, personSearchFields, directoryPersonFields, findDirectoryPerson } from '@/lib/personSearch';
 import CompactWatchlistFilter from '@/features/leave/components/CompactWatchlistFilter';
@@ -152,8 +153,7 @@ export default function StaffLeave() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'getInitialData'})});
-      const r = await res.json();
+      const r = await gasRead({action:'getInitialData'});
       if (r.success) {
         const isActive = u => u.Status?.toString().toUpperCase() !== 'FALSE';
         const students = (r.students||[]).filter(isActive);
@@ -307,7 +307,7 @@ export default function StaffLeave() {
       if (r.success) {
         showMsg('Leave တင်ပြီးပါပြီ ✓');
         setForm({category:'School',type:'Sick Leave',durType:'FULL',start:getTodayMM(),end:getTodayMM(),halfPart:'AM',periodStartTime:'',periodEndTime:'',reason:'',remark:'',attachment:'',reporter:'',relation:'',phone:'',method:'Phone Call'});
-        setSelected(null); setSearchRaw(''); fetchData();
+        setSelected(null); setSearchRaw(''); invalidateForWrite('recordNote', { sheetName:'Leave_Records' }); fetchData();
       } else showMsg(r.message||'Error','error');
     } catch { showMsg('Network error','error'); }
     setSaving(false);
@@ -740,7 +740,7 @@ export default function StaffLeave() {
                      <span className="text-xs font-black bg-slate-200 px-3 py-1 rounded-lg">📅 {formatDateDisplay(date)}</span>
                      <div className="flex-1 h-0.5 bg-slate-100 rounded-full"/>
                   </div>
-                  <div className="flex flex-col gap-3">
+                  <div className="ss-card-grid">
                     {historyData.groupedHistory[date].map((l,i)=>{
                       const stInfo = l.User_Type === 'STUDENT' ? getStudentInfo(l.User_ID, l.Name) : {grade:'',section:''};
                       return (

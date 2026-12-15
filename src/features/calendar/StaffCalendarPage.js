@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 // Canonical grade key (bare token) — same rule as GAS.
 import { normalizeGradeKey } from '@/lib/gradeKey';
 import { WEB_APP_URL } from '@/lib/api';
+import { invalidateForWrite } from '@/lib/gasClient';
 
 const S = {
   page:    { minHeight:'100vh', background:'#0f0a1e', color:'#fff', fontFamily:'system-ui,sans-serif', paddingBottom:'80px' },
@@ -117,6 +118,7 @@ export default function CalendarTimetablePage() {
       const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'saveEvent', ...eventForm, Created_By: user?.Name||user?.name||user?.username, userRole: user?.userRole||'staff', staffId: user?.Staff_ID||user?.username||'' }) });
       const r = await res.json();
       if (r.success) {
+        invalidateForWrite('saveEvent');
         showMsg(r.message);
         setShowEventForm(false);
         setEventForm({ Date:'', End_Date:'', Title:'', Type:'Holiday', Description:'', Target:'All', Color:'#fbbf24' });
@@ -131,7 +133,7 @@ export default function CalendarTimetablePage() {
     try {
       const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'deleteEvent', Date:e.Date, Title:e.Title, userRole: user?.userRole||'staff', staffId: user?.Staff_ID||user?.username||'' }) });
       const r = await res.json();
-      if (r.success) { showMsg(r.message); fetchAll(user); }
+      if (r.success) { invalidateForWrite('deleteEvent'); showMsg(r.message); fetchAll(user); }
     } catch {}
   };
 
@@ -159,6 +161,7 @@ export default function CalendarTimetablePage() {
         const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'saveTimetable', userRole:'staff', staffId: user?.Staff_ID||user?.username||'', grade:selGrade, day, cells:dayCells, Updated_By:user?.Name||user?.name||user?.username }) });
         await res.json();
       }
+      invalidateForWrite('saveTimetable');
       showMsg('Timetable သိမ်းပြီးပါပြီ');
       setEditMode(false);
     } catch { showMsg('Network error','error'); }
@@ -170,7 +173,7 @@ export default function CalendarTimetablePage() {
     try {
       const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'saveTimetableConfig', userRole:'staff', staffId: user?.Staff_ID||user?.username||'', ...editCfg }) });
       const r = await res.json();
-      if (r.success) { showMsg(r.message); setCfg(JSON.parse(JSON.stringify(editCfg))); }
+      if (r.success) { invalidateForWrite('saveTimetableConfig'); showMsg(r.message); setCfg(JSON.parse(JSON.stringify(editCfg))); }
       else showMsg(r.message||'Error','error');
     } catch { showMsg('Network error','error'); }
     setSaving(false);

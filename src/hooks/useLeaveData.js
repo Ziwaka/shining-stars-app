@@ -1,6 +1,7 @@
 // src/hooks/useLeaveData.js
 import { useState, useEffect, useMemo } from 'react';
-import { WEB_APP_URL } from '@/lib/api';
+import { gasRead } from '@/lib/gasClient';
+import { pendingLeaves, countPendingLeaves, broadcastPendingCount } from '@/lib/leavePending';
 import {
   getTodayMM,
   formatMMDate,
@@ -101,12 +102,9 @@ export default function useLeaveData() {
   const fetchLeaves = async () => {
     setLoading(true);
     try {
-      const res = await fetch(WEB_APP_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'getData', sheetName: 'Leave_Records' })
-      });
-      const data = await res.json();
+      // TTL 0: always fresh, but concurrent identical reads (badge +
+      // list) share one network call via gasClient dedupe.
+      const data = await gasRead({ action: 'getData', sheetName: 'Leave_Records' });
       if (data.success) {
         // Format all dates using our central date utilities
         const formattedLeaves = (data.data || []).map(projectLeaveRow).map((l, index) => {
@@ -132,9 +130,10 @@ export default function useLeaveData() {
         
         // Pending rows reuse the _rowIndex assigned in formattedLeaves
         // above (full-array index + 2, before filtering).
-        const pendingLeaves = formattedLeaves.filter(l => l.Status === 'Pending');
-        
-        setPending(pendingLeaves);
+        const pendingList = pendingLeaves(formattedLeaves);
+
+        setPending(pendingList);
+        broadcastPendingCount(countPendingLeaves(formattedLeaves));
       }
     } catch (e) {
       console.error('Failed to fetch leaves:', e);
@@ -145,12 +144,7 @@ export default function useLeaveData() {
 
   const fetchStudents = async () => {
     try {
-      const res = await fetch(WEB_APP_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'getData', sheetName: 'Student_Directory' })
-      });
-      const data = await res.json();
+      const data = await gasRead({ action: 'getData', sheetName: 'Student_Directory' });
       if (data.success) setAllStudents((data.data || []).map(projectStudentRow));
     } catch (e) {
       console.error('Failed to fetch students:', e);
@@ -159,20 +153,15 @@ export default function useLeaveData() {
 
   const fetchStaff = async () => {
     try {
-      const res = await fetch(WEB_APP_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'getData', sheetName: 'Staff_Login' })
-      });
-      // Staff_Login may be denied by GAS (protected sheet): an HTTP 401 or
-      // a success:false response means an empty staff list plus the
-      // staffDenied flag, rendered gracefully (lookups fall back to
-      // the leave row itself). No crash, no silent empty data.
-      if (!res.ok) { setAllStaff([]); setStaffDenied(true); return; }
-      const data = await res.json();
+      // Staff_Login may be denied by GAS (protected sheet): an HTTP
+      // 401 (gasRead throws with .status) or a success:false response
+      // means an empty staff list plus the staffDenied flag, rendered
+      // gracefully (lookups fall back to the leave row itself).
+      const data = await gasRead({ action: 'getData', sheetName: 'Staff_Login' });
       if (data.success) { setAllStaff((data.data || []).map(projectStaffRow)); setStaffDenied(false); }
       else { setAllStaff([]); setStaffDenied(true); }
     } catch (e) {
+      if (e && e.status) { setAllStaff([]); setStaffDenied(true); return; }
       console.error('Failed to fetch staff:', e);
     }
   };

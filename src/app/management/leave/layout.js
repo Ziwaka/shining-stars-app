@@ -3,46 +3,47 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { WEB_APP_URL } from '@/lib/api';
-import { SkBlock } from '@/components/common/SkeletonLoader';
+import { gasRead } from '@/lib/gasClient';
+import { countPendingLeaves, LEAVE_PENDING_EVENT } from '@/lib/leavePending';
 
 export default function LeaveLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
   const [user, setUser] = useState(null);
   const [pendingCount, setPendingCount] = useState(0);
-  const [loading, setLoading] = useState(true);
+
+  // Pending badge (v1.00.16): counted from the SAME source and with
+  // the SAME predicate as the approval list (getData Leave_Records +
+  // countPendingLeaves), refreshed on every tab change and updated
+  // instantly when useLeaveData broadcasts a fresh count. Before, it
+  // counted a one-off getInitialData fetch from first mount (the
+  // heaviest payload in the app) and never refreshed, so badge and
+  // list disagreed (11 vs 18) and the whole leave section waited on
+  // that fetch before rendering anything. The badge fetch no longer
+  // blocks the page: children render at once, badge fills in.
+  const fetchPendingCount = async () => {
+    try {
+      const data = await gasRead({ action: 'getData', sheetName: 'Leave_Records' });
+      if (data.success) setPendingCount(countPendingLeaves(data.data || []));
+    } catch (error) {
+      console.error('Error fetching pending count:', error);
+    }
+  };
 
   useEffect(() => {
     const auth = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || "null");
-    if (!auth || auth.userRole !== 'management') { 
-      router.push('/login'); 
-      return; 
+    if (!auth || auth.userRole !== 'management') {
+      router.push('/login');
+      return;
     }
     setUser(auth);
     fetchPendingCount();
-  }, [router]);
-
-  const fetchPendingCount = async () => {
-    try {
-      const res = await fetch(WEB_APP_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'getInitialData' })
-      });
-      
-      const data = await res.json();
-      
-      if (data.success) {
-        const count = (data.leaves || []).filter(l => l.Status === 'Pending').length;
-        setPendingCount(count);
-      }
-    } catch (error) {
-      console.error('Error fetching pending count:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    const onPending = (e) => {
+      if (e && e.detail && typeof e.detail.count === 'number') setPendingCount(e.detail.count);
+    };
+    window.addEventListener(LEAVE_PENDING_EVENT, onPending);
+    return () => window.removeEventListener(LEAVE_PENDING_EVENT, onPending);
+  }, [router, pathname]);
 
   const tabs = [
     { id: 'approval', label: 'Review', path: '/management/leave/approval', badge: pendingCount },
@@ -50,18 +51,6 @@ export default function LeaveLayout({ children }) {
     { id: 'analysis', label: 'Analysis', path: '/management/leave/analysis' },
     { id: 'history', label: 'History', path: '/management/leave/history' }
   ];
-
-  if (loading) {
-    return (
-      <div className="h-screen flex flex-col items-center justify-center gap-3 bg-[#F0F9FF] px-6">
-        <div style={{ width:'100%', maxWidth:420, display:'flex', flexDirection:'column', gap:10 }}>
-          <SkBlock tone="light" h={56} br={24} />
-          <SkBlock tone="light" h={48} br={20} />
-          <SkBlock tone="light" h={120} br={20} />
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="bg-[#F0F9FF] font-black text-slate-950 h-screen flex flex-col overflow-hidden">

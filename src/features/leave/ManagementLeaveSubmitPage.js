@@ -4,6 +4,7 @@ import { useDebounce } from 'use-debounce';
 import useLeaveData from '@/hooks/useLeaveData';
 import { getDisplayName, getTodayMM, formatMMDate } from '@/features/leave/components/DateHelpers';
 import { WEB_APP_URL } from '@/lib/api';
+import { invalidateForWrite } from '@/lib/gasClient';
 import InfoTip from '@/components/common/InfoTip';
 import { calcLeaveDays, displayLeaveDays } from '@/lib/duration';
 import { readStoredUser } from '@/features/users/auth/authStorage';
@@ -219,6 +220,7 @@ export default function SubmitPage() {
       });
       const r = await res.json();
       if (r.success) {
+        invalidateForWrite('recordNote', { sheetName: 'Leave_Records' });
         alert('Submitted ✓');
         setOtherSel(null);
         setOtherSearchRaw('');

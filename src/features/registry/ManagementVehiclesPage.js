@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { gasRead, invalidateForWrite } from '@/lib/gasClient';
 import { personMatchFields } from '@/lib/personSearch';
 
 const VEHICLE_TYPES = ['School Bus', 'Private Car', 'Motorcycle', 'E-Bike', 'Bicycle'];
@@ -34,8 +35,8 @@ export default function ManagementVehiclesDashboard() {
     setLoading(true);
     try {
       const [vRes, initRes] = await Promise.all([
-        fetch(WEB_APP_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({ action: 'getVehicles' }) }).then(r => r.json()),
-        fetch(WEB_APP_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({ action: 'getInitialData' }) }).then(r => r.json())
+        gasRead({ action: 'getVehicles' }),
+        gasRead({ action: 'getInitialData' })
       ]);
       if (initRes.success) {
         const isActive = u => u.Status?.toString().toUpperCase() !== 'FALSE';
@@ -74,7 +75,7 @@ export default function ManagementVehiclesDashboard() {
     try {
       const res = await fetch(WEB_APP_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(payload) });
       const r = await res.json();
-      if (r.success) { showMsg(r.message); setIsModalOpen(false); fetchData(); } 
+      if (r.success) { invalidateForWrite('saveVehicle'); showMsg(r.message); setIsModalOpen(false); fetchData(); } 
       else showMsg(r.message || 'Error', 'error');
     } catch { showMsg('Network error', 'error'); }
     setSaving(false);
@@ -85,7 +86,7 @@ export default function ManagementVehiclesDashboard() {
     setLoading(true);
     try {
       const res = await fetch(WEB_APP_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({ action: 'deleteVehicle', userRole:'management', Reg_ID: regId }) });
-      if ((await res.json()).success) { showMsg('ဖျက်ပြီးပါပြီ'); fetchData(); } 
+      if ((await res.json()).success) { invalidateForWrite('deleteVehicle'); showMsg('ဖျက်ပြီးပါပြီ'); fetchData(); } 
       else showMsg('Error deleting', 'error');
     } catch {}
     setLoading(false);

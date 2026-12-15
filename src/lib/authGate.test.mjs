@@ -51,7 +51,7 @@ test('explicit rejection still clears and redirects to login', () => {
 });
 
 test('network throw is transient, not a logout', () => {
-  const attempt = src.slice(src.indexOf('const attempt = async'), src.indexOf('const validate = async'));
+  const attempt = src.slice(src.indexOf('const attemptOnce = async'), src.indexOf('const validate = async'));
   assert.ok(attempt.includes('catch (err)'));
   assert.ok(attempt.includes("return { kind: 'transient', result: null };"));
   assert.ok(!attempt.includes('clearStoredUser'));

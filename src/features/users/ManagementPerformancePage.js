@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { WEB_APP_URL } from '@/lib/api';
+import { gasRead } from '@/lib/gasClient';
 import { personMatchFields, directoryPersonFields, findDirectoryPerson } from '@/lib/personSearch';
 
 /* ==================== HELPER FUNCTIONS ==================== */
@@ -87,14 +87,11 @@ export default function MgtPerformanceHub() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [initRes, scoreRes, ptRes] = await Promise.all([
-        fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getInitialData' }) }),
-        fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getData', sheetName:'Exam_Records' }) }),
-        fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getData', sheetName:'House_Points' }) }),
+      const [init, score, pt] = await Promise.all([
+        gasRead({ action:'getInitialData' }),
+        gasRead({ action:'getData', sheetName:'Exam_Records' }),
+        gasRead({ action:'getData', sheetName:'House_Points' }),
       ]);
-      const init  = await initRes.json();
-      const score = await scoreRes.json();
-      const pt    = await ptRes.json();
 
       const students = init.students || [];
       const scoresData = score.data || [];

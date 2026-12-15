@@ -1,6 +1,8 @@
 "use client";
 import { CacheDB } from '@/lib/cache';
 import { WEB_APP_URL } from '@/lib/api';
+import { invalidateValidation, validationIdentity } from '@/lib/validationCache';
+import { clearGasCache } from '@/lib/gasClient';
 
 // The proxy-held session cookie is HttpOnly and is set/cleared ONLY by
 // the /api/gas proxy. Nothing in this file reads or writes it. The role
@@ -30,6 +32,15 @@ export function readStoredUser() {
 export function saveStoredUser(user, { remember = true } = {}) {
   if (typeof window === "undefined") return;
 
+  // Identity change (fresh login as someone else) must never inherit
+  // the previous user's validation cache or cached GAS payloads.
+  // Same-identity refresh (AuthGate) keeps both.
+  const previous = readStoredUser();
+  if (previous && validationIdentity(previous) !== validationIdentity(normalizeUser(user))) {
+    invalidateValidation();
+    clearGasCache();
+  }
+
   const normalized = normalizeUser(user);
   const serialized = JSON.stringify(normalized);
   const storage = remember ? window.localStorage : window.sessionStorage;
@@ -45,6 +56,8 @@ export function saveStoredUser(user, { remember = true } = {}) {
 // logoutEverywhere() can clear that. Call logoutEverywhere() on logout.
 export function clearStoredUser() {
   if (typeof window === "undefined") return; // session cookie untouched here
+  invalidateValidation();
+  clearGasCache();
 
   window.localStorage.removeItem(AUTH_STORAGE_KEY);
   window.sessionStorage.removeItem(AUTH_STORAGE_KEY);

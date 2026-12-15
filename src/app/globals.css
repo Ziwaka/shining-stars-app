@@ -757,3 +757,23 @@ main span.rounded-full:not([class*="w-"]) {
 @media print {
   .ss-page-enter { animation: none !important; }
 }
+
+/* ── Card-list grid (v1.00.16): leave review cards were full-width
+   on every screen, wasting tablet/desktop space. Phone stays one
+   column exactly as before; tablet 2, desktop 3, wide 4. ── */
+.ss-card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.ss-card-grid > .ss-card-grid-wide { grid-column: 1 / -1; }
+@media (min-width: 768px) {
+  .ss-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .ss-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1600px) {
+  .ss-card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

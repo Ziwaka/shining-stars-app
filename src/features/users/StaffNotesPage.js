@@ -2,6 +2,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { gasRead, invalidateForWrite } from '@/lib/gasClient';
 
 const MM_TZ = 'Asia/Yangon';
 const getTodayMM = () => {
@@ -114,8 +115,8 @@ export default function RegistryNotes() {
     setLoading(true);
     try {
       const [initRes, notesRes] = await Promise.all([
-        fetch(WEB_APP_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({ action: 'getInitialData' }) }).then(r => r.json()),
-        fetch(WEB_APP_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({ action: 'getData', sheetName: 'Student_Notes_Log' }) }).then(r => r.json())
+        gasRead({ action: 'getInitialData' }),
+        gasRead({ action: 'getData', sheetName: 'Student_Notes_Log' })
       ]);
       if (initRes.success) {
         const active = s => String(s.Status).toUpperCase() !== 'FALSE';
@@ -154,6 +155,7 @@ export default function RegistryNotes() {
       const res = await fetch(WEB_APP_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({ action: 'recordNote', sheetName: 'Student_Notes_Log', data: payload, userRole: user?.userRole||'staff', staffId: user?.Staff_ID||user?.username||'' }) });
       const r = await res.json();
       if (r.success) {
+        invalidateForWrite('recordNote', { sheetName: 'Student_Notes_Log' });
         showMsg('မှတ်တမ်း သိမ်းဆည်းပြီးပါပြီ');
         setForm(f => ({ ...f, Note: '' }));
         setSelectedStudent(null);

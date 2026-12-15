@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { invalidateForWrite } from '@/lib/gasClient';
 
 const PRESET_CATEGORIES = ['Technology & IT', 'Maintenance & Repair', 'Logistics & Transport', 'Stationery & Supplies', 'Food & Catering', 'Event Management', 'Consulting', 'Others'];
 const PRESET_GROUPS = ['Tier 1 (Strategic)', 'Tier 2 (Preferred)', 'Tier 3 (Standard)', 'One-time Vendor'];
@@ -68,7 +69,7 @@ export default function StaffVendorsDirectory() {
       const payload = { action: 'saveVendor', userRole:'staff', staffId: user?.Staff_ID||user?.username||'', ...form, Updated_By: user.Name || user.username };
       const res = await fetch(WEB_APP_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(payload) });
       const r = await res.json();
-      if (r.success) { showMsg(r.message); setIsModalOpen(false); fetchData(); } 
+      if (r.success) { invalidateForWrite('saveVendor'); showMsg(r.message); setIsModalOpen(false); fetchData(); } 
       else showMsg(r.message || 'Error', 'error');
     } catch { showMsg('Network error', 'error'); }
     setSaving(false);
@@ -79,7 +80,7 @@ export default function StaffVendorsDirectory() {
     setLoading(true);
     try {
       const res = await fetch(WEB_APP_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({ action: 'deleteVendor', userRole:'staff', staffId: user?.Staff_ID||user?.username||'', Vendor_ID: vid }) });
-      if ((await res.json()).success) { showMsg('ဖျက်ပြီးပါပြီ'); fetchData(); }
+      if ((await res.json()).success) { invalidateForWrite('deleteVendor'); showMsg('ဖျက်ပြီးပါပြီ'); fetchData(); }
     } catch {}
     setLoading(false);
   };

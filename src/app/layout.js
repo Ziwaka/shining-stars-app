@@ -24,13 +24,20 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
+        {/* PWA (v1.00.16): manifest + sized icons so installing to the
+            home screen shows the school logo (was: no manifest, and
+            apple-touch-icon pointed at the 400px logo.png). */}
         <title>Shining Stars</title>
         <meta name="application-name" content="Shining Stars" />
         <meta name="apple-mobile-web-app-title" content="Shining Stars" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <link rel="apple-touch-icon" href="/logo.png" />
-        <link rel="icon" href="/logo.png" />
+        <meta name="theme-color" content="#1e1b4b" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
       </head>
 
       <body className="antialiased bg-slate-50 text-slate-950 font-black">

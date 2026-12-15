@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.15';
+export const CURRENT_APP_VERSION = '1.00.16';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,25 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.16',
+    date: '2026-12-15',
+    changes: [
+      "အချက်အလက်များ ပိုမိုမြန်ဆန်စွာ တက်လာပါမည် — စာမျက်နှာကူးပြောင်းတိုင်း စောင့်ဆိုင်းရမှု လျော့နည်းသွားပါမည်",
+      "ယခင်ဖွင့်ပြီးသား အချက်အလက်များကို ပြန်လည်အသုံးပြုသောကြောင့် စာမျက်နှာများ ချက်ချင်းပေါ်လာပါမည်",
+      "ဖုန်းတွင် App ကို Home Screen ပေါ်တင်ထားပါက ကျောင်း Logo ပုံ မှန်ကန်စွာ ပေါ်လာပါမည်",
+      "ခွင့်တောင်းဆိုမှု စစ်ဆေးရန် ကတ်များကို Tablet တွင် ၂ ကော်လံ၊ Computer တွင် ၃–၄ ကော်လံဖြင့် ပြသပါမည်",
+      "အခြားကတ်စာရင်းများကိုလည်း မျက်နှာပြင်အကျယ်အလိုက် ကော်လံများ ခွဲ၍ ပြသပါမည်",
+      "Review ခလုတ်ပေါ်ရှိ အရေအတွက်နှင့် စောင့်ဆိုင်းနေသော ခွင့်စာရင်း အရေအတွက် ကိုက်ညီသွားပါမည်",
+      "Data now loads much faster — moving between pages no longer waits on a fresh server check every tap.",
+      "Information you just opened is reused, so pages you return to appear at once.",
+      "Installing the app to your phone home screen now shows the school logo correctly.",
+      "Leave review cards now use 2 columns on tablet and 3–4 columns on computer screens.",
+      "Other card lists also split into columns to match the screen width.",
+      "The number on the Review tab now matches the pending leave list count.",
+    ],
+    commits: [],
   },
   {
     version: '1.00.15',

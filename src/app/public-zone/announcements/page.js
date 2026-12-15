@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { WEB_APP_URL } from '@/lib/api';
+import { gasRead } from '@/lib/gasClient';
 
 export default function PublicAnnouncements() {
   const [items, setItems] = useState([]);
@@ -9,8 +9,7 @@ export default function PublicAnnouncements() {
   const [search, setSearch] = useState('');
 
   useEffect(() => {
-    fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getPublicData' }) })
-      .then(r => r.json()).then(d => {
+    gasRead({ action:'getPublicData' }).then(d => {
         if (d.success) setItems(d.announcements || []);
       }).catch(() => {}).finally(() => setLoading(false));
   }, []);

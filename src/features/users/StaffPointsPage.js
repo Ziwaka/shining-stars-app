@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { invalidateForWrite } from '@/lib/gasClient';
 import { personMatchFields } from '@/lib/personSearch';
 
 const S = {
@@ -109,7 +110,7 @@ export default function StaffHousePointsPage() {
       };
       const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload) });
       const r = await res.json();
-      if (r.success) { showMsg(r.message||'Points မှတ်တမ်းတင်ပြီး'); resetForm(); fetchAll(user); }
+      if (r.success) { invalidateForWrite('recordHousePoint'); showMsg(r.message||'Points မှတ်တမ်းတင်ပြီး'); resetForm(); fetchAll(user); }
       else showMsg(r.message||'Error','error');
     } catch { showMsg('Network error','error'); }
     setSaving(false);

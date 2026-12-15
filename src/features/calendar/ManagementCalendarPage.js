@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 // Canonical grade key (bare token) — same rule as GAS.
 import { normalizeGradeKey } from '@/lib/gradeKey';
 import { WEB_APP_URL } from '@/lib/api';
+import { invalidateForWrite } from '@/lib/gasClient';
 import InfoTip from '@/components/common/InfoTip';
 
 const S = {
@@ -267,6 +268,7 @@ export default function CalendarTimetablePage() {
       const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'saveEvent', ...eventForm, Created_By: user?.Name||user?.name||user?.username, userRole: 'management' }) });
       const r = await res.json();
       if (r.success) {
+        invalidateForWrite('saveEvent');
         showMsg(r.message);
         setShowEventForm(false);
         setEventForm({ Date:'', End_Date:'', Title:'', Type:'Holiday', Description:'', Target:'All', Color:'#fbbf24' });
@@ -281,7 +283,7 @@ export default function CalendarTimetablePage() {
     try {
       const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'deleteEvent', Date:e.Date, Title:e.Title, userRole: 'management' }) });
       const r = await res.json();
-      if (r.success) { showMsg(r.message); fetchAll(user); }
+      if (r.success) { invalidateForWrite('deleteEvent'); showMsg(r.message); fetchAll(user); }
     } catch {}
   };
 
@@ -311,7 +313,7 @@ export default function CalendarTimetablePage() {
         cells:allCells, Updated_By: user?.Name||user?.name||user?.username
       })});
       const r = await res.json();
-      if (r.success) { showMsg('Timetable သိမ်းပြီးပါပြီ ✓'); setEditMode(false); }
+      if (r.success) { invalidateForWrite('saveTimetable'); showMsg('Timetable သိမ်းပြီးပါပြီ ✓'); setEditMode(false); }
       else showMsg('မသိမ်းရပါ: '+(r.message||'GAS error'), 'error');
     } catch(err) { showMsg('Network error — '+err.message, 'error'); }
     setSaving(false);
@@ -323,6 +325,7 @@ export default function CalendarTimetablePage() {
       const snapshotCfg = JSON.parse(JSON.stringify(editCfg));
       const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'saveTimetableConfig', userRole:'management', ...snapshotCfg, periods_by_grade: snapshotCfg.periods_by_grade||{default: snapshotCfg.periods||[]} }) });
       const r = await res.json();
+      if (r && r.success) invalidateForWrite('saveTimetableConfig');
       if (!silent) setCfgSaving('ok');
       setTimeout(() => {
         setCfg(snapshotCfg); cfgRef.current = snapshotCfg; setCfgLoaded(true);

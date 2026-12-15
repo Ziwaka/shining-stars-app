@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { invalidateForWrite } from '@/lib/gasClient';
 import InfoTip from '@/components/common/InfoTip';
 import { personMatchFields } from '@/lib/personSearch';
 
@@ -84,6 +85,7 @@ export default function StaffPermissionsPage() {
       })});
       const r = await res.json();
       if (r.success) {
+        invalidateForWrite('updateStaffPermissions');
         showMsg('Saved ✓ — Staff re-login လုပ်မှ အကျိုးသက်ရောက်မည်');
         setStaff(prev => prev.map(s =>
           s.Staff_ID === selected.Staff_ID ? { ...s, ...perms, Status: status } : s

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL, GIDS } from '@/lib/api';
+import { gasRead } from '@/lib/gasClient';
 import { canViewStudentPII } from '@/lib/pii';
 import { personMatchFields } from '@/lib/personSearch';
 
@@ -85,17 +86,7 @@ export default function HostelResidentRegistryV2() {
       try {
         setLoading(true);
         
-        const res = await fetch(WEB_APP_URL, { 
-          method: 'POST', 
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ 
-            action: 'getData', 
-            targetGid: GIDS.STUDENT_DIR
-          }) 
-        });
-        
-        const text = await res.text();
-        const result = JSON.parse(text);
+        const result = await gasRead({ action: 'getData', targetGid: GIDS.STUDENT_DIR });
         
         if (result.success && Array.isArray(result.data)) {
           // Client hostel filter kept as defence-in-depth; projection drops
@@ -126,51 +117,23 @@ export default function HostelResidentRegistryV2() {
     const studentId = student['Enrollment No.'] || student['Student_ID'] || '';
     
     try {
-      // Fetch Exam Records
-      const examRes = await fetch(WEB_APP_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'getExamResults',
-          Student_ID: studentId
-        })
-      });
-      const examText = await examRes.text();
-      const examResult = JSON.parse(examText);
+      // Three independent reads in parallel (was sequential).
+      const [examResult, leaveResult, notesResult] = await Promise.all([
+        gasRead({ action: 'getExamResults', Student_ID: studentId }).catch(() => ({ success: false })),
+        gasRead({ action: 'getAttendance', studentId: studentId }).catch(() => ({ success: false })),
+        gasRead({ action: 'getAnalytics' }).catch(() => ({ success: false })),
+      ]);
       if (examResult.success) {
         setStudentExamRecords(examResult.data || []);
       }
-
-      // Fetch Leave Records
-      const leaveRes = await fetch(WEB_APP_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'getAttendance',
-          studentId: studentId
-        })
-      });
-      const leaveText = await leaveRes.text();
-      const leaveResult = JSON.parse(leaveText);
       if (leaveResult.success) {
-        const studentLeaves = (leaveResult.absentStudents || []).filter(l => 
+        const studentLeaves = (leaveResult.absentStudents || []).filter(l =>
           l.id === studentId || l.name === student['Name (ALL CAPITAL)']
         );
         setStudentLeaveRecords(studentLeaves);
       }
-
-      // Fetch Analytics for Notes
-      const notesRes = await fetch(WEB_APP_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'getAnalytics'
-        })
-      });
-      const notesText = await notesRes.text();
-      const notesResult = JSON.parse(notesText);
       if (notesResult.success) {
-        const studentNotes = (notesResult.recentNotes || []).filter(n => 
+        const studentNotes = (notesResult.recentNotes || []).filter(n =>
           n.Student_ID === studentId || n.Name === student['Name (ALL CAPITAL)']
         );
         setStudentNotes(studentNotes);

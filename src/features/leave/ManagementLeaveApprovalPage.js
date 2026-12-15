@@ -11,6 +11,7 @@ import { WEB_APP_URL } from '@/lib/api';
 import { useRouter } from 'next/navigation';
 import { clearStoredUser, readStoredUser } from '@/features/users/auth/authStorage';
 import { CacheDB } from '@/lib/cache';
+import { invalidateForWrite } from '@/lib/gasClient';
 
 const EDIT_LEAVE_TYPES = ['Casual Leave', 'Medical Leave', 'Emergency Leave', 'Personal Leave', 'Sick Leave', 'Funeral', 'Personal Affair'];
 const STATUS_STYLE = {
@@ -182,7 +183,7 @@ export default function ApprovalPage() {
       return { ok: false, message: 'Network Error', network: true };
     }
     if (r && (r.code === 'SESSION_REQUIRED' || r.code === 'FORBIDDEN')) { handleSessionExpiry(); return { expired: true }; }
-    if (r.success) return { ok: true };
+    if (r.success) { invalidateForWrite('updateLeave'); return { ok: true }; } // approve/reject/AWOL
     return { ok: false, message: r.message || 'Update failed' };
   };
 
@@ -221,7 +222,7 @@ const performLeaveActionFull = async (leave, status, remarkText) => {
     return { ok: false, message: 'Network Error', network: true };
   }
   if (r && (r.code === 'SESSION_REQUIRED' || r.code === 'FORBIDDEN')) { handleSessionExpiry(); return { expired: true }; }
-  if (r.success) return { ok: true, record: r.updatedRecord || null, skippedFields: r.skippedFields || [] };
+  if (r.success) { invalidateForWrite('updateLeave'); return { ok: true, record: r.updatedRecord || null, skippedFields: r.skippedFields || [] }; } // field edit // merge sequence
   return { ok: false, message: r.message || 'Update failed' };
 };
 
@@ -250,7 +251,7 @@ const performLeaveRecordEdit = async (payload) => {
     return { ok: false, message: 'Network Error', network: true };
   }
   if (r && (r.code === 'SESSION_REQUIRED' || r.code === 'FORBIDDEN')) { handleSessionExpiry(); return { expired: true }; }
-  if (r.success) return { ok: true, record: r.updatedRecord || null, skippedFields: r.skippedFields || [] };
+  if (r.success) { invalidateForWrite('updateLeave'); return { ok: true, record: r.updatedRecord || null, skippedFields: r.skippedFields || [] }; }
   return { ok: false, message: r.message || 'Update failed' };
 };
 
@@ -1492,12 +1493,12 @@ const performLeaveRecordEdit = async (payload) => {
       )}
 
       {dupView ? (
-        <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+        <div className="ss-card-grid" data-leave-review-grid="dup">
           {dupGroups.length === 0 && (
-            <p style={{ fontSize:14, color:'#64748b', textAlign:'center', padding:'40px 20px', background:'#fff', borderRadius:20, border:'2px dashed #e2e8f0', margin:0 }}>ထပ်နေသော ခွင့် မရှိပါ</p>
+            <p className="ss-card-grid-wide" style={{ fontSize:14, color:'#64748b', textAlign:'center', padding:'40px 20px', background:'#fff', borderRadius:20, border:'2px dashed #e2e8f0', margin:0 }}>ထပ်နေသော ခွင့် မရှိပါ</p>
           )}
           {reviewSearch.trim() && visibleDupGroups.length === 0 && dupGroups.length > 0 && (
-            <p style={{ fontSize:14, color:'#64748b', textAlign:'center', padding:'40px 20px', background:'#fff', borderRadius:20, border:'2px dashed #e2e8f0', margin:0 }}>မတွေ့ပါ</p>
+            <p className="ss-card-grid-wide" style={{ fontSize:14, color:'#64748b', textAlign:'center', padding:'40px 20px', background:'#fff', borderRadius:20, border:'2px dashed #e2e8f0', margin:0 }}>မတွေ့ပါ</p>
           )}
           {visibleDupGroups.map((group) => {
             const union = unionRangeOf(group.members);
@@ -1552,9 +1553,9 @@ const performLeaveRecordEdit = async (payload) => {
           <p style={{ fontSize:12, color:'#cbd5e1', marginTop:4 }}>Pending leave မရှိပါ</p>
         </div>
       ) : (
-        <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+        <div className="ss-card-grid" data-leave-review-grid="pending">
           {reviewSearch.trim() && visiblePending.length === 0 && pending.length > 0 && (
-            <p style={{ fontSize:14, color:'#64748b', textAlign:'center', padding:'40px 20px', background:'#fff', borderRadius:20, border:'2px dashed #e2e8f0', margin:0 }}>မတွေ့ပါ</p>
+            <p className="ss-card-grid-wide" style={{ fontSize:14, color:'#64748b', textAlign:'center', padding:'40px 20px', background:'#fff', borderRadius:20, border:'2px dashed #e2e8f0', margin:0 }}>မတွေ့ပါ</p>
           )}
           {visiblePending.map((l, i) => {
             const isChecked = selected.has(l._rowIndex);

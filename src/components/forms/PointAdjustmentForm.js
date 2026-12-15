@@ -1,6 +1,7 @@
 "use client";
 import { useState } from 'react';
 import { WEB_APP_URL } from '@/lib/api';
+import { invalidateForWrite } from '@/lib/gasClient';
 import InfoTip from '@/components/common/InfoTip';
 
 export default function PointAdjustmentForm({ originalRecord, staffName }) {
@@ -34,6 +35,7 @@ export default function PointAdjustmentForm({ originalRecord, staffName }) {
       const result = await res.json();
 
       if (result.success) {
+        invalidateForWrite('recordNote', { sheetName: 'Points_Adjustments' });
         setBtnState('success');
         setTimeout(() => setBtnState('idle'), 2000);
       } else {

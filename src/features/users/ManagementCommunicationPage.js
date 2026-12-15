@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { gasRead, invalidateForWrite } from '@/lib/gasClient';
 import InfoTip from '@/components/common/InfoTip';
 
 const S = {
@@ -46,8 +47,7 @@ export default function CommunicationPage() {
   const fetchAnn = async () => {
     setLoading(true);
     try {
-      const res = await fetch(WEB_APP_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'getAnnouncements' }) });
-      const r = await res.json();
+      const r = await gasRead({ action:'getAnnouncements' });
       if (r.success) setAnnouncements(r.data || []);
     } catch {}
     setLoading(false);
@@ -68,7 +68,7 @@ export default function CommunicationPage() {
         userRole: 'management',
       })});
       const r = await res.json();
-      if (r.success) { showMsg(r.message); setForm(EMPTY); fetchAnn(); setTab('list'); }
+      if (r.success) { invalidateForWrite('postAnnouncement'); showMsg(r.message); setForm(EMPTY); fetchAnn(); setTab('list'); }
       else showMsg(r.message || 'Error', 'error');
     } catch { showMsg('Network error', 'error'); }
     setSaving(false);
@@ -84,7 +84,7 @@ export default function CommunicationPage() {
         userRole: 'management',
       })});
       const r = await res.json();
-      if (r.success) { showMsg(r.message); fetchAnn(); }
+      if (r.success) { invalidateForWrite('deleteAnnouncement'); showMsg(r.message); fetchAnn(); }
       else showMsg(r.message || 'Error', 'error');
     } catch { showMsg('Network error', 'error'); }
     setDeleting(null);

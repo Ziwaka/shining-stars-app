@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { WEB_APP_URL } from '@/lib/api';
+import { gasRead } from '@/lib/gasClient';
 import { PROFILE_NOT_FOUND_MY, HOUSE_NOT_ASSIGNED_MY } from '@/lib/sessionProfile';
 
 /**
@@ -62,13 +62,8 @@ export default function StudentSchoolDashboard() {
 
       const fetchSheet = async (name) => {
         try {
-          const res = await fetch(WEB_APP_URL, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'getData', sheetName: name }),
-          });
-          const text = await res.text();
+          const json = await gasRead({ action: 'getData', sheetName: name });
           try {
-            const json = JSON.parse(text);
             if (json.success && Array.isArray(json.data)) {
                json.data = (json.data || []).map(obj => {
                   const cleanObj = {};
@@ -86,14 +81,15 @@ export default function StudentSchoolDashboard() {
       };
 
       try {
-        const dirRes = await fetchSheet("Student_Directory");
-        const ptsRes = await fetchSheet("House_Points");
-        const annRes = await fetchSheet("Announcements");
+        // Four independent reads in parallel (was sequential: four
+        // GAS round-trips back to back before anything rendered).
+        const [dirRes, ptsRes, annRes, cfgData] = await Promise.all([
+          fetchSheet("Student_Directory"),
+          fetchSheet("House_Points"),
+          fetchSheet("Announcements"),
+          gasRead({ action: 'getHouseConfig' }).catch(() => ({ success: false })),
+        ]);
         if (!annRes.success) setAnnsFailed(true);
-
-        // Fetch house config from System_Config via GAS
-        const cfgRes = await fetch(WEB_APP_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({ action: 'getHouseConfig' }) });
-        const cfgData = await cfgRes.json();
         const configHouseNames = cfgData.success && cfgData.houses?.length > 0
           ? cfgData.houses
           : ["အနော်ရထာ", "ကျန်စစ်သား", "ဘုရင့်နောင်", "အလောင်းဘုရား", "ဗန္ဓုလ"];

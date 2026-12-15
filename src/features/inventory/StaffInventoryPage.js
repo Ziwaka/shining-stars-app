@@ -5,6 +5,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { gasRead, invalidateForWrite } from '@/lib/gasClient';
 
 // ── Date Formatter ──────────────────────────────────────────────
 const fmtDate = (d) => {
@@ -297,12 +298,11 @@ export default function InventoryPage() {
 
     // ── 2. Load secondary data in background (non-blocking) ──
     try {
-      const [logRes,cfgRes,reqRes] = await Promise.all([
-        fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'getInventoryLog'})}),
-        fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'getInventoryConfig'})}),
-        fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'getPurchaseRequests'})}),
+      const [log,cfg,req] = await Promise.all([
+        gasRead({action:'getInventoryLog'}),
+        gasRead({action:'getInventoryConfig'}),
+        gasRead({action:'getPurchaseRequests'}),
       ]);
-      const log=await logRes.json(), cfg=await cfgRes.json(), req=await reqRes.json();
       if(log.success) setLogs(log.data||[]);
       if(cfg.success){ if(cfg.categories?.length) setInvCategories(cfg.categories); if(cfg.locations?.length) setInvLocations(cfg.locations); }
       if(req.success) setRequests(req.data||[]);
@@ -574,7 +574,7 @@ export default function InventoryPage() {
       const payload=isCat?{action:'saveInventoryConfig',categories:updated}:{action:'saveInventoryConfig',locations:updated};
       const res=await fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload)});
       const r=await res.json();
-      if(r.success){isCat?setInvCategories(updated):setInvLocations(updated);showMsg(`"${val}" ထည့်ပြီးပါပြီ ✓`);setConfigModal(null);setConfigNew('');}
+      if(r.success){invalidateForWrite('saveInventoryConfig');isCat?setInvCategories(updated):setInvLocations(updated);showMsg(`"${val}" ထည့်ပြီးပါပြီ ✓`);setConfigModal(null);setConfigNew('');}
       else showMsg(r.message||'Error','error');
     } catch{showMsg('Network error','error');}
     setConfigSaving(false);
@@ -587,7 +587,7 @@ export default function InventoryPage() {
       const payload=type==='category'?{action:'saveInventoryConfig',categories:updated}:{action:'saveInventoryConfig',locations:updated};
       const res=await fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload)});
       const r=await res.json();
-      if(r.success){type==='category'?setInvCategories(updated):setInvLocations(updated);showMsg(`"${val}" ဖျက်ပြီးပါပြီ`);}
+      if(r.success){invalidateForWrite('saveInventoryConfig');type==='category'?setInvCategories(updated):setInvLocations(updated);showMsg(`"${val}" ဖျက်ပြီးပါပြီ`);}
       else showMsg(r.message||'Error','error');
     } catch{showMsg('Network error','error');}
   };

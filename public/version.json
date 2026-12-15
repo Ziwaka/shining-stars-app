@@ -1,21 +1,19 @@
 {
-  "version": "1.00.15",
+  "version": "1.00.16",
   "changesMy": [
-    "ကတ်၊ ခလုတ်၊ ဖြည့်ရန်အကွက်၊ ဇယား၊ အမှတ်အသားလေးများနှင့် စာရင်းများကို တစ်ပုံစံတည်း လှပသပ်ရပ်စွာ ပြင်ထားပါသည်",
-    "ကတ်များ ကျစ်ကျစ်လစ်လစ် ဖြစ်လာပြီး မျက်နှာပြင်တစ်ချပ်တွင် အချက်အလက် ပိုမိုမြင်နိုင်ပါမည်",
-    "စာမျက်နှာတစ်ခုမှ တစ်ခုသို့ ကူးပြောင်းရာတွင် နူးညံ့ချောမွေ့စွာ ရွေ့လျားပြသပါမည်",
-    "ပေါ်လာသော Pop-up များလည်း နူးညံ့စွာ ပေါ်လာပါမည်",
-    "အချက်အလက်မရှိသေးသော နေရာများတွင် နေရာလွတ်ကြီးများ လျော့နည်းသွားပါမည်",
-    "ဖုန်းတွင် ဖြည့်ရန်အကွက်ကို နှိပ်လိုက်လျှင် မျက်နှာပြင် အလိုအလျောက် ကြီးမသွားတော့ပါ",
-    "စာမျက်နှာကူးပြောင်းစဉ် လိုင်းနှေးသွားပါက Log in သို့ ပြန်ရောက်သွားခြင်းမျိုး မဖြစ်တော့ပါ"
+    "အချက်အလက်များ ပိုမိုမြန်ဆန်စွာ တက်လာပါမည် — စာမျက်နှာကူးပြောင်းတိုင်း စောင့်ဆိုင်းရမှု လျော့နည်းသွားပါမည်",
+    "ယခင်ဖွင့်ပြီးသား အချက်အလက်များကို ပြန်လည်အသုံးပြုသောကြောင့် စာမျက်နှာများ ချက်ချင်းပေါ်လာပါမည်",
+    "ဖုန်းတွင် App ကို Home Screen ပေါ်တင်ထားပါက ကျောင်း Logo ပုံ မှန်ကန်စွာ ပေါ်လာပါမည်",
+    "ခွင့်တောင်းဆိုမှု စစ်ဆေးရန် ကတ်များကို Tablet တွင် ၂ ကော်လံ၊ Computer တွင် ၃–၄ ကော်လံဖြင့် ပြသပါမည်",
+    "အခြားကတ်စာရင်းများကိုလည်း မျက်နှာပြင်အကျယ်အလိုက် ကော်လံများ ခွဲ၍ ပြသပါမည်",
+    "Review ခလုတ်ပေါ်ရှိ အရေအတွက်နှင့် စောင့်ဆိုင်းနေသော ခွင့်စာရင်း အရေအတွက် ကိုက်ညီသွားပါမည်"
   ],
   "changesEn": [
-    "Cards, buttons, input fields, tables, badges and lists now share one polished design on every screen.",
-    "Cards are compact, so more information fits on each screen.",
-    "Moving from page to page now glides smoothly instead of jumping.",
-    "Pop-ups now appear with a soft, smooth motion.",
-    "Empty areas no longer leave large blank spaces.",
-    "Tapping an input field on a phone no longer zooms the screen in.",
-    "A slow connection while moving between pages no longer sends you back to the login screen."
+    "Data now loads much faster — moving between pages no longer waits on a fresh server check every tap.",
+    "Information you just opened is reused, so pages you return to appear at once.",
+    "Installing the app to your phone home screen now shows the school logo correctly.",
+    "Leave review cards now use 2 columns on tablet and 3–4 columns on computer screens.",
+    "Other card lists also split into columns to match the screen width.",
+    "The number on the Review tab now matches the pending leave list count."
   ]
 }

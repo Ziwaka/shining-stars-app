@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { invalidateForWrite } from '@/lib/gasClient';
 import { uploadToCloudinary } from '@/lib/cloudinary';
 
 const STATUS_COLORS = {
@@ -67,7 +68,7 @@ export default function StaffLostFoundPage() {
         Reported_By: user?.name, Reporter_Type: 'Staff'
       })});
       const r = await res.json();
-      if (r.success) { showMsg('တင်သွင်းပြီးပါပြီ'); fetchItems(); setForm(EMPTY_FORM); setTab('list'); }
+      if (r.success) { invalidateForWrite('submitLostFound'); showMsg('တင်သွင်းပြီးပါပြီ'); fetchItems(); setForm(EMPTY_FORM); setTab('list'); }
       else showMsg(r.message || 'Error', 'error');
     } catch { showMsg('Network error', 'error'); }
     setSaving(false);
@@ -81,7 +82,7 @@ export default function StaffLostFoundPage() {
         Claimed_By: status === 'Claimed' ? claimName : '', Note: ''
       })});
       const r = await res.json();
-      if (r.success) { showMsg('Update ပြီးပါပြီ'); fetchItems(); setSelected(null); setClaimName(''); }
+      if (r.success) { invalidateForWrite('updateLostFound'); showMsg('Update ပြီးပါပြီ'); fetchItems(); setSelected(null); setClaimName(''); }
       else showMsg(r.message || 'Error', 'error');
     } catch { showMsg('Network error', 'error'); }
     setSaving(false);
@@ -140,7 +141,7 @@ export default function StaffLostFoundPage() {
               </div>
             ) : filtered.length === 0 ? (
               <div className="text-center py-16 text-white/20 text-sm">No items found</div>
-            ) : filtered.map((item, i) => (
+            ) : (<div className="ss-card-grid">{filtered.map((item, i) => (
               <div key={i} className={`${card} p-4 cursor-pointer hover:border-white/20 transition-all`}
                 onClick={() => { setSelected(item); setClaimName(''); }}>
                 <div className="flex justify-between items-start mb-2">
@@ -158,7 +159,7 @@ export default function StaffLostFoundPage() {
                   {item.Photo_URL && <span className="" style={{fontSize:'10px', color:'#fbbf24'}}>📷 Photo</span>}
                 </div>
               </div>
-            ))}
+            ))}</div>)}
           </>
         )}
 

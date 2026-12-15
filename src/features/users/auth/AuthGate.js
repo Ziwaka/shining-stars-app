@@ -5,6 +5,11 @@ import { useRouter, usePathname } from "next/navigation";
 import { WEB_APP_URL } from "@/lib/api";
 import { hasPageAccess } from "@/lib/permissions";
 import { AUTH_STORAGE_KEY, clearStoredUser, getDefaultPathForRole, readStoredUser, saveStoredUser } from "./authStorage";
+import { getCachedValidation, setCachedValidation, invalidateValidation, validationIdentity } from "@/lib/validationCache";
+
+// One in-flight validation shared by every gate instance, so two
+// gates mounting together still make a single GAS call.
+let validationInFlight = null;
 
 export default function AuthGate({
   allowedRoles = [],
@@ -22,7 +27,9 @@ export default function AuthGate({
   // UX gate only: enforcement lives in the proxy session check plus GAS.
   // The stored user is never trusted on its own: validateSession is called
   // on mount and the SERVER role/permissions decide allowed/pageAllowed.
-  // Children render only after validation (fallback while validating).
+  // Children render only after validation (fallback while validating),
+  // except inside the 60s cache window where the last successful
+  // validation for the same identity is reused (validationCache.js).
   useEffect(() => {
     let cancelled = false;
     // One validateSession attempt. Returns { kind: 'ok', result } when
@@ -33,7 +40,12 @@ export default function AuthGate({
     // session: revalidating on every navigation otherwise turns one
     // slow GAS response into a bounce back to the login screen
     // (reported 2026-12-15: tapping Leave Hub returned to Log in).
-    const attempt = async () => {
+    const attempt = () => {
+      if (validationInFlight) return validationInFlight;
+      validationInFlight = attemptOnce().finally(() => { validationInFlight = null; });
+      return validationInFlight;
+    };
+    const attemptOnce = async () => {
       try {
         const res = await fetch(WEB_APP_URL, {
           method: 'POST',
@@ -57,8 +69,21 @@ export default function AuthGate({
         if (!cancelled) router.replace(redirectTo);
         return;
       }
-      let outcome = await attempt();
+      // 60s validation cache (v1.00.16): a successful validation for
+      // this same identity is reused, so page changes render at once
+      // instead of waiting on a GAS round-trip per tap. Explicit
+      // rejection invalidates below; transient failure is never
+      // cached; logout/identity change invalidate in authStorage.
+      const identity = validationIdentity(stored);
+      const cached = getCachedValidation(identity);
+      // Fixed window, never sliding: a cache hit must NOT refresh
+      // the timestamp, or navigating at least every 60s would reuse
+      // one validation forever and revocation could lag unboundedly
+      // in this UX gate. Only a network outcome re-stamps the cache.
+      let outcomeFromCache = !!cached;
+      let outcome = cached ? { kind: 'ok', result: cached } : await attempt();
       if (outcome.kind !== 'ok') {
+        outcomeFromCache = false;
         // One retry: a single slow/failed validation is not proof
         // the session is gone.
         await new Promise((resolve) => setTimeout(resolve, 800));
@@ -82,6 +107,7 @@ export default function AuthGate({
         return;
       }
       if (outcome.kind === 'rejected') {
+        invalidateValidation();
         clearStoredUser();
         router.replace(redirectTo);
         return;
@@ -90,6 +116,7 @@ export default function AuthGate({
       const serverUser = result.user || result.data || null;
       const serverRole = serverUser ? String(serverUser.userRole || serverUser.role || '').toLowerCase() : '';
       if (!serverRole) {
+        invalidateValidation();
         clearStoredUser();
         router.replace(redirectTo);
         return;
@@ -108,6 +135,7 @@ export default function AuthGate({
       const allowed = roles.length === 0 || roles.includes(serverRole);
       const pageAllowed = !checkPagePermission || hasPageAccess(serverUser, pathname);
       if (!allowed) {
+        invalidateValidation();
         clearStoredUser();
         router.replace(redirectTo);
         return;
@@ -118,6 +146,9 @@ export default function AuthGate({
       }
       // Refresh the stored user with validated permissions, keeping the
       // same storage (local vs session) the session was saved in.
+      if (!outcomeFromCache) {
+        setCachedValidation(validationIdentity(serverUser) || identity, result);
+      }
       const wasLocal = typeof window !== 'undefined' && !!window.localStorage.getItem(AUTH_STORAGE_KEY);
       saveStoredUser(serverUser, { remember: wasLocal });
       setUser(serverUser);

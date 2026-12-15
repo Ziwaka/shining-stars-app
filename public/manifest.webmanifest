@@ -1,0 +1,32 @@
+{
+  "background_color": "#a2a3ff",
+  "description": "Shining Stars - Ma Thwe Private High School portal",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "my",
+  "name": "Shining Stars - Ma Thwe (မသွယ်)",
+  "orientation": "portrait",
+  "scope": "/",
+  "short_name": "မသွယ်",
+  "start_url": "/",
+  "theme_color": "#1e1b4b"
+}

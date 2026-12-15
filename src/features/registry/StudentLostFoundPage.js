@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { invalidateForWrite } from '@/lib/gasClient';
 import InfoTip from '@/components/common/InfoTip';
 import { uploadToCloudinary } from '@/lib/cloudinary';
 
@@ -67,7 +68,7 @@ export default function StudentLostFoundPage() {
         Reported_By: user?.name, Reporter_Type: 'Student'
       })});
       const r = await res.json();
-      if (r.success) { showMsg('တင်သွင်းပြီးပါပြီ'); fetchItems(); setForm(EMPTY_FORM); setTab('list'); setFilter('Unclaimed'); }
+      if (r.success) { invalidateForWrite('submitLostFound'); showMsg('တင်သွင်းပြီးပါပြီ'); fetchItems(); setForm(EMPTY_FORM); setTab('list'); setFilter('Unclaimed'); }
       else showMsg(r.message || 'Error', 'error');
     } catch { showMsg('Network error', 'error'); }
     setSaving(false);
@@ -128,7 +129,7 @@ export default function StudentLostFoundPage() {
                 <p className="text-4xl mb-3">🔍</p>
                 <p className="text-white/20 text-sm">No items found</p>
               </div>
-            ) : filtered.map((item, i) => (
+            ) : (<div className="ss-card-grid">{filtered.map((item, i) => (
               <div key={i}
                 className="bg-white/5 border border-white/10 rounded-2xl p-4 cursor-pointer hover:border-white/20 transition-all active:scale-[0.98]"
                 onClick={() => setSelected(item)}>
@@ -153,7 +154,7 @@ export default function StudentLostFoundPage() {
                   </div>
                 </div>
               </div>
-            ))}
+            ))}</div>)}
           </>
         )}
 
