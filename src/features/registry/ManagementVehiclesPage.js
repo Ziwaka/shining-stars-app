@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import { gasRead, invalidateForWrite } from '@/lib/gasClient';
-import { personMatchFields } from '@/lib/personSearch';
+import { personMatchRow } from '@/lib/personSearch';
 
 const VEHICLE_TYPES = ['School Bus', 'Private Car', 'Motorcycle', 'E-Bike', 'Bicycle'];
 
@@ -106,7 +106,7 @@ export default function ManagementVehiclesDashboard() {
   };
 
   const personList = targetType === 'STAFF' ? registry.staff : registry.students;
-  const filteredPersons = personSearch.length >= 2 ? personList.filter(s => personMatchFields([s['Name (ALL CAPITAL)'], s.Name, s['အမည်'], s.Name_MM, s['Enrollment No.'], s.Staff_ID, s.Student_ID], personSearch)).slice(0, 5) : [];
+  const filteredPersons = personSearch.length >= 2 ? personList.filter(s => personMatchRow(s, personSearch)).slice(0, 5) /* v1.00.17: any field */ : [];
 
   const displayVehicles = vehicles.filter(v => {
     const matchType = filterType === 'ALL' || String(v.User_Type).toUpperCase() === filterType;
@@ -184,10 +184,10 @@ export default function ManagementVehiclesDashboard() {
 
           <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
             <p className="text-[10px] text-slate-400 uppercase tracking-widest mb-4">Vehicles By Grade (Students)</p>
-            <div className="flex items-end gap-2 h-24 overflow-x-auto pb-2">
+            <div className="flex items-end gap-2 h-24 pb-2">
               {Object.keys(vStats.grades).length === 0 ? <p className="text-xs text-slate-400 italic">No student vehicle records</p> : 
                 Object.entries(vStats.grades).sort().map(([g, c]) => (
-                <div key={g} className="flex-1 flex flex-col items-center justify-end min-w-[40px] group relative">
+                <div key={g} className="flex-1 flex flex-col items-center justify-end min-w-0 group relative">
                    <div className="opacity-0 group-hover:opacity-100 absolute bottom-full mb-1 bg-slate-800 text-white text-[10px] px-2 py-1 rounded">{c}</div>
                    <div className="w-full max-w-[24px] bg-indigo-500 rounded-t-md transition-all" style={{height: `${Math.max((c/maxGradeVal)*100, 10)}%`}}></div>
                    <p className="text-[10px] text-slate-500 mt-2 rotate-45">{g}</p>
@@ -259,7 +259,7 @@ export default function ManagementVehiclesDashboard() {
                        <button key={t} onClick={() => {setTargetType(t); setPersonSearch('');}} className={`flex-1 py-2 text-[10px] uppercase rounded-lg ${targetType === t ? 'bg-white shadow-sm text-slate-950' : 'text-slate-400'}`}>{t}</button>
                      ))}
                    </div>
-                   <input placeholder={`${targetType} Name or ID...`} value={personSearch} onChange={e => setPersonSearch(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-[#fbbf24]" />
+                   <input placeholder={`${targetType} — search anything...`} value={personSearch} onChange={e => setPersonSearch(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-[#fbbf24]" />
                    {filteredPersons.map((p, i) => (
                      <button key={i} onClick={() => setSelectedPerson(p)} className="w-full text-left bg-white border border-slate-200 p-3 rounded-xl hover:border-[#fbbf24] flex justify-between items-center">
                        <div><p className="text-sm">{p['Name (ALL CAPITAL)'] || p.Name}</p><p className="text-[10px] text-slate-400 uppercase mt-1">ID: {p['Enrollment No.'] || p.Staff_ID}</p></div>

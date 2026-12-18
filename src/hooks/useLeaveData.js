@@ -36,23 +36,51 @@ function projectLeaveRow(l) {
   };
 }
 function projectStudentRow(s) {
+  // v1.00.17 universal search: carry every searchable directory field
+  // (father/mother/guardian, previous school, phones, address, town,
+  // Registration No. ...) so leave surfaces match the same queries as
+  // the directory pages. Consumers are management leave pages; GAS
+  // already sent these fields in the payload, nothing new is fetched.
   return {
-    Student_ID: s.Student_ID, 'Enrollment No.': s['Enrollment No.'],
+    Student_ID: s.Student_ID, 'Student ID': s['Student ID'],
+    'Enrollment No.': s['Enrollment No.'], 'Enrollment Number': s['Enrollment Number'],
+    'Registration No.': s['Registration No.'], 'No.': s['No.'],
     Name: s.Name, 'Name (ALL CAPITAL)': s['Name (ALL CAPITAL)'],
-    'အမည်': s['အမည်'],
+    'အမည်': s['အမည်'], Name_MM: s.Name_MM, 'Name (MM)': s['Name (MM)'],
+    'မြန်မာအမည်': s['မြန်မာအမည်'], 'Myanmar Name': s['Myanmar Name'],
     Grade: s.Grade, Section: s.Section, Class: s.Class,
+    Class_Section: s.Class_Section, House: s.House, Steam: s.Steam, Stream: s.Stream,
     Status: s.Status, Phone: s.Phone, Email: s.Email,
-    Sex: s.Sex,
+    Sex: s.Sex, 'Date of Birth': s['Date of Birth'], DOB: s.DOB,
+    Religion: s.Religion, Nation: s.Nation, Nationality: s.Nationality, NRC: s.NRC,
     'School/Hostel': s['School/Hostel'], School_Hostel: s.School_Hostel,
+    "Father's Name": s["Father's Name"], "Father's Occupation": s["Father's Occupation"],
+    "Father's Phone": s["Father's Phone"],
+    "Mother's Name": s["Mother's Name"], "Mother's Occupation": s["Mother's Occupation"],
+    "Mother's Phone": s["Mother's Phone"],
+    "Guardian's Name": s["Guardian's Name"], "Guardian's Phone": s["Guardian's Phone"],
+    "Student's Phone": s["Student's Phone"], "Parents' Phone": s["Parents' Phone"],
+    'Transferred from': s['Transferred from'], 'Previous School': s['Previous School'],
+    Address: s.Address, 'Address & Street': s['Address & Street'],
+    'Ward/Quarter': s['Ward/Quarter'], Town: s.Town, 'Town/City': s['Town/City'],
+    'မြို့': s['မြို့'], 'တိုင်းဒေသကြီး': s['တိုင်းဒေသကြီး'],
+    'Join Date': s['Join Date'], Username: s.Username,
   };
 }
 function projectStaffRow(s) {
+  // v1.00.17 universal search (staff): carry every searchable staff
+  // field except credentials/salary (matcher also excludes those).
   return {
-    Staff_ID: s.Staff_ID, Name: s.Name,
+    Staff_ID: s.Staff_ID, Username: s.Username, Name: s.Name,
     'Name (ALL CAPITAL)': s['Name (ALL CAPITAL)'],
-    'အမည်': s['အမည်'], Name_MM: s.Name_MM,
-    Position: s.Position, Department: s.Department,
-    Phone: s.Phone, Email: s.Email, Status: s.Status,
+    'အမည်': s['အမည်'], Name_MM: s.Name_MM, 'Name (MM)': s['Name (MM)'],
+    'မြန်မာအမည်': s['မြန်မာအမည်'], Staff_Name: s.Staff_Name,
+    Position: s.Position, Department: s.Department, Role: s.Role,
+    Phone: s.Phone, Viber_Phone: s.Viber_Phone, Email: s.Email,
+    Emergency_Contact: s.Emergency_Contact, Address: s.Address,
+    Sex: s.Sex, Qualification: s.Qualification,
+    Part_Time_Full_Time: s.Part_Time_Full_Time, Join_Date: s.Join_Date,
+    Status: s.Status,
   };
 }
 

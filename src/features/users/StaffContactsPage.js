@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
-import { personMatchFields } from '@/lib/personSearch';
+import { personMatchRow } from '@/lib/personSearch';
 
 export default function StaffContacts() {
   const [groupedStaff, setGroupedStaff] = useState({});
@@ -71,7 +71,7 @@ export default function StaffContacts() {
           <div className="relative w-full md:w-96 shrink-0">
             <input 
               type="text" 
-              placeholder="Search by name..." 
+              placeholder="Search anything — name, position, phone, ID..." 
               className="w-full bg-white/10 border-2 border-white/20 text-white placeholder:text-white/60 font-bold p-4 pl-12 rounded-full outline-none focus:border-[#FFD700] transition-all"
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -83,7 +83,7 @@ export default function StaffContacts() {
       {/* 🌟 GROUPED CONTACTS 🌟 */}
       <div className="max-w-7xl mx-auto px-6 mt-10 space-y-12">
         {Object.entries(groupedStaff).map(([position, members]) => {
-          const filteredMembers = members.filter(m => personMatchFields([m.Name, m['Name (ALL CAPITAL)'], m['အမည်'], m.Name_MM, m.Staff_ID], search));
+          const filteredMembers = members.filter(m => personMatchRow(m, search)); // v1.00.17: any staff field
           if (filteredMembers.length === 0) return null;
 
           return (

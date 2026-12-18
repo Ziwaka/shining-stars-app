@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import { apiService } from '@/lib/api-service';
-import { norm, personMatchFields } from '@/lib/personSearch';
+import { norm, personMatchFields, universalRowFields } from '@/lib/personSearch';
 
 const VDAYS      = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const DAYS_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -158,14 +158,14 @@ export default function StaffTimetablePage() {
       const staffId = s.Staff_ID || s.ID || '';
       for (const display of [s['Name (ALL CAPITAL)'], s.Name, s.Staff_Name]) {
         const key = norm(display);
-        if (key && !map.has(key)) map.set(key, { myanmarName, staffId });
+        if (key && !map.has(key)) map.set(key, { myanmarName, staffId, row: s }); // v1.00.17: row for universal teacher search
       }
     }
     return map;
   }, [staffDir]);
   const filtered = allTeachers.filter((t) => {
     const entry = teacherDir.get(norm(t));
-    return personMatchFields([t, entry?.myanmarName, entry?.staffId], cmpSearch);
+    return personMatchFields([t, entry?.myanmarName, entry?.staffId, ...universalRowFields(entry?.row)], cmpSearch);
   });
 
   const handlePrint=()=>{
@@ -254,7 +254,7 @@ export default function StaffTimetablePage() {
           <div style={{...S.card,padding:'14px 16px'}}>
             <p style={{...S.label,margin:'0 0 10px'}}>🔍 ဆရာ နှိုင်းယှဉ်ကြည့်ရန်</p>
             <div style={{display:'flex',gap:8}}>
-              <input value={cmpSearch} onChange={e=>setCmpSearch(e.target.value)} placeholder="ဆရာ အမည် ရှာပါ…"
+              <input value={cmpSearch} onChange={e=>setCmpSearch(e.target.value)} placeholder="ဆရာ — ဘာအချက်အလက်ရိုက်ရိုက် ရှာပါ…"
                 style={{flex:1,background:'rgba(255,255,255,0.06)',border:'1px solid rgba(255,255,255,0.1)',borderRadius:10,padding:'10px 14px',color:'#f1f5f9',fontSize:14,outline:'none'}}/>
               {cmpTeacher&&<button onClick={()=>{setCmpTeacher('');setCmpSearch('');}} style={{background:'rgba(239,68,68,0.15)',border:'1px solid rgba(239,68,68,0.25)',color:'#fca5a5',borderRadius:10,padding:'0 14px',fontSize:13,cursor:'pointer',fontWeight:700}}>✕</button>}
             </div>
@@ -284,7 +284,7 @@ export default function StaffTimetablePage() {
           </div>
 
           {/* ── Day tabs ── */}
-          <div style={{display:'flex',gap:6,overflowX:'auto',paddingBottom:2,scrollbarWidth:'none'}}>
+          <div style={{display:'flex',gap:6,flexWrap:'wrap',paddingBottom:2}}>
             {allDays.map(day=>{
               const isT=day===todayDay, isS=day===selDay, hasMe=myDays.has(day);
               return(

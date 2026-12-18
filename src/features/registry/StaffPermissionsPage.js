@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import { invalidateForWrite } from '@/lib/gasClient';
 import InfoTip from '@/components/common/InfoTip';
-import { personMatchFields } from '@/lib/personSearch';
+import { personMatchRow } from '@/lib/personSearch';
 
 // Can_Manage_Staff is a real GAS column (03 getPermCols).
 // Can_View_Performance_Hub is added to GAS getPermCols() by split 1
@@ -104,7 +104,7 @@ export default function StaffPermissionsPage() {
 
   const filtered = staff.filter(s => {
     if (!search) return true;
-    return personMatchFields([s.Name, s['Name (ALL CAPITAL)'], s['အမည်'], s.Name_MM, s.Staff_ID], search);
+    return personMatchRow(s, search); // v1.00.17: any staff field
   });
 
   const permCount = s => PERMISSIONS.filter(({ key }) => toBool(s[key])).length;
@@ -156,7 +156,7 @@ export default function StaffPermissionsPage() {
           ) : !selected ? (
             /* ── Staff list ── */
             <>
-              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="🔍 Staff ရှာပါ…"
+              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="🔍 ဘာအချက်အလက်ရိုက်ရိုက် Staff ရှာပါ…"
                 style={{ width:'100%', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:12, padding:'11px 14px', color:'#f1f5f9', fontSize:14, outline:'none' }}/>
               <p style={{ fontSize:11, color:'rgba(255,255,255,0.25)', margin:0 }}>{filtered.length} staff members</p>
 

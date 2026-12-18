@@ -824,7 +824,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                   style={{...S.input,paddingLeft:'34px'}}/>
               </div>
 
-              <div style={{display:'flex',gap:'6px',overflowX:'auto',marginBottom:'8px'}}>
+              <div style={{display:'flex',gap:'6px',flexWrap:'wrap',marginBottom:'8px'}}>
                 {['All','Expense','Capital','Tool'].map(t=>(
                   <button key={t} onClick={()=>setTypeFilter(t)}
                     style={{background:typeFilter===t?(t==='All'?'#fbbf24':TYPE_COLOR[t]||'#fbbf24'):'rgba(255,255,255,0.05)',color:typeFilter===t?'#09080f':'rgba(255,255,255,0.4)',border:'none',borderRadius:'9px',padding:'6px 12px',fontSize:'10px',fontWeight:900,cursor:'pointer',whiteSpace:'nowrap',flexShrink:0}}>
@@ -960,7 +960,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
 
           {tab==='requests'&&(
             <div style={{animation:'fadeIn 0.2s ease'}}>
-              <div style={{display:'flex',gap:'6px',marginBottom:'12px',overflowX:'auto'}}>
+              <div style={{display:'flex',gap:'6px',marginBottom:'12px',flexWrap:'wrap'}}>
                 {REQ_STATUSES.map(s=>(
                   <button key={s} onClick={()=>setReqStatus(s)}
                     style={{background:reqStatus===s?'#fbbf24':'rgba(255,255,255,0.05)',color:reqStatus===s?'#09080f':'rgba(255,255,255,0.4)',border:'none',borderRadius:'9px',padding:'6px 14px',fontSize:'10px',fontWeight:900,cursor:'pointer',whiteSpace:'nowrap',flexShrink:0}}>
@@ -1024,7 +1024,7 @@ ${expiring.map(i=>`<tr><td>${i.Item_Name}</td><td>${i.Serial_No||'—'}</td><td>
                 <span style={{position:'absolute',left:'12px',top:'50%',transform:'translateY(-50%)',fontSize:'14px',opacity:0.4}}>🔍</span>
                 <input value={logSearch} onChange={e=>setLogSearch(e.target.value)} placeholder="Search by item or person…" style={{...S.input,paddingLeft:'34px'}}/>
               </div>
-              <div style={{display:'flex',gap:'6px',overflowX:'auto',marginBottom:'8px'}}>
+              <div style={{display:'flex',gap:'6px',flexWrap:'wrap',marginBottom:'8px'}}>
                 {['All',...LOG_ACTIONS].map(a=>(
                   <button key={a} onClick={()=>setLogAction(a)}
                     style={{background:logAction===a?'#fbbf24':'rgba(255,255,255,0.05)',color:logAction===a?'#09080f':'rgba(255,255,255,0.4)',border:'none',borderRadius:'9px',padding:'6px 11px',fontSize:'10px',fontWeight:900,cursor:'pointer',whiteSpace:'nowrap',flexShrink:0}}>

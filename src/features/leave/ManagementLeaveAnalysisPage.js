@@ -575,7 +575,7 @@ export default function AnalysisPage() {
         <input
           value={historySearchRaw}
           onChange={e => setHistorySearchRaw(e.target.value)}
-          placeholder="မြန်မာ / English / ID နဲ့ ရှာပါ..."
+          placeholder="ဘာအချက်အလက်ရိုက်ရိုက် ရှာပါ — အမည်၊ မိဘ၊ ဖုန်း၊ ကျောင်း၊ ID..."
           className="w-full bg-slate-50 border border-slate-200 rounded-full px-5 py-3 text-sm font-bold outline-none focus:ring-2 focus:ring-sky-200 transition-all mb-4"
         />
 
@@ -696,7 +696,7 @@ export default function AnalysisPage() {
           </span>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-6 mb-4 no-scrollbar">
+        <div className="flex flex-wrap gap-2 pb-6 mb-4">
           {watchTabs.map(f => (
             <button
               key={f.id}

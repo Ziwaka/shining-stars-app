@@ -3,6 +3,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import { gasRead, invalidateForWrite } from '@/lib/gasClient';
+import { personMatchRow } from '@/lib/personSearch';
 
 const MM_TZ = 'Asia/Yangon';
 const getTodayMM = () => {
@@ -33,56 +34,9 @@ const formatDateDisplay = (d) => {
   return formatMMDate(d);
 };
 
-// ═══════════════════════════════════════════════════════════
-// ★ SEARCH HELPERS
-// ═══════════════════════════════════════════════════════════
-
-// NFC normalize + lowercase + trim
-const norm = (s) => {
-  if (s === null || s === undefined) return '';
-  try { return String(s).normalize('NFC').trim().toLowerCase(); }
-  catch (e) { return String(s).trim().toLowerCase(); }
-};
-
-// Myanmar combining marks ဖြုတ် — Zawgyi/Unicode ရောနှောမှုကို ကာကွယ်
-const stripMarks = (s) => {
-  if (!s) return '';
-  try {
-    return String(s)
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[\u102B-\u103E\u103A-\u103F]/g, '')
-      .trim()
-      .toLowerCase();
-  } catch (e) { return String(s).trim().toLowerCase(); }
-};
-
-// ★ Student ရဲ့ ရှာလို့ရတဲ့ field အားလုံး — pre-compute
-const buildSearchIndex = (s) => {
-  const fields = [
-    s['အမည်'],                    // ← ★ အဓိက fix
-    s['Name (ALL CAPITAL)'],
-    s['Name'],
-    s['name'],
-    s['Name_MM'],
-    s['Name (MM)'],
-    s['မြန်မာအမည်'],
-    s['Myanmar Name'],
-    s['Enrollment No.'],
-    s['Enrollment Number'],
-    s['Student_ID'],
-    s['Student ID'],
-    s['Registration No.'],
-  ].filter(Boolean);
-
-  const normParts = fields.map(norm);
-  const stripParts = fields.map(stripMarks);
-
-  return {
-    combined: normParts.join(' '),
-    combinedStripped: stripParts.join(' '),
-  };
-};
+// v1.00.17 universal search: shared matcher over every field in the
+// loaded student row — father/mother, previous school, phone,
+// address, Registration No. included. No local field list to drift.
 
 const CATEGORIES = [
   { id: 'Discipline', nameEn: 'Discipline', nameMm: 'စည်းကမ်းပိုင်း', icon: '⚖️', color: 'text-rose-600', bg: 'bg-rose-50' },
@@ -131,10 +85,7 @@ export default function RegistryNotes() {
 
   const showMsg = (text, type = 'success') => { setMsg({ text, type }); setTimeout(() => setMsg(null), 3000); };
 
-  // ★ Pre-index students — 788 students အတွက် performance ကောင်း
-  const indexedStudents = useMemo(() => {
-    return students.map(s => ({ student: s, index: buildSearchIndex(s) }));
-  }, [students]);
+
 
   const handleSave = async () => {
     if (!selectedStudent) return showMsg('ကျောင်းသား ရွေးချယ်ရန် လိုအပ်ပါသည်', 'error');
@@ -173,19 +124,15 @@ export default function RegistryNotes() {
     const q = studentSearch.trim();
     if (q.length < 1) return [];
     
-    const qNorm = norm(q);
-    const qStripped = stripMarks(q);
-    
     const results = [];
-    for (const item of indexedStudents) {
-      const { combined, combinedStripped } = item.index;
-      if (combined.includes(qNorm) || combinedStripped.includes(qStripped)) {
-        results.push(item.student);
+    for (const student of students) {
+      if (personMatchRow(student, q)) {
+        results.push(student);
         if (results.length >= 10) break;
       }
     }
     return results;
-  }, [studentSearch, indexedStudents]);
+  }, [studentSearch, students]);
 
   return (
     <div className="h-screen flex flex-col bg-[#F8FAFC] font-black text-slate-900 overflow-hidden">
@@ -220,7 +167,7 @@ export default function RegistryNotes() {
                         <input 
                           value={studentSearch} 
                           onChange={e => setStudentSearch(e.target.value)} 
-                          placeholder="မြန်မာ / English / ID နဲ့ ရှာပါ..." 
+                          placeholder="ဘာအချက်အလက်ရိုက်ရိုက် ရှာပါ — အမည်၊ မိဘ၊ ဖုန်း၊ ကျောင်း၊ ID..." 
                           className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-10 pr-4 py-3.5 text-sm outline-none focus:border-[#fbbf24] focus:ring-2 focus:ring-amber-100 focus:bg-white transition-all" 
                         />
                         {filteredStudents.length > 0 && (

@@ -8,51 +8,13 @@ import { invalidateForWrite } from '@/lib/gasClient';
 import InfoTip from '@/components/common/InfoTip';
 import { calcLeaveDays, displayLeaveDays } from '@/lib/duration';
 import { readStoredUser } from '@/features/users/auth/authStorage';
+import { personMatchRow } from '@/lib/personSearch';
 
 const LEAVE_DEFAULTS = ['Casual Leave', 'Medical Leave', 'Emergency Leave', 'Personal Leave', 'Sick Leave', 'Funeral', 'Personal Affair'];
 
-// ═══════════════════════════════════════════════════════════
-// ★ SEARCH HELPERS — Myanmar + English + ID
-// ═══════════════════════════════════════════════════════════
-const norm = (s) => {
-  if (s === null || s === undefined) return '';
-  try { return String(s).normalize('NFC').trim().toLowerCase(); }
-  catch (e) { return String(s).trim().toLowerCase(); }
-};
-
-const stripMarks = (s) => {
-  if (!s) return '';
-  try {
-    return String(s)
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[\u102B-\u103E\u103A-\u103F]/g, '')
-      .trim()
-      .toLowerCase();
-  } catch (e) { return String(s).trim().toLowerCase(); }
-};
-
-// ★ Student/Staff ရဲ့ ရှာလို့ရတဲ့ field အားလုံး စု
-const buildSearchFields = (s) => {
-  return [
-    s['အမည်'],                    // ← ★ Myanmar name (Student_Directory)
-    s['Name (ALL CAPITAL)'],       // English
-    s['Name'],
-    s['name'],
-    s['Staff_Name'],
-    s['Name_MM'],
-    s['Name (MM)'],
-    s['မြန်မာအမည်'],
-    s['Myanmar Name'],
-    s['Enrollment No.'],
-    s['Enrollment Number'],
-    s['Student_ID'],
-    s['Student ID'],
-    s['Staff_ID'],
-    s['ID'],
-  ].filter(Boolean);
-};
-
+// v1.00.17 universal search: shared matcher over every field in the
+// loaded (projected) row — father/mother, previous school, phone,
+// address, Registration No. included. No local field list to drift.
 // ★ Myan + Eng name ကို ပြဖို့ — display helper
 const getMyanName = (s) => s['အမည်'] || s['Name_MM'] || s['Name (MM)'] || s['မြန်မာအမည်'] || '';
 const getEngName = (s) => s['Name (ALL CAPITAL)'] || s['Name'] || s['name'] || s['Staff_Name'] || '';
@@ -97,16 +59,9 @@ export default function SubmitPage() {
     const list = otherTarget === 'STAFF' ? allStaff : allStudents;
     if (!otherSearch.trim()) return [];
 
-    const qNorm = norm(otherSearch);
-    const qStripped = stripMarks(otherSearch);
-
     const results = [];
     for (const s of list) {
-      const fields = buildSearchFields(s);
-      const combined = fields.map(norm).join(' ');
-      const combinedStripped = fields.map(stripMarks).join(' ');
-
-      if (combined.includes(qNorm) || combinedStripped.includes(qStripped)) {
+      if (personMatchRow(s, otherSearch)) {
         results.push(s);
         if (results.length >= 20) break;  // performance limit
       }
@@ -275,7 +230,7 @@ export default function SubmitPage() {
             <input
               value={otherSearchRaw}
               onChange={e => setOtherSearchRaw(e.target.value)}
-              placeholder="မြန်မာ / English / ID နဲ့ ရှာပါ..."
+              placeholder="ဘာအချက်အလက်ရိုက်ရိုက် ရှာပါ — အမည်၊ မိဘ၊ ဖုန်း၊ ကျောင်း၊ ID..."
               className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:ring-2 focus:ring-amber-200"
             />
             {filteredOther.length > 0 && (

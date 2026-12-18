@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import { gasRead, invalidateForWrite } from '@/lib/gasClient';
 import { calcLeaveDays, displayLeaveDays } from '@/lib/duration';
-import { personMatchFields, personSearchFields } from '@/lib/personSearch';
+import { personMatchFields, nameIdFields } from '@/lib/personSearch';
 
 const S = {
   page: { display:'flex', flexDirection:'column', height:'100dvh', overflow:'hidden', background:'#0f0a1e', color:'#fff', fontFamily:'system-ui,sans-serif' },
@@ -236,7 +236,7 @@ export default function StaffMyLeavePage() {
 
   const otherList = otherTarget==='STAFF' ? allStaff : allStudents;
   const filteredOther = otherSearch.length >= 2
-    ? otherList.filter(s => personMatchFields(personSearchFields(s), otherSearch)).slice(0,8)
+    ? otherList.filter(s => personMatchFields(nameIdFields(s), otherSearch)).slice(0,8) // student role: name/ID only, no universal PII search
     : [];
 
   const leaveOpts = leaveTypes.length > 0 ? leaveTypes.map(t=>t.type) : LEAVE_DEFAULTS;
@@ -308,7 +308,7 @@ export default function StaffMyLeavePage() {
         </div>
       )}
 
-      <div style={{display:'flex',gap:'6px',padding:'12px 16px 8px',overflowX:'auto'}}>
+      <div style={{display:'flex',gap:'6px',padding:'12px 16px 8px',flexWrap:'wrap'}}>
         {[
           {id:'balance', label:'📊 Balance'},
           {id:'apply',   label:'📝 My Leave'},

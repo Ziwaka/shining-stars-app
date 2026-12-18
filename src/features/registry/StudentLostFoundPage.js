@@ -111,7 +111,7 @@ export default function StudentLostFoundPage() {
               <p className="text-amber-400/80 font-black uppercase tracking-wider" style={{fontSize:'10px'}}>ကြည့်ရှုနည်း<InfoTip text="ပစ္စည်းပျောက်ဆုံးသွားရင် ဒီမှာ ကြည့်ရှုပါ။ တွေ့မည်ဆိုရင် Staff ထံ claim လုပ်ပါ။" /></p>
             </div>
 
-            <div className="flex gap-2 overflow-x-auto scrollbar-none py-1">
+            <div className="flex flex-wrap gap-2 py-1">
               {['Unclaimed','All','Claimed'].map(s => (
                 <button key={s} onClick={() => setFilter(s)}
                   className={`flex-shrink-0 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all ${filter===s?'bg-white/20 text-white':'text-white/30'}`}>

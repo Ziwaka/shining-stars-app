@@ -164,7 +164,7 @@ export default function StudentTimetablePage() {
               <div style={{ textAlign:'center', padding:'24px 0', color:'rgba(255,255,255,0.4)', fontSize:'12px', fontWeight:700 }}>အချိန်ဇယား ထုတ်ပြန်ထားခြင်း မရှိသေးပါ</div>
             )}
             {/* Day selector (shown with the honest no-timetable banner above when empty) */}
-            <div style={{ display:'flex', gap:'6px', overflowX:'auto', paddingBottom:'4px' }}>
+            <div style={{ display:'flex', gap:'6px', flexWrap:'wrap', paddingBottom:'4px' }}>
               {activeDays.map(day => {
                 const isToday = day === todayDay;
                 const isSel   = day === selDay;

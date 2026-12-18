@@ -89,7 +89,7 @@ export default function HistoryPage() {
       {/* Filter Bar */}
       <div className="flex flex-wrap gap-2 mb-4 ss-history-filter">
         <input
-          placeholder="Search by name..."
+          placeholder="Search anything — name, parent, phone, school, ID..."
           value={histSearchRaw}
           onChange={e => setHistSearchRaw(e.target.value)}
           className="flex-1 min-w-[200px] bg-white border border-slate-200 rounded-full px-4 py-3 text-sm font-bold outline-none focus:ring-2 focus:ring-amber-200"

@@ -430,7 +430,7 @@ export default function MgtPerformanceHub() {
               <option value="Medium" style={{ background:'#1a1030', color:'#fff' }}>Medium (40-70%)</option>
               <option value="Strong" style={{ background:'#1a1030', color:'#fff' }}>Strong (&gt;70%)</option>
             </select>
-            <input type="text" placeholder="Search name..." value={searchName} onChange={e => setSearchName(e.target.value)} style={S.input} />
+            <input type="text" placeholder="Search anything — name, parent, phone, school, ID..." value={searchName} onChange={e => setSearchName(e.target.value)} style={S.input} />
           </>
         )}
         {tab === 'bysubject' && selectedGrade !== 'All' && (

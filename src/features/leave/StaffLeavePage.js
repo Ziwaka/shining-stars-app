@@ -497,7 +497,7 @@ export default function StaffLeave() {
       <div style={S.body}>
         <div style={{maxWidth:'600px',margin:'0 auto',padding:'16px',display:'flex',flexDirection:'column',gap:'12px'}}>
 
-          <div style={{display:'flex',gap:'6px',overflowX:'auto',paddingBottom:'8px'}}>
+          <div style={{display:'flex',gap:'6px',flexWrap:'wrap',paddingBottom:'8px'}}>
             <button onClick={()=>setView('NEW')}     style={view==='NEW'     ?S.tabOn:S.tabOff}>✏️ New</button>
             <button onClick={()=>setView('PENDING')} style={view==='PENDING' ?S.tabOn:S.tabOff}>⏳ Pending ({registry.pending.length})</button>
             <button onClick={()=>setView('HISTORY')} style={view==='HISTORY' ?S.tabOn:S.tabOff}>📋 History</button>
@@ -525,8 +525,8 @@ export default function StaffLeave() {
                 ))}
               </div>
               <div style={S.card}>
-                <label style={S.label}>နာမည် သို့ ID ရှာပါ</label>
-                <input value={searchRaw} onChange={e=>setSearchRaw(e.target.value)} placeholder={target==='STUDENT'?'ကျောင်းသားနာမည် သို့ ID...':'ဝန်ထမ်းနာမည် သို့ ID...'} style={S.input}/>
+                <label style={S.label}>ဘာအချက်အလက်ရိုက်ရိုက် ရှာပါ</label>
+                <input value={searchRaw} onChange={e=>setSearchRaw(e.target.value)} placeholder={target==='STUDENT'?'ကျောင်းသား — အမည်၊ မိဘ၊ ဖုန်း၊ ကျောင်း၊ ID...':'ဝန်ထမ်း — အမည်၊ ရာထူး၊ ဖုန်း၊ ID...'} style={S.input}/>
                 {filtered.length>0&&(
                   <div style={{marginTop:'8px',display:'flex',flexDirection:'column',gap:'6px',maxHeight:'300px',overflowY:'auto'}}>
                     {filtered.map((u,i)=>(
@@ -726,7 +726,7 @@ export default function StaffLeave() {
           {view==='HISTORY' && (
             <div style={{display:'flex',flexDirection:'column',gap:'12px'}}>
               <div style={{display:'flex',gap:'8px',marginBottom:'4px',flexWrap:'wrap'}}>
-                <input placeholder="Search name..." value={histSearch} onChange={e=>setHistSearch(e.target.value)} style={{...S.input, flex:1, minWidth:'150px', background:'#fff', border:'1px solid #cbd5e1'}} />
+                <input placeholder="Search anything — name, parent, phone, school, ID..." value={histSearch} onChange={e=>setHistSearch(e.target.value)} style={{...S.input, flex:1, minWidth:'150px', background:'#fff', border:'1px solid #cbd5e1'}} />
                 <select value={histFilter} onChange={e=>setHistFilter(e.target.value)} style={{...S.select, width:'auto', background:'#fff', border:'1px solid #cbd5e1'}}>
                   <option value="ALL">All Roles</option><option value="STUDENT">Students</option><option value="STAFF">Staff</option>
                 </select>

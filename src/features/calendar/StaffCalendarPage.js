@@ -208,7 +208,7 @@ export default function CalendarTimetablePage() {
         </div>
       )}
 
-      <div style={{display:'flex',gap:'6px',padding:'12px 16px 8px',overflowX:'auto'}}>
+      <div style={{display:'flex',gap:'6px',padding:'12px 16px 8px',flexWrap:'wrap'}}>
         {MAIN_TABS.map(t=><button key={t.id} onClick={()=>setTab(t.id)} style={tab===t.id?S.tabOn:S.tabOff}>{t.label}</button>)}
       </div>
 

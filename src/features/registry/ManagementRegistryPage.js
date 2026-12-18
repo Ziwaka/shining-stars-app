@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import { gasRead, invalidateForWrite } from '@/lib/gasClient';
 import InfoTip from '@/components/common/InfoTip';
-import { personMatchFields } from '@/lib/personSearch';
+import { personMatchRow } from '@/lib/personSearch';
 import { clearStoredUser } from '@/features/users/auth';
 import { getTodayMM } from '@/lib/dateUtils';
 import { uploadToCloudinary, getPhotoUrl } from '@/lib/cloudinary';
@@ -146,7 +146,7 @@ export default function RegistryPage() {
       }
       if (!q) return true;
       // Search in English name, Myanmar name, each ID field separately, Position
-      return personMatchFields([item['Name (ALL CAPITAL)'], item.Name, item['အမည်'], item['Enrollment No.'], item.Student_ID, item.Staff_ID, item.Username, item.Position], search);
+      return personMatchRow(item, search); // v1.00.17: any field in the loaded row
     });
   };
 
@@ -371,7 +371,7 @@ export default function RegistryPage() {
         </div>
 
         <div style={{ display:'flex', gap:8, marginBottom:12, flexWrap:'wrap' }}>
-          <input style={{ ...S.input, flex:'1', minWidth:160 }} placeholder="Search name (Eng/Myanmar) / ID..." value={search} onChange={e => setSearch(e.target.value)} />
+          <input style={{ ...S.input, flex:'1', minWidth:160 }} placeholder="Search anything — name, parent, phone, school, ID..." value={search} onChange={e => setSearch(e.target.value)} />
           {tab === 'student' && (
             <>
               <select style={{ ...S.select, width:'auto' }} value={filterGrade} onChange={e => setFilterGrade(e.target.value)}>

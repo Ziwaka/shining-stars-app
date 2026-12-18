@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import { invalidateForWrite } from '@/lib/gasClient';
-import { personMatchFields } from '@/lib/personSearch';
+import { personMatchRow } from '@/lib/personSearch';
 
 const S = {
   page: { display:'flex', flexDirection:'column', height:'100dvh', overflow:'hidden', background:'#0f0a1e', color:'#fff', fontFamily:'system-ui,sans-serif' },
@@ -117,7 +117,7 @@ export default function StaffHousePointsPage() {
   };
 
   const filteredStudents = search.length >= 2
-    ? students.filter(s => personMatchFields([s['Name (ALL CAPITAL)'], s['Name'], s['အမည်'], s['Enrollment No.'], s.Student_ID], search)).slice(0,8)
+    ? students.filter(s => personMatchRow(s, search)).slice(0,8) // v1.00.17: any field
     : [];
 
   const myHistory = points.filter(p => p.Recorded_By===(user?.Name||user?.name||user?.username));
@@ -141,7 +141,7 @@ export default function StaffHousePointsPage() {
         </div>
       )}
       <div style={{flex:1, overflowY:'auto', WebkitOverflowScrolling:'touch', paddingBottom:'80px'}}>
-      <div style={{display:'flex',gap:'6px',padding:'12px 16px 8px',overflowX:'auto'}}>
+      <div style={{display:'flex',gap:'6px',padding:'12px 16px 8px',flexWrap:'wrap'}}>
         {[{id:'record',label:'📝 Record'},{id:'leaderboard',label:'🏆 Leaderboard'},{id:'history',label:'📋 My Records'}].map(t=>(
           <button key={t.id} onClick={()=>setTab(t.id)} style={tab===t.id?S.tabOn:S.tabOff}>{t.label}</button>
         ))}
@@ -183,7 +183,7 @@ export default function StaffHousePointsPage() {
                     ) : (
                       <div style={{position:'relative'}}>
                         <input value={search} onChange={e=>setSearch(e.target.value)}
-                          placeholder="နာမည် (မြန်မာ/အင်္ဂလိပ်) သို့ ID ရိုက်ပါ..."
+                          placeholder="ဘာအချက်အလက်ရိုက်ရိုက် ရှာပါ — အမည်၊ မိဘ၊ ဖုန်း၊ ကျောင်း၊ ID..."
                           style={S.input} autoComplete="off"/>
                         {filteredStudents.length>0 && (
                           <div style={{position:'absolute',top:'100%',left:0,right:0,zIndex:20,background:'#1a1030',border:'1px solid rgba(255,255,255,0.12)',borderRadius:'12px',marginTop:'4px',overflow:'hidden',maxHeight:'220px',overflowY:'auto'}}>

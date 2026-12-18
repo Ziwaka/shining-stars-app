@@ -206,7 +206,7 @@ export default function CalendarTimetablePage() {
         </div>
       )}
 
-      <div style={{display:'flex',gap:'6px',padding:'12px 16px 8px',overflowX:'auto'}}>
+      <div style={{display:'flex',gap:'6px',padding:'12px 16px 8px',flexWrap:'wrap'}}>
         {MAIN_TABS.map(t=><button key={t.id} onClick={()=>setTab(t.id)} style={tab===t.id?S.tabOn:S.tabOff}>{t.label}</button>)}
       </div>
 
@@ -409,7 +409,7 @@ export default function CalendarTimetablePage() {
             {/* ══════════════ CONFIG (Management only) ══════════════ */}
             {tab==='config' && isMgt && editCfg && (
               <div style={{display:'flex',flexDirection:'column',gap:'12px',marginTop:'8px'}}>
-                <div style={{display:'flex',gap:'6px',overflowX:'auto'}}>
+                <div style={{display:'flex',gap:'6px',flexWrap:'wrap'}}>
                   {['periods','days','grades','subjects'].map(t=>(
                     <button key={t} onClick={()=>setCfgTab(t)}
                       style={cfgTab===t?S.tabOn:{...S.tabOff}}>

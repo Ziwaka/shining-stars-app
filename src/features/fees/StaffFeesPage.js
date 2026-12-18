@@ -3,7 +3,7 @@ import { useEffect, useState, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import InfoTip from '@/components/common/InfoTip';
-import { personMatchFields } from '@/lib/personSearch';
+import { personMatchRow } from '@/lib/personSearch';
 
 const GRADES = ['KG','1','2','3','4','5','6','7','8','9','10','11','12'];
 const SECTIONS = ['','A','B','C','D','E'];
@@ -316,7 +316,7 @@ export default function FeesManagementHub() {
 
   const filteredStudents = search.trim()===''
     ? students.slice(0,8)
-    : students.filter(s => personMatchFields([s['Name (ALL CAPITAL)'], s.Name, s['အမည်'], s['Enrollment No.'], s.Student_ID], search)).slice(0,10);
+    : students.filter(s => personMatchRow(s, search)).slice(0,10); // v1.00.17: any field
 
   if (loading) return (
     <div style={{minHeight:'100vh',background:'#F0F9FF',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:900,color:'#4c1d95',textTransform:'uppercase',fontStyle:'italic',fontFamily:'system-ui,sans-serif'}}>
@@ -363,7 +363,7 @@ export default function FeesManagementHub() {
       )}
 
       <div className="ss-wide-inner" style={{maxWidth:'700px',margin:'0 auto',padding:'16px'}}>
-        <div style={{display:'flex',gap:'8px',marginBottom:'16px',overflowX:'auto',paddingBottom:'4px'}}>
+        <div style={{display:'flex',gap:'8px',marginBottom:'16px',flexWrap:'wrap',paddingBottom:'4px'}}>
           {tabBtn('single','👤 Single')}
           {tabBtn('bulk','📋 Bulk Entry')}
           {tabBtn('ledger','📒 Ledger')}
@@ -374,7 +374,7 @@ export default function FeesManagementHub() {
           <div style={{display:'flex',flexDirection:'column',gap:'12px'}}>
             <div style={{background:'white',borderRadius:'28px',padding:'20px',boxShadow:'0 2px 12px rgba(0,0,0,0.05)',borderBottom:'4px solid #f1f5f9'}}>
               <p style={{fontSize:'10px',fontWeight:900,textTransform:'uppercase',color:'#64748b',fontStyle:'italic',marginBottom:'10px'}}>1. Select Student</p>
-              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="SEARCH NAME OR ID..." style={inp({marginBottom:'10px'})}/>
+              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="SEARCH ANYTHING — NAME, PARENT, PHONE, SCHOOL, ID..." style={inp({marginBottom:'10px'})}/>
               {selectedStudent && (
                 <div style={{background:'#fbbf24',borderRadius:'16px',padding:'10px 14px',marginBottom:'10px',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
                   <div>
@@ -682,7 +682,7 @@ export default function FeesManagementHub() {
         {tab==='ledger' && (
           <div style={{display:'flex',flexDirection:'column',gap:'12px'}}>
             <div style={{background:'white',borderRadius:'20px',padding:'16px',boxShadow:'0 2px 8px rgba(0,0,0,0.05)'}}>
-              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="SEARCH NAME OR ID..." style={inp({marginBottom:'10px'})}/>
+              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="SEARCH ANYTHING — NAME, PARENT, PHONE, SCHOOL, ID..." style={inp({marginBottom:'10px'})}/>
               <div style={{display:'flex',flexWrap:'wrap',gap:'8px',paddingBottom:'4px'}}>
                 {filteredStudents.map((s,i)=>{
                   const sid=s['Enrollment No.']||s.Student_ID||'';

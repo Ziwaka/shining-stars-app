@@ -373,11 +373,11 @@ export default function AnalyticsPage() {
                     <Card accent={C.cyan}>
                       <CardLabel icon="📈">Grade Distribution</CardLabel>
                       {s.gradeBreakdown?.length > 0 ? (
-                        <div style={{display:'flex',alignItems:'flex-end',gap:'6px',height:'150px',marginTop:'20px',overflowX:'auto',paddingBottom:'10px'}}>
+                        <div style={{display:'flex',alignItems:'flex-end',gap:'6px',height:'150px',marginTop:'20px',paddingBottom:'10px'}}>
                           {(s.gradeBreakdown||[]).map((g,i) => {
                             const hPct = Math.max((g.count/maxGradeCount)*100, 5);
                             return (
-                              <div key={i} style={{flex:'1',minWidth:'30px',display:'flex',flexDirection:'column',alignItems:'center',gap:'8px'}}>
+                              <div key={i} style={{flex:'1',minWidth:'0',display:'flex',flexDirection:'column',alignItems:'center',gap:'8px'}}>
                                 <span style={{fontSize:'10px',fontWeight:900,color:C.text}}>{g.count}</span>
                                 <div style={{width:'100%',maxWidth:'24px',height:`${hPct}%`,background:`linear-gradient(to top, ${C.cyan}44, ${C.cyan})`,borderRadius:'6px 6px 0 0',transition:'height 1s'}}/>
                                 <span style={{fontSize:'10px',color:C.muted,fontWeight:700,whiteSpace:'nowrap',transform:'rotate(-45deg)',marginTop:'10px'}}>{g.grade.replace('Grade ','G')}</span>

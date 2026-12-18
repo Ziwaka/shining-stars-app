@@ -8,7 +8,7 @@ import { isActiveStudent } from '@/lib/studentCounts';
 import { fetchStudentSnapshot } from '@/lib/studentSnapshot';
 import { findSequenceGaps, formatSeq } from '@/lib/idSequence';
 import { normalizeGradeKey } from '@/lib/gradeKey';
-import { personMatchFields } from '@/lib/personSearch';
+import { personMatchRow } from '@/lib/personSearch';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 
@@ -168,13 +168,11 @@ export default function StudentDirectoryOnly() {
   const filtered = students.filter(s => {
     const trimmed = search.trim();
     const q = trimmed.toLowerCase();
+    // v1.00.17 universal: any field in the loaded row (father/mother/
+    // guardian, previous school, phones, address, town, Registration
+    // No. ...) plus the joined leave-history / registry-note text.
     const matchSearch = !trimmed ||
-      getName(s).toLowerCase().includes(q) ||
-      personMatchFields([s['အမည်'], s['Enrollment No.'], s['Registration No.'], s['No.'], s.Student_ID], trimmed) ||
-      (s['Father\'s Name'] || '').toLowerCase().includes(q) ||
-      (s['Mother\'s Name'] || '').toLowerCase().includes(q) ||
-      getLeaveHistoryText(getID(s)).toLowerCase().includes(q) ||
-      getRegistryNoteText(getID(s)).toLowerCase().includes(q);
+      personMatchRow(s, trimmed, { extraFields: [getName(s), getLeaveHistoryText(getID(s)), getRegistryNoteText(getID(s))] });
 
     if (gradeFilter === "INACTIVE_ARCHIVE") return matchSearch && !isActive(s);
     const matchGrade = gradeFilter === "ALL" || String(getGrade(s)).trim() === String(gradeFilter).trim();
@@ -354,7 +352,7 @@ export default function StudentDirectoryOnly() {
 
         {/* Search */}
         <div className="relative">
-          <input type="text" placeholder="Search by Name, Myanmar Name, ID, Leave History, Registry Note..."
+          <input type="text" placeholder="Search anything — name, parent, phone, school, ID..."
             className="w-full border-2 md:border-4 p-5 md:p-8 md:rounded-[2.5rem] text-white font-bold italic text-base md:text-xl outline-none focus:border-[#FFD700] shadow-2xl transition-all"
             style={{ background: '#1A0B2E', borderColor: '#4c1d95', borderRadius: '1.5rem' }}
             onChange={(e) => {setSearch(e.target.value); setGradeFilter("ALL");}} value={search} />

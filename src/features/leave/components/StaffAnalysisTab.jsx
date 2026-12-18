@@ -58,7 +58,7 @@ export default function StaffAnalysisTab({ statsList, loading, allStudents = [],
         <input
           value={searchRaw}
           onChange={e => setSearchRaw(e.target.value)}
-          placeholder="နာမည် သို့မဟုတ် ID ရိုက်ထည့်ပါ..."
+          placeholder="ဘာအချက်အလက်ရိုက်ရိုက် ရှာပါ — အမည်၊ မိဘ၊ ဖုန်း၊ ကျောင်း၊ ID..."
           className="w-full bg-slate-50 border border-slate-200 rounded-full px-4 py-3 text-sm font-bold outline-none focus:ring-2 focus:ring-sky-200"
         />
         
@@ -109,7 +109,7 @@ export default function StaffAnalysisTab({ statsList, loading, allStudents = [],
           <h3 className="text-base font-black uppercase tracking-tight">Attendance Watchlist</h3>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-3 mb-4">
+        <div className="flex flex-wrap gap-2 pb-3 mb-4">
           {Object.keys(watchGroups).map(key => (
             <button
               key={key}

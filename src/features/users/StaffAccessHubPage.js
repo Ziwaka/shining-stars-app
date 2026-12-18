@@ -922,7 +922,7 @@ export default function StaffAccessHub() {
         </div>
 
         {/* MAIN PAGE TABS: Dashboard / Tools */}
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="flex flex-wrap gap-2 pb-1">
           <button
             onClick={() => setMainTab('dashboard')}
             className={`px-6 py-3 rounded-xl font-black text-sm transition-all whitespace-nowrap ${

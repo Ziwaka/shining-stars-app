@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { WEB_APP_URL, GIDS } from '@/lib/api';
 import { gasRead } from '@/lib/gasClient';
 import { canViewStudentPII } from '@/lib/pii';
-import { personMatchFields } from '@/lib/personSearch';
+import { personMatchRow } from '@/lib/personSearch';
 
 // Project a fetched Student_Directory row to the explicit detail fields
 // this page renders (list + detail modal). Whole-row state is dropped at
@@ -14,6 +14,8 @@ function projectHostelStudent(row) {
   const pick = function (key) { return row ? row[key] : undefined; };
   return {
     'Enrollment No.': pick('Enrollment No.'),
+    'Registration No.': pick('Registration No.'),
+    'No.': pick('No.'),
     'Student_ID': pick('Student_ID'),
     'Name': pick('Name'),
     'Name (ALL CAPITAL)': pick('Name (ALL CAPITAL)'),
@@ -33,8 +35,17 @@ function projectHostelStudent(row) {
     'Nation': pick('Nation'),
     'NRC': pick('NRC'),
     'Previous School': pick('Previous School'),
+    'Transferred from': pick('Transferred from'),
     'Address': pick('Address'),
+    'Address & Street': pick('Address & Street'),
+    'Ward/Quarter': pick('Ward/Quarter'),
+    'Town': pick('Town'),
     'Town/City': pick('Town/City'),
+    'မြို့': pick('မြို့'),
+    'Steam': pick('Steam'),
+    'Stream': pick('Stream'),
+    'Join Date': pick('Join Date'),
+    "Student's Phone": pick("Student's Phone"),
     'Email': pick('Email'),
     'Phone': pick('Phone'),
     "Father's Name": pick("Father's Name"),
@@ -198,7 +209,7 @@ export default function HostelResidentRegistryV2() {
     const matchesGrade = selectedGrade === 'all' || s?.Grade === selectedGrade;
     
     const matchesSearch = !search || 
-      personMatchFields([s['Name (ALL CAPITAL)'], s.Name, s['အမည်'], s['Enrollment No.'], s.Student_ID], search);
+      personMatchRow(s, search); // v1.00.17: any field in the projected row
     
     return matchesGender && matchesGrade && matchesSearch;
   });
@@ -290,7 +301,7 @@ export default function HostelResidentRegistryV2() {
           <div className="relative mt-4">
             <input 
               type="text" 
-              placeholder="Search by name or ID..." 
+              placeholder="Search anything — name, parent, phone, school, ID..." 
               className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 pl-11 text-white/90 placeholder:text-white/20 focus:outline-none focus:border-indigo-500/50 transition-all text-sm"
               onChange={(e) => setSearch(e.target.value)}
               value={search}
@@ -623,7 +634,7 @@ function StudentDetailModal({
               </div>
 
               {/* Tabs */}
-              <div className="flex gap-2 mb-6 border-b border-white/10 pb-4 overflow-x-auto">
+              <div className="flex flex-wrap gap-2 mb-6 border-b border-white/10 pb-4">
                 {[
                   { id: 'info', label: 'Personal Info' },
                   { id: 'exams', label: `Exam Records (${examRecords.length})` },

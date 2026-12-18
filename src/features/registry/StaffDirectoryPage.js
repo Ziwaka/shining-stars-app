@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
-import { personMatchFields } from '@/lib/personSearch';
+import { personMatchRow } from '@/lib/personSearch';
 
 export default function MasterStaffDirectory() {
   const [staffList, setStaffList]     = useState([]);
@@ -53,7 +53,7 @@ export default function MasterStaffDirectory() {
   // ── search filter ──────────────────────────────────────────────────────────
   const matchesSearch = (s) => {
     if (!search.trim()) return true;
-    return personMatchFields([s.Name, s['Name (ALL CAPITAL)'], s['အမည်'], s.Name_MM, s['Name (MM)'], s['မြန်မာအမည်'], s.Staff_ID, s.Position], search);
+    return personMatchRow(s, search); // v1.00.17: any staff field
   };
 
   const activeStaff   = staffList.filter(s =>  isActive(s) && matchesSearch(s));
@@ -131,7 +131,7 @@ export default function MasterStaffDirectory() {
           </div>
           <div className="w-full md:w-[400px] shrink-0">
             <div className="relative">
-              <input type="text" placeholder="Search Name, ID or Position..."
+              <input type="text" placeholder="Search anything — name, position, phone, ID..."
                 className="w-full bg-white/10 border-2 border-white/20 text-white placeholder:text-white/60 font-bold p-4 pl-12 rounded-full outline-none focus:border-[#FFD700]"
                 onChange={(e) => setSearch(e.target.value)} />
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xl text-white/60">🔍</span>

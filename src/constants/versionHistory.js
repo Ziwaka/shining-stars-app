@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.16';
+export const CURRENT_APP_VERSION = '1.00.17';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,25 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.17',
+    date: '2026-12-18',
+    changes: [
+      "ကျောင်းသားရှာရာတွင် အမည်၊ ID သာမက အဖေအမည်၊ အမေအမည်၊ အုပ်ထိန်းသူ၊ ပြောင်းလာသည့်ကျောင်း၊ ဖုန်း၊ လိပ်စာ၊ မြို့၊ ကျောင်းဝင်အမှတ် စသည့် ဘာအချက်အလက်ရိုက်ရိုက် ချက်ချင်းပေါ်လာပါမည်",
+      "ဝန်ထမ်းရှာရာတွင်လည်း အမည်၊ ရာထူး၊ ဌာန၊ ဖုန်း၊ လိပ်စာ စသည့် ဘာအချက်အလက်ရိုက်ရိုက် ရှာနိုင်ပါမည်",
+      "ဖုန်းနံပါတ်ကို အကွာအဝေးနှင့် မျဉ်းတို မပါဘဲ တစ်စိတ်တစ်ပိုင်း ရိုက်ရုံဖြင့်လည်း ရှာနိုင်ပါမည် (မြန်မာဂဏန်းဖြင့်လည်း ရပါသည်)",
+      "ခွင့်၊ အမှတ်၊ အဆောင်စသည့် စာမျက်နှာအားလုံးရှိ လူရှာခြင်းများတွင် ဤရှာဖွေမှု အလုပ်လုပ်ပါမည်",
+      "ရှာရန်အကွက်များတွင် ဘာရိုက်ရိုက်ရှာနိုင်ကြောင်း ညွှန်ပြစာသား ပြင်ထားပါသည်",
+      "ရွေးချယ်ရန် ခလုတ်တန်းများကို ဘေးတိုက်ဆွဲစရာမလိုဘဲ နောက်တစ်တန်းသို့ အလိုအလျောက် ဆင်းပြသပါမည်",
+      "Student search now matches anything you type — father or mother name, guardian, previous school, phone, address, town, Registration No. — not only name and ID, and results appear as you type.",
+      "Staff search works the same way: name, position, department, phone, address or any other detail finds the person.",
+      "Phone numbers match by partial digits in any format, including Myanmar digits, with or without spaces and dashes.",
+      "The same any-information search now works on every page that searches people, including leave, points and hostel pages.",
+      "Search boxes now say that anything can be typed to search.",
+      "Choice button rows now wrap to the next line instead of needing a sideways swipe.",
+    ],
+    commits: [],
   },
   {
     version: '1.00.16',

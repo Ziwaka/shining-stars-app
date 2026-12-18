@@ -1446,7 +1446,7 @@ const performLeaveRecordEdit = async (payload) => {
       <input
         value={reviewSearchRaw}
         onChange={e => setReviewSearchRaw(e.target.value)}
-        placeholder="မြန်မာ / English / ID နဲ့ ရှာပါ..."
+        placeholder="ဘာအချက်အလက်ရိုက်ရိုက် ရှာပါ — အမည်၊ မိဘ၊ ဖုန်း၊ ကျောင်း၊ ID..."
         style={{ width:'100%', minHeight:44, fontSize:14, padding:'12px 16px', background:'#fff', border:'1px solid #e2e8f0', borderRadius:20, fontWeight:700, color:'#1a1a2e', outline:'none', boxSizing:'border-box', marginBottom:12 }}
       />
       <div style={{ display:'flex', gap:8, marginBottom:12 }}>
