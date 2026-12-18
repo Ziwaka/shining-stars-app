@@ -777,3 +777,108 @@ main span.rounded-full:not([class*="w-"]) {
 @media (min-width: 1600px) {
   .ss-card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   PHONE COMPACT SWEEP (v1.00.22) — user 2026-12-18, real iPhone:
+   "ဖုန်း UI တော်တော်စုတ်တယ်" + "ကတ်တွေလည်း အရမ်းကြီးနေတာ
+   နေရာတိုင်းပဲ". Root causes found in code:
+   (1) the v1.00.15 compact remap only matched `main …`, but the
+       staff shell and several pages have NO <main>, so their
+       p-8/p-12/rounded-[3rem]/space-y-12 cards stayed desktop-size;
+   (2) the mobile `button { min-height:36px }` rule stretched the
+       22x22 ⓘ InfoTip into a 22x36 oval (measured);
+   (3) phone tables were forced nowrap + overflow-x:auto and
+       several carry inline minWidth 500/600px — sideways scroll;
+   (4) flex inputs without min-width:0 pushed buttons off-screen
+       (vehicles "+ Register" measured at x=317..437 on 390px).
+   Everything below is phone-only except the tool grid and the
+   overflow guard; desktop keeps its layout.
+   ══════════════════════════════════════════════════════════════════ */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+body { overflow-x: clip; max-width: 100%; }
+
+/* Tool / hub grid: 3 compact tiles per row on phone (labels fit),
+   4 on tablet, 5 on desktop. A custom class because the old
+   mobile rule collapses Tailwind .grid-cols-3 to one column. */
+.ss-tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 768px)  { .ss-tool-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
+@media (min-width: 1200px) { .ss-tool-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.ss-mini-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 1280px) { .ss-mini-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; } }
+/* Small stat tiles: 2 per row on phone instead of full-width slabs */
+.ss-stat-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 1024px) { .ss-stat-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
+.ss-people-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 1024px) { .ss-people-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 1400px) { .ss-people-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+@media (max-width: 767px) {
+  .ss-hide-phone { display: none !important; }
+  /* Padding: cards earn their rows (body-wide, not only main) */
+  body .p-5  { padding: 12px !important; }
+  body .p-6  { padding: 12px !important; }
+  body .p-8  { padding: 14px !important; }
+  body .p-10 { padding: 16px !important; }
+  body .p-12 { padding: 16px !important; }
+  body .px-6 { padding-left: 14px !important; padding-right: 14px !important; }
+  body .px-8 { padding-left: 16px !important; padding-right: 16px !important; }
+  body .py-6 { padding-top: 12px !important; padding-bottom: 12px !important; }
+  body .py-8, body .py-10, body .py-12 { padding-top: 14px !important; padding-bottom: 14px !important; }
+  body .py-16, body .py-20 { padding-top: 20px !important; padding-bottom: 20px !important; }
+  body .pt-10, body .pt-12 { padding-top: 14px !important; }
+  body .pb-32 { padding-bottom: 96px !important; }
+  /* Gaps / section spacing */
+  body .gap-5 { gap: 10px !important; }
+  body .gap-6 { gap: 10px !important; }
+  body .gap-8, body .gap-10 { gap: 12px !important; }
+  body .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 10px !important; }
+  body .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 12px !important; }
+  body .space-y-8 > :not([hidden]) ~ :not([hidden]),
+  body .space-y-10 > :not([hidden]) ~ :not([hidden]),
+  body .space-y-12 > :not([hidden]) ~ :not([hidden]) { margin-top: 14px !important; }
+  body .mb-6, body .mb-8, body .mb-10 { margin-bottom: 12px !important; }
+  body .mt-6, body .mt-8, body .mt-10 { margin-top: 12px !important; }
+  /* Shapes: 2–5rem radii and 6–15px slab borders become card-size */
+  body [class*="rounded-["] { border-radius: 18px !important; }
+  body .rounded-3xl { border-radius: 18px !important; }
+  body [class*="border-b-["] { border-bottom-width: 4px !important; }
+  body [class*="border-t-["] { border-top-width: 4px !important; }
+  /* Hero avatars / icon boxes: still clear, never half the screen */
+  body .w-20 { width: 56px !important; }  body .h-20 { height: 56px !important; }
+  body .w-24 { width: 64px !important; }  body .h-24 { height: 64px !important; }
+  body .w-32 { width: 76px !important; }  body .h-32 { height: 76px !important; }
+  body .w-40 { width: 84px !important; }  body .h-40 { height: 84px !important; }
+  body .w-64 { width: 120px !important; } body .h-64 { height: 120px !important; }
+  body .w-48 { width: 104px !important; } body .h-48 { height: 104px !important; }
+  body .w-72 { width: 120px !important; } body .h-72 { height: 120px !important; }
+  body .text-3xl { font-size: 20px !important; }
+  body .text-4xl { font-size: 22px !important; }
+  body .text-5xl { font-size: 26px !important; }
+  body .text-6xl { font-size: 30px !important; }
+  body .text-7xl { font-size: 34px !important; }
+  body .text-2xl { font-size: 18px !important; }
+  body .text-xl  { font-size: 16px !important; }
+  /* Fixed tall voids (chart/loading panels) keep room, lose emptiness */
+  body [class*="min-h-[400px]"] { min-height: 240px !important; }
+  body [class*="min-h-[500px]"] { min-height: 300px !important; }
+  /* Flex children must be allowed to shrink (off-screen buttons) */
+  input, select, textarea { min-width: 0; max-width: 100%; }
+  /* Tables FIT the phone: no sideways scroll anywhere (user
+     permanent rule). Inline minWidth 420–600px is overridden,
+     cells wrap with compact padding. */
+  body table {
+    display: table !important; width: 100% !important;
+    min-width: 0 !important; white-space: normal !important;
+    overflow-x: visible !important; table-layout: auto;
+  }
+  body table th, body table td {
+    padding: 5px 4px !important; font-size: 11px;
+    white-space: normal !important; overflow-wrap: anywhere;
+    min-width: 0 !important;
+  }
+  body .overflow-x-auto { overflow-x: hidden !important; }
+  /* Inline-style empty voids, same idea as v1.00.15 */
+  [style*="padding: 40px 0px"], [style*="padding: 80px"], [style*="padding: 70px"] {
+    padding: 20px 0 !important;
+  }
+}

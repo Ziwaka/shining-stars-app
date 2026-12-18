@@ -419,7 +419,7 @@ function MiniStatCard({ label, value, tone = 'white', sub }) {
             : 'bg-white text-slate-950 border-slate-100';
 
   return (
-    <div className={`rounded-[1.5rem] p-4 md:p-5 shadow-lg border-b-[6px] ${toneClass}`}>
+    <div className={`rounded-[1.5rem] p-3 md:p-5 shadow-lg border-b-[6px] ${toneClass}`}>
       <div className="text-[10px] md:text-[10px] uppercase tracking-widest font-black opacity-60 mb-2">
         {label}
       </div>
@@ -448,7 +448,7 @@ function StudentPopulationDashboard({ loading, overview, onOpenGroup }) {
   return (
     <div className="space-y-6">
       {/* TOP SIMPLE SUMMARY */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+      <div className="ss-mini-stats">
         <MiniStatCard
           label="စုစုပေါင်း"
           value={loading ? '...' : overall.total ?? 0}
@@ -874,7 +874,7 @@ export default function StaffAccessHub() {
   };
 
   return (
-    <div className="h-full overflow-y-auto bg-[#F0F9FF] font-black text-slate-950 p-4 md:p-12 pb-32">
+    <div className="h-full overflow-y-auto bg-[#F0F9FF] font-black text-slate-950 p-4 md:p-8 pb-32">
       {modal && modal.type === 'students' ? (
         <StudentListModal
           title={modal.title}
@@ -890,20 +890,23 @@ export default function StaffAccessHub() {
       ) : null}
 
       <div className="max-w-[1400px] mx-auto space-y-8">
+        {/* Exam countdowns FIRST (v1.00.22) */}
+        <ExamCountdownCard />
+
         {/* HEADER */}
-        <div className="bg-slate-950 rounded-[3rem] p-8 md:p-14 border-b-[12px] border-[#fbbf24] shadow-2xl flex flex-col md:flex-row items-center gap-8 relative overflow-hidden">
+        <div className="bg-slate-950 rounded-[3rem] p-4 md:p-10 border-b-[12px] border-[#fbbf24] shadow-2xl flex flex-row items-center gap-3 md:gap-8 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-72 h-72 bg-[#fbbf24]/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none" />
 
-          <div className="relative z-10 w-20 h-20 md:w-32 md:h-32 bg-white rounded-[2rem] flex items-center justify-center text-4xl md:text-6xl shadow-xl border-4 border-[#fbbf24] shrink-0">
+          <div className="relative z-10 w-14 h-14 md:w-24 md:h-24 bg-white rounded-[2rem] flex items-center justify-center text-3xl md:text-5xl shadow-xl border-4 border-[#fbbf24] shrink-0">
             👤
           </div>
 
-          <div className="text-center md:text-left flex-1 z-10 min-w-0">
-            <div className="inline-block px-4 py-1.5 bg-[#fbbf24] text-slate-950 text-[10px] font-black uppercase rounded-lg mb-3 tracking-[0.2em]">
+          <div className="text-left flex-1 z-10 min-w-0">
+            <div className="inline-block px-2.5 py-1 bg-[#fbbf24] text-slate-950 text-[10px] font-black uppercase rounded-lg mb-1.5 tracking-[0.14em]">
               Educational Staff
             </div>
 
-            <h1 className="text-2xl md:text-5xl italic uppercase font-black text-white tracking-tighter leading-none mb-3 break-words">
+            <h1 className="text-lg md:text-4xl italic uppercase font-black text-white tracking-tighter leading-tight mb-1 break-words">
               {user['Name (ALL CAPITAL)'] || user.Name || user.username}
             </h1>
 
@@ -916,7 +919,7 @@ export default function StaffAccessHub() {
 
           <button
             onClick={handleLogout}
-            className="relative z-50 px-6 py-3 bg-rose-600 text-white text-[10px] md:text-xs font-black uppercase rounded-2xl border-b-4 border-rose-900 active:scale-95 transition-all shrink-0 shadow-xl hover:bg-rose-700"
+            className="relative z-50 px-3 py-2 md:px-6 md:py-3 bg-rose-600 text-white text-[10px] md:text-xs font-black uppercase rounded-2xl border-b-4 border-rose-900 active:scale-95 transition-all shrink-0 shadow-xl hover:bg-rose-700"
           >
             Logout ⏻
           </button>
@@ -950,9 +953,6 @@ export default function StaffAccessHub() {
         {/* ===================== DASHBOARD PAGE ===================== */}
         {mainTab === 'dashboard' && (
           <div className="space-y-8">
-
-            {/* Matriculation countdown */}
-            <ExamCountdownCard />
 
             {/* Student Population Overview */}
             <StudentPopulationDashboard
@@ -1052,14 +1052,14 @@ export default function StaffAccessHub() {
 
         {/* ===================== TOOLS PAGE ===================== */}
         {mainTab === 'tools' && (
-          <div className="space-y-12 pt-2">
+          <div className="space-y-6 pt-1">
             {toolGroups.map((group, gIdx) => (
               <div key={gIdx} className="space-y-6">
                 <h2 className="text-base md:text-xl uppercase border-l-8 border-slate-950 pl-4 tracking-tight text-slate-950">
                   {group.group}
                 </h2>
 
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                <div className="ss-tool-grid">
                   {group.items.map((tool, i) => {
                     const locked = tool.perm ? !hasPerm(user, tool.perm) : false;
 
@@ -1067,13 +1067,13 @@ export default function StaffAccessHub() {
                       <button
                         key={i}
                         onClick={() => !locked && router.push(tool.path)}
-                        className={`relative group p-6 md:p-8 rounded-[2rem] border-b-[8px] transition-all duration-300 flex flex-col items-center text-center gap-4 shadow-lg ${
+                        className={`relative group p-3 md:p-5 rounded-2xl border-b-4 transition-all duration-300 flex flex-col items-center text-center gap-2 shadow-lg min-w-0 ${
                           locked
                             ? 'bg-slate-100 border-slate-200 opacity-50 cursor-not-allowed'
                             : 'bg-white border-slate-100 hover:border-[#fbbf24] hover:-translate-y-1 active:scale-95'
                         }`}
                       >
-                        <span className={`text-4xl md:text-5xl transition-transform duration-300 ${!locked && 'group-hover:scale-110'}`}>
+                        <span className={`text-[26px] md:text-4xl leading-none transition-transform duration-300 ${!locked && 'group-hover:scale-110'}`}>
                           {tool.icon}
                         </span>
 

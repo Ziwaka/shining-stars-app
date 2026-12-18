@@ -110,10 +110,15 @@ export default function StudentHome() {
         .nav-card:hover { transform:translateX(3px) }
       `}</style>
 
+      {/* Exam countdowns FIRST, directly under the header (v1.00.22) */}
+      <div className="ss-centre-cap" style={{ maxWidth:'480px', margin:'0 auto', padding:'12px 16px 0', width:'100%' }}>
+        <ExamCountdownCard />
+      </div>
+
       {/* ── Welcome banner ── */}
       <div style={{
         background:'linear-gradient(135deg, #9E9ECA 0%, #6B6BA8 100%)',
-        padding:'20px 20px 24px',
+        padding:'14px 16px 16px', marginTop:'12px',
         position:'relative', overflow:'hidden',
       }}>
         {/* subtle pattern */}
@@ -166,7 +171,7 @@ export default function StudentHome() {
       )}
 
       <div className="ss-centre-cap" style={{ maxWidth:'480px', margin:'0 auto', padding:'16px',
-                    width:'100%', display:'flex', flexDirection:'column', gap:'14px' }}>
+                    width:'100%', display:'flex', flexDirection:'column', gap:'10px' }}>
 
         {/* ── Urgent notice ── */}
         {urgentAnn.length > 0 && (
@@ -189,16 +194,13 @@ export default function StudentHome() {
           </div>
         )}
 
-        {/* ── Matriculation countdown (school-wide; hides itself after the exam) ── */}
-        <ExamCountdownCard />
-
         {/* ── Quick status cards ── */}
         {!loading && (
           <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'10px' }}>
             {/* Fees */}
             <div style={{
               background:C.card, border:`1px solid ${C.border}`,
-              borderRadius:'16px', padding:'16px', textAlign:'center',
+              borderRadius:'16px', padding:'10px 8px', textAlign:'center',
               boxShadow:C.shadow,
               borderTop:`3px solid ${unpaidFees.length > 0 ? '#FCA5A5' : '#6EE7B7'}`,
             }}>
@@ -214,7 +216,7 @@ export default function StudentHome() {
             {/* Announcements */}
             <div style={{
               background:C.card, border:`1px solid ${C.border}`,
-              borderRadius:'16px', padding:'16px', textAlign:'center',
+              borderRadius:'16px', padding:'10px 8px', textAlign:'center',
               boxShadow:C.shadow, borderTop:`3px solid #818CF8`,
             }}>
               <div style={{ fontSize:'24px', fontWeight:900, color:'#4338CA' }}>
@@ -246,7 +248,7 @@ export default function StudentHome() {
                   border       : `1px solid ${C.border}`,
                   borderLeft   : `4px solid ${c.accent}`,
                   borderRadius : '16px',
-                  padding      : '14px 16px',
+                  padding      : '10px 14px',
                   cursor       : 'pointer',
                   display      : 'flex',
                   alignItems   : 'center',

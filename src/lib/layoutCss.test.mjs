@@ -60,7 +60,14 @@ test("FAB stays floating and rails never print", () => {
 });
 
 test("no root overflow is added by the layout section", () => {
-  assert.doesNotMatch(layoutSection, /(^|\n)\s*(html|body)\s*\{[^}]*overflow/);
+  // v1.00.22: overflow-x: clip ONLY (stops the phone sideways pan
+  // the user saw, keeps position:sticky working); never hidden/
+  // auto/scroll and never overflow-y on the root.
+  for (const m of layoutSection.matchAll(/(^|\n)\s*(html|body)\s*\{([^}]*)\}/g)) {
+    assert.doesNotMatch(m[3], /overflow(-y)?\s*:/);
+    assert.doesNotMatch(m[3], /overflow-x\s*:\s*(hidden|auto|scroll)/);
+  }
+  assert.match(css, /overflow-x: clip/);
 });
 
 test("fresh modern UI shapes and version bottom sheet exist", () => {

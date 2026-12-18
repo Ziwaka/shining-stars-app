@@ -81,7 +81,7 @@ export default function StaffContacts() {
       </div>
 
       {/* 🌟 GROUPED CONTACTS 🌟 */}
-      <div className="max-w-7xl mx-auto px-6 mt-10 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 mt-4 md:mt-10 space-y-12">
         {Object.entries(groupedStaff).map(([position, members]) => {
           const filteredMembers = members.filter(m => personMatchRow(m, search)); // v1.00.17: any staff field
           if (filteredMembers.length === 0) return null;
@@ -97,13 +97,13 @@ export default function StaffContacts() {
               </div>
 
               {/* Group Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              <div className="ss-people-grid">
                 {filteredMembers.map((s, i) => {
                   const cleanPhone = s.Phone ? String(s.Phone).replace(/[^0-9+]/g, '') : "";
                   const cleanViber = s.Viber_Phone ? String(s.Viber_Phone).replace(/[^0-9+]/g, '') : "";
 
                   return (
-                    <div key={i} className="bg-white p-6 shadow-sm border-2 border-slate-100 hover:border-purple hover:shadow-lg transition-all duration-300 flex flex-col text-center" style={{borderRadius:'2rem'}}>
+                    <div key={i} className="bg-white p-3 md:p-6 shadow-sm border-2 border-slate-100 hover:border-purple hover:shadow-lg transition-all duration-300 flex flex-col text-center" style={{borderRadius:'2rem'}}>
                       
                       {/* Avatar */}
                       <div className="w-24 h-24 mx-auto rounded-2xl bg-slate-50 border-4 border-slate-100 shadow-inner overflow-hidden mb-4 flex items-center justify-center text-5xl shrink-0">

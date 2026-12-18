@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.21';
+export const CURRENT_APP_VERSION = '1.00.22';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,25 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.22',
+    date: '2026-12-18',
+    changes: [
+      "စာမေးပွဲ Countdown ကို Dashboard တိုင်း၏ အပေါ်ဆုံးသို့ ရွှေ့ထားပါသည် — ဖွင့်လိုက်သည်နှင့် တန်းမြင်ရပါမည်",
+      "ကျောင်းတွင်းစာမေးပွဲ (၃–၁၁ ဖေဖော်ဝါရီ ၂၀၂၇) Countdown အသစ် ထည့်ထားပါသည် — ကျန်ရက်၊ ယနေ့ဘာသာရပ်၊ တရုတ်နှစ်သစ်ကူး ပိတ်ရက်နှင့် အချိန်စာရင်း အပြည့်အစုံ ပြပါမည်",
+      "ကျောင်းတွင်းစာမေးပွဲနှင့် တက္ကသိုလ်ဝင်စာမေးပွဲ Countdown နှစ်ခုကို ကတ်တစ်ခုတည်းတွင် ကျစ်ကျစ်လျစ်လျစ် ပြထားပါသည်",
+      "ဖုန်းတွင် ကတ်များ နေရာတိုင်း ကြီးနေခြင်းကို ပြင်ထားပါသည် — Tools တစ်တန်း ၃ ခု၊ ကတ်အကွာအဝေးနှင့် အရွယ်အစားများ ကျစ်လျစ်ပြီး တစ်မျက်နှာတည်း ပိုမြင်ရပါမည်",
+      "ⓘ ခလုတ် ဘဲဥပုံ ရှည်နေခြင်း၊ ခေါင်းစဉ်တန်း ကြပ်နေခြင်းနှင့် ခလုတ် အပြင်ထွက်နေခြင်းများ ပြင်ထားပါသည်",
+      "ဇယားများ ဖုန်းမျက်နှာပြင်အတွင်း ဆန့်အောင် ပြင်ထားပါသည် — ဘေးတိုက် ရွှေ့ကြည့်စရာ မလိုတော့ပါ",
+      "The exam countdown now sits at the very top of every dashboard, visible the moment it opens.",
+      "A new school internal-exam countdown (3-11 February 2027) shows days left, today's subject, the Chinese New Year holiday and the full timetable.",
+      "Both countdowns share one compact card.",
+      "Oversized phone cards are fixed everywhere: three tools per row, tighter padding and spacing, so more fits on one screen.",
+      "The stretched info button, crowded header and off-screen buttons are fixed.",
+      "Tables now fit the phone screen with no sideways scrolling.",
+    ],
+    commits: [],
   },
   {
     version: '1.00.21',

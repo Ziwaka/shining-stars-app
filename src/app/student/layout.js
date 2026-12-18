@@ -45,8 +45,8 @@ export default function StudentMasterLayout({ children }) {
             boxShadow:'0 2px 8px rgba(158,158,202,0.35)',
           }}>🎓</div>
           <div>
-            <p style={{ fontWeight:800, fontSize:'13px', color:'#1E1B4B',
-                        margin:0, letterSpacing:'0.04em' }}>
+            <p style={{ fontWeight:800, fontSize:'13px', color:'#1E1B4B', whiteSpace:'nowrap',
+                        margin:0, letterSpacing:'0.02em' }}>
               Shining Stars - Ma Thwe
             </p>
             <p style={{ fontSize:'10px', color:'#4C4A8E', margin:0,
@@ -59,7 +59,7 @@ export default function StudentMasterLayout({ children }) {
         <button onClick={logout} style={{
           background:'rgba(158,158,202,0.15)',
           border:'1px solid rgba(158,158,202,0.35)',
-          borderRadius:'10px', padding:'6px 12px',
+          borderRadius:'10px', padding:'6px 10px', flexShrink:0,
           color:'#4C4A8E', fontSize:'10px', fontWeight:700,
           cursor:'pointer', letterSpacing:'0.05em',
         }}>

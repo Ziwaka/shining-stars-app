@@ -1,19 +1,19 @@
 {
-  "version": "1.00.21",
+  "version": "1.00.22",
   "changesMy": [
-    "Performance Hub ၏ Compare တွင် ကျောင်းသားအားလုံး အမည်များ အပြည့်ပြထားခြင်းကို ဖယ်ပြီး ရှာဖွေ၍ ရွေးသည့်ပုံစံ ပြောင်းထားပါသည် — အမည်၊ မိဘ၊ ဖုန်း၊ ID တစ်မျိုးမျိုး ရိုက်ရှာနိုင်ပါသည်",
-    "အခန်းအလိုက် ရွေးရှာနိုင်ပြီး ရှာတွေ့သူကို တစ်ချက်နှိပ်ရုံ ထည့်နိုင်ပါသည်",
-    "ရွေးထားသူများကို အမည်ကတ်လေးများဖြင့် ပြပြီး ✕ နှိပ်၍ ဖယ်နိုင်သည်၊ အများဆုံး ၁၀ ဦးအထိ နှိုင်းနိုင်ပါသည်",
-    "“ထိပ်ဆုံး 5” ခလုတ်ဖြင့် နောက်ဆုံးစာမေးပွဲ အမှတ်အများဆုံး ၅ ဦးကို ချက်ချင်း ရွေးနိုင်ပြီး “ရှင်းမည်” ဖြင့် အားလုံး ဖယ်နိုင်ပါသည်",
-    "ကျောင်းသားတိုင်းကို ကတ်တစ်ခုစီဖြင့် ဘာသာရပ်၊ လအလိုက် အမှတ်၊ စုစုပေါင်းနှင့် အဆင့် ပြထားပြီး ဖုန်းတွင်လည်း ဘေးတိုက် မရွှေ့ရဘဲ အကုန်မြင်ရပါမည်",
-    "၂၀၂၇ တက္ကသိုလ်ဝင်စာမေးပွဲ Countdown ကို Dashboard တိုင်းတွင် ထည့်ထားပါသည် — ကျန်ရက်၊ နာရီ၊ မိနစ်၊ စက္ကန့်နှင့် နောက်ဘာသာရပ်ကို ပြပြီး “အချိန်စာရင်း” နှိပ်လျှင် တရားဝင်အချိန်စာရင်း အပြည့်အစုံ မြင်ရပါမည်"
+    "စာမေးပွဲ Countdown ကို Dashboard တိုင်း၏ အပေါ်ဆုံးသို့ ရွှေ့ထားပါသည် — ဖွင့်လိုက်သည်နှင့် တန်းမြင်ရပါမည်",
+    "ကျောင်းတွင်းစာမေးပွဲ (၃–၁၁ ဖေဖော်ဝါရီ ၂၀၂၇) Countdown အသစ် ထည့်ထားပါသည် — ကျန်ရက်၊ ယနေ့ဘာသာရပ်၊ တရုတ်နှစ်သစ်ကူး ပိတ်ရက်နှင့် အချိန်စာရင်း အပြည့်အစုံ ပြပါမည်",
+    "ကျောင်းတွင်းစာမေးပွဲနှင့် တက္ကသိုလ်ဝင်စာမေးပွဲ Countdown နှစ်ခုကို ကတ်တစ်ခုတည်းတွင် ကျစ်ကျစ်လျစ်လျစ် ပြထားပါသည်",
+    "ဖုန်းတွင် ကတ်များ နေရာတိုင်း ကြီးနေခြင်းကို ပြင်ထားပါသည် — Tools တစ်တန်း ၃ ခု၊ ကတ်အကွာအဝေးနှင့် အရွယ်အစားများ ကျစ်လျစ်ပြီး တစ်မျက်နှာတည်း ပိုမြင်ရပါမည်",
+    "ⓘ ခလုတ် ဘဲဥပုံ ရှည်နေခြင်း၊ ခေါင်းစဉ်တန်း ကြပ်နေခြင်းနှင့် ခလုတ် အပြင်ထွက်နေခြင်းများ ပြင်ထားပါသည်",
+    "ဇယားများ ဖုန်းမျက်နှာပြင်အတွင်း ဆန့်အောင် ပြင်ထားပါသည် — ဘေးတိုက် ရွှေ့ကြည့်စရာ မလိုတော့ပါ"
   ],
   "changesEn": [
-    "Compare in the Performance Hub no longer lists every student's name — type a name, parent, phone or ID to find and choose students instead.",
-    "The search can be narrowed by section, and a found student is added with one tap.",
-    "Chosen students show as name chips that can be removed with ✕, up to 10 students at a time.",
-    "The Top 5 button picks the five highest totals of the latest exam at once, and Clear removes everyone.",
-    "Each student is one compact card with subjects, monthly marks, total and rank, fitting a phone with no sideways scrolling.",
-    "A 2027 matriculation exam countdown is now on every dashboard — days, hours, minutes and seconds left with the next subject, and the full official timetable behind one tap."
+    "The exam countdown now sits at the very top of every dashboard, visible the moment it opens.",
+    "A new school internal-exam countdown (3-11 February 2027) shows days left, today's subject, the Chinese New Year holiday and the full timetable.",
+    "Both countdowns share one compact card.",
+    "Oversized phone cards are fixed everywhere: three tools per row, tighter padding and spacing, so more fits on one screen.",
+    "The stretched info button, crowded header and off-screen buttons are fixed.",
+    "Tables now fit the phone screen with no sideways scrolling."
   ]
 }

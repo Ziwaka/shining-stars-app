@@ -57,7 +57,7 @@ export default function MgtUniversalLayout({ children }) {
         boxShadow:'0 3px 20px rgba(0,0,0,0.40)',
       }}>
         <Link href="/management/mgt-dashboard"
-          style={{ display:'flex', alignItems:'center', gap:'10px', textDecoration:'none' }}>
+          style={{ display:'flex', alignItems:'center', gap:'8px', textDecoration:'none', minWidth:0 }}>
           <div style={{
             width:'36px', height:'36px',
             background:'linear-gradient(135deg,#9E9ECA,#6B6BA8)',
@@ -70,8 +70,8 @@ export default function MgtUniversalLayout({ children }) {
                         letterSpacing:'0.04em' }}>
               SSMT
             </p>
-            <p style={{ color:'#9E9ECA', fontSize:'10px', margin:'2px 0 0',
-                        textTransform:'uppercase', letterSpacing:'0.25em', fontWeight:700 }}>
+            <p style={{ color:'#9E9ECA', fontSize:'10px', margin:'2px 0 0', whiteSpace:'nowrap',
+                        textTransform:'uppercase', letterSpacing:'0.12em', fontWeight:700 }}>
               Management Hub
             </p>
           </div>
@@ -79,16 +79,16 @@ export default function MgtUniversalLayout({ children }) {
 
         <div style={{ display:'flex', alignItems:'center', gap:'10px' }}>
           <div style={{ display:'flex', flexDirection:'column', alignItems:'flex-end', lineHeight:1 }}>
-            <span style={{ fontSize:'10px', color:'rgba(226,226,240,0.6)',
+            <span className="ss-hide-phone" style={{ fontSize:'10px', color:'rgba(226,226,240,0.6)',
                            textTransform:'uppercase', letterSpacing:'0.1em' }}>
               Logged in
             </span>
-            <span style={{ fontSize:'11px', color:'#9E9ECA', fontWeight:800, marginTop:'2px' }}>
+            <span style={{ fontSize:'11px', color:'#9E9ECA', fontWeight:800, marginTop:'2px', maxWidth:'92px', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
               {displayName}
             </span>
           </div>
           <button onClick={handleLogout} style={{
-            padding:'7px 13px',
+            padding:'6px 10px', flexShrink:0,
             background:'rgba(158,158,202,0.12)',
             border:'1px solid rgba(158,158,202,0.30)',
             color:'#9E9ECA', fontSize:'10px', fontWeight:700,

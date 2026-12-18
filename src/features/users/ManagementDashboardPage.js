@@ -526,8 +526,13 @@ export default function ManagementDashboard() {
           ::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.1); borderRadius:99px }
         `}</style>
 
+        {/* Exam countdowns FIRST, directly under the header (v1.00.22) */}
+        <div className="ss-wide-inner" style={{ maxWidth:500, margin:'0 auto', padding:'12px 16px 0' }}>
+          <ExamCountdownCard />
+        </div>
+
         {/* ====== TAB BAR ====== */}
-        <div className="ss-wide-inner" style={{ maxWidth:500, margin:'0 auto', padding:'16px 16px 0' }}>
+        <div className="ss-wide-inner" style={{ maxWidth:500, margin:'0 auto', padding:'10px 16px 0' }}>
           <div style={{ display:'flex', gap:0, background:'#E2E8F0', borderRadius:12, padding:4 }}>
             <button
               onClick={() => setActiveTab('dashboard')}
@@ -561,24 +566,24 @@ export default function ManagementDashboard() {
           <div style={{ fontFamily:"'DM Sans',system-ui,sans-serif" }}>
             {/* ====== HEADER (inside Dashboard tab only) ====== */}
             <div style={{ background:'linear-gradient(150deg,#0D0C22 0%,#1A1845 55%,#0E1F3D 100%)',
-                          padding:'28px 20px 52px', position:'relative', overflow:'hidden' }}>
+                          padding:'16px 16px 40px', position:'relative', overflow:'hidden', marginTop:10 }}>
               <div style={{ position:'absolute', bottom:-1, left:0, right:0, height:32,
                             background:'#F5F3EE', borderRadius:'32px 32px 0 0' }}/>
               <div style={{ position:'absolute', top:-70, right:-70, width:240, height:240,
                             borderRadius:'50%', border:'1px solid rgba(212,175,55,0.10)', pointerEvents:'none' }}/>
 
               <div className="ss-wide-inner ss-hero-grid" style={{ maxWidth:500, margin:'0 auto', position:'relative', zIndex:1 }}>
-                <div className="ss-span2" style={{ display:'flex', alignItems:'center', gap:14, marginBottom:20 }}>
-                  <div style={{ width:60, height:60, borderRadius:16,
+                <div className="ss-span2" style={{ display:'flex', alignItems:'center', gap:10, marginBottom:12 }}>
+                  <div style={{ width:44, height:44, borderRadius:14,
                                 background:'linear-gradient(135deg,#D4AF37,#F0D060)',
                                 display:'flex', alignItems:'center', justifyContent:'center',
-                                fontSize:30, boxShadow:'0 6px 20px rgba(212,175,55,0.4)', flexShrink:0 }}>🏫</div>
+                                fontSize:22, boxShadow:'0 6px 20px rgba(212,175,55,0.4)', flexShrink:0 }}>🏫</div>
                   <div>
                     <p style={{ fontSize:10, color:'rgba(212,175,55,0.65)', textTransform:'uppercase',
                                 letterSpacing:'0.2em', fontWeight:600, marginBottom:3 }}>
                       Shining Stars - Ma Thwe
                     </p>
-                    <p style={{ fontFamily:"'Playfair Display',serif", fontSize:20, fontWeight:700,
+                    <p style={{ fontFamily:"'Playfair Display',serif", fontSize:18, fontWeight:700,
                                 color:'#fff', lineHeight:1.2 }}>{name}</p>
                     <p style={{ fontSize:10, color:'rgba(255,255,255,0.28)', marginTop:3, letterSpacing:'0.06em' }}>
                       Full Administrative Authority
@@ -777,13 +782,8 @@ export default function ManagementDashboard() {
               </div>
             </div>
 
-            {/* Matriculation countdown, directly under the hero */}
-            <div className="ss-wide-inner" style={{ maxWidth:500, margin:'0 auto', padding:'16px 16px 0' }}>
-              <ExamCountdownCard />
-            </div>
-
             {/* Dashboard tab lower content (Attendance, Leaves, Roster) */}
-            <div className="ss-dash-lower" style={{ maxWidth:500, margin:'0 auto', padding:'16px', display:'flex', flexDirection:'column', gap:18 }}>
+            <div className="ss-dash-lower" style={{ maxWidth:500, margin:'0 auto', padding:'12px 16px 16px', display:'flex', flexDirection:'column', gap:12 }}>
 
               {/* Today's Attendance */}
               <div className="ss-dash-attendance ss-centre" style={{ borderRadius:18, overflow:'hidden',
@@ -1009,8 +1009,8 @@ export default function ManagementDashboard() {
           </div>
         ) : (
           /* ====== TOOLS TAB ====== */
-          <div className="ss-wide-inner" style={{ maxWidth:500, margin:'0 auto', padding:'16px',
-                        display:'flex', flexDirection:'column', gap:18,
+          <div className="ss-wide-inner" style={{ maxWidth:500, margin:'0 auto', padding:'12px 16px 16px',
+                        display:'flex', flexDirection:'column', gap:14,
                         fontFamily:"'DM Sans',system-ui,sans-serif" }}>
             {TOOL_SECTIONS.map((sec, si) => (
               <div key={si} style={{ animation:`fadeUp 0.35s ease ${0.1+si*0.06}s both` }}>
@@ -1020,18 +1020,17 @@ export default function ManagementDashboard() {
                   <div style={{ flex:1, height:1,
                                 background:'linear-gradient(90deg,rgba(212,175,55,0.3),transparent)' }}/>
                 </div>
-                <div className="ss-statgrid" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
+                <div className="ss-tool-grid">
                   {sec.tools.map((t, ti) => (
                     <div key={ti} className="tool-card" onClick={() => router.push(t.path)}
-                      style={{ borderRadius:18, overflow:'hidden',
+                      style={{ borderRadius:16, background:'#fff', padding:'10px 6px 8px', minWidth:0,
+                               display:'flex', flexDirection:'column', alignItems:'center', textAlign:'center',
                                boxShadow:'0 2px 10px rgba(0,0,0,0.08)',
                                border:'1px solid rgba(0,0,0,0.06)' }}>
-                      <div style={{ width:'100%', height:80, background:t.bg,
-                                    display:'flex', alignItems:'center',
-                                    justifyContent:'center', fontSize:40 }}>{t.icon}</div>
-                      <div style={{ background:'#fff', padding:'10px 12px 12px' }}>
-                        <p style={{ fontSize:12, fontWeight:700, color:'#1E293B', margin:0 }}>{t.name}<InfoTip text={t.desc} /></p>
-                      </div>
+                      <div style={{ width:48, height:48, borderRadius:14, background:t.bg,
+                                    display:'flex', alignItems:'center', flexShrink:0,
+                                    justifyContent:'center', fontSize:26 }}>{t.icon}</div>
+                      <p style={{ fontSize:11.5, fontWeight:700, color:'#1E293B', margin:'7px 0 0', lineHeight:1.35 }}>{t.name}<InfoTip text={t.desc} /></p>
                     </div>
                   ))}
                 </div>

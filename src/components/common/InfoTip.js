@@ -16,7 +16,7 @@ export default function InfoTip({ text, color }) {
         aria-expanded={open}
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen((v) => !v); }}
         style={{
-          width: 22, height: 22, minWidth: 22, borderRadius: '50%',
+          width: 22, height: 22, minWidth: 22, minHeight: 22, flexShrink: 0, borderRadius: '50%', // minHeight: the mobile button min-height:36px rule made this a 22x36 oval on the real iPhone (v1.00.22)
           border: '1px solid currentColor', background: 'transparent',
           color: color || 'inherit', opacity: 0.75, cursor: 'pointer',
           fontSize: 12, lineHeight: 1, padding: 0, marginLeft: 6,

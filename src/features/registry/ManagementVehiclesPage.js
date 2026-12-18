@@ -150,7 +150,7 @@ export default function ManagementVehiclesDashboard() {
         <div className="max-w-[1000px] mx-auto space-y-6">
           
           {/* ADVANCED STATS DASHBOARD */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="ss-stat-cards">
              <div className="bg-slate-950 text-white rounded-3xl p-5 border-b-[6px] border-[#fbbf24] shadow-xl flex items-center gap-4 lg:col-span-1">
                <div className="text-4xl">🛵</div>
                <div><p className="text-3xl text-[#fbbf24] leading-none">{vStats.total}</p><p className="text-[10px] text-slate-400 uppercase tracking-widest mt-1">Total Registered</p></div>
