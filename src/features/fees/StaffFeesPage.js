@@ -609,7 +609,7 @@ export default function FeesManagementHub() {
               {/* Student Table */}
               <div style={{background:'white',borderRadius:'24px',overflow:'hidden',boxShadow:'0 2px 12px rgba(0,0,0,0.05)'}}>
                 <div style={{overflowX:'auto'}}>
-                  <table style={{width:'100%',borderCollapse:'collapse',fontSize:'11px',fontFamily:'system-ui,sans-serif'}}>
+                  <table className="ss-card-table" style={{width:'100%',borderCollapse:'collapse',fontSize:'11px',fontFamily:'system-ui,sans-serif'}}>
                     <thead>
                       <tr style={{background:'#0f172a',color:'white'}}>
                         <th style={{padding:'10px 14px',textAlign:'left',fontWeight:900,fontSize:'10px',textTransform:'uppercase',fontStyle:'italic',position:'sticky',left:0,background:'#0f172a',zIndex:5,whiteSpace:'nowrap'}}>Name</th>
@@ -631,16 +631,16 @@ export default function FeesManagementHub() {
                         const totalDue = bulkInstallments.reduce((sum, inst) => sum + Number(inst.amount||0), 0);
                         return (
                           <tr key={sid} style={{borderBottom:'1px solid #f1f5f9',background:isException?'#fffbeb':(i%2===0?'white':'#f8fafc')}}>
-                            <td style={{padding:'8px 14px',position:'sticky',left:0,background:isException?'#fffbeb':(i%2===0?'white':'#f8fafc'),zIndex:4}}>
+                            <td className="ss-card-title" style={{padding:'8px 14px',position:'sticky',left:0,background:isException?'#fffbeb':(i%2===0?'white':'#f8fafc'),zIndex:4}}>
                               <p style={{fontWeight:900,fontSize:'11px',fontStyle:'italic',margin:0,whiteSpace:'nowrap'}}>{isException?'⚡ ':''}{name}</p>
                               <p style={{fontSize:'10px',color:'#64748b',fontWeight:900,margin:0}}>{sid}</p>
                             </td>
-                            <td style={{padding:'4px'}}>
+                            <td className="ss-card-wide" data-label="ယနေ့ပေးငွေ (MMK)" style={{padding:'4px'}}>
                               <input type="text" inputMode="numeric" value={row.amount||''} placeholder="0"
                                 onChange={e=>updateBulkRow(sid,'amount',sanitizeDigits(e.target.value))}
                                 style={{width:'102px',background:hasAmt?'#f0fdf4':'#f8fafc',border:`2px solid ${hasAmt?'#bbf7d0':'#f1f5f9'}`,borderRadius:'12px',padding:'8px',fontWeight:900,fontStyle:'italic',fontSize:'13px',color:hasAmt?'#16a34a':'#0f172a',outline:'none',textAlign:'center',boxSizing:'border-box',fontFamily:'system-ui'}}/>
                             </td>
-                            <td style={{padding:'4px', textAlign:'center'}}>
+                            <td data-label="အကြိမ်ခွဲ" style={{padding:'4px', textAlign:'center'}}>
                               {instCount > 0 ? (
                                 <div style={{fontSize:'10px', fontWeight:900, color:'#ef4444', fontStyle:'italic'}}>
                                   {instCount}ကြိမ်<br/>({totalDue.toLocaleString()})
@@ -649,7 +649,7 @@ export default function FeesManagementHub() {
                                 <span style={{color:'#64748b', fontSize:'10px'}}>—</span>
                               )}
                             </td>
-                            <td style={{padding:'4px'}}>
+                            <td className="ss-card-wide" data-label="မှတ်ချက်" style={{padding:'4px'}}>
                               <input value={row.remark||''} placeholder="..."
                                 onChange={e=>updateBulkRow(sid,'remark',e.target.value)}
                                 style={{width:'102px',background:'#f8fafc',border:'2px solid #f1f5f9',borderRadius:'12px',padding:'8px',fontWeight:900,fontStyle:'italic',fontSize:'11px',color:'#0f172a',outline:'none',boxSizing:'border-box',fontFamily:'system-ui'}}/>

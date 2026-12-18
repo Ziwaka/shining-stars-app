@@ -374,7 +374,7 @@ export default function MgtPerformanceHub() {
 
     return (
       <div style={{ overflowX:'auto', marginTop:'12px' }}>
-        <table style={{ width:'100%', fontSize:'12px', borderCollapse:'collapse', color:'#fff' }}>
+        <table className="ss-card-table" style={{ width:'100%', fontSize:'12px', borderCollapse:'collapse', color:'#fff' }}>
           <thead>
             <tr style={{ background:'rgba(255,255,255,0.05)' }}>
               <th style={{ padding:'6px 8px', textAlign:'left', fontWeight:900 }}>Subject</th>
@@ -386,15 +386,15 @@ export default function MgtPerformanceHub() {
           <tbody>
             {subjectsList.map(sub => (
               <tr key={sub} style={{ borderBottom:'1px solid rgba(255,255,255,0.06)' }}>
-                <td style={{ padding:'6px 8px', fontWeight:700 }}>{sub}</td>
+                <td className="ss-card-title" style={{ padding:'6px 8px', fontWeight:700 }}>{sub}</td>
                 {monthOrder.map(m => {
                   const score = subjectScores[sub][m];
-                  if (score === null) return <td key={m} style={{ padding:'6px 8px', textAlign:'center', color:'rgba(255,255,255,0.3)' }}>—</td>;
-                  if (score === 'ABSENT') return <td key={m} style={{ padding:'6px 8px', textAlign:'center', fontWeight:900, color:'#f87171' }}>{ABSENT_LABEL}</td>;
+                  if (score === null) return <td key={m} data-label={m} style={{ padding:'6px 8px', textAlign:'center', color:'rgba(255,255,255,0.3)' }}>—</td>;
+                  if (score === 'ABSENT') return <td key={m} data-label={m} style={{ padding:'6px 8px', textAlign:'center', fontWeight:900, color:'#f87171' }}>{ABSENT_LABEL}</td>;
                   const dist = isDistinction(sub === 'Bio/Eco' ? 'Bio' : sub === 'SS' ? 'Social' : sub, score);
                   const fail = isFail(score);
                   return (
-                    <td key={m} style={{ padding:'6px 8px', textAlign:'center', fontWeight:900, color: fail ? '#f87171' : dist ? '#fbbf24' : '#e2e8f0' }}>
+                    <td key={m} data-label={m} style={{ padding:'6px 8px', textAlign:'center', fontWeight:900, color: fail ? '#f87171' : dist ? '#fbbf24' : '#e2e8f0' }}>
                       {score}
                       {dist && <span style={{ color:'#fbbf24', marginLeft:'2px' }}>⭐</span>}
                     </td>
@@ -404,7 +404,7 @@ export default function MgtPerformanceHub() {
             ))}
             {/* Total row */}
             <tr style={{ borderTop:'2px solid rgba(255,255,255,0.1)' }}>
-              <td style={{ padding:'6px 8px', fontWeight:900, color:'#60a5fa' }}>Total</td>
+              <td className="ss-card-title" style={{ padding:'6px 8px', fontWeight:900, color:'#60a5fa' }}>Total</td>
               {monthOrder.map(m => {
                 const total = subjectsList.reduce((sum, sub) => {
                   const v = subjectScores[sub][m];
@@ -412,7 +412,7 @@ export default function MgtPerformanceHub() {
                 }, 0);
                 const hasScore = subjectsList.some(sub => subjectScores[sub][m] !== null);
                 return (
-                  <td key={m} style={{ padding:'6px 8px', textAlign:'center', fontWeight:900, color: hasScore ? '#60a5fa' : 'rgba(255,255,255,0.3)' }}>
+                  <td key={m} data-label={m} style={{ padding:'6px 8px', textAlign:'center', fontWeight:900, color: hasScore ? '#60a5fa' : 'rgba(255,255,255,0.3)' }}>
                     {hasScore ? total : '—'}
                   </td>
                 );
@@ -420,16 +420,16 @@ export default function MgtPerformanceHub() {
             </tr>
             {/* Rank row */}
             <tr style={{ borderTop:'1px solid rgba(251,191,36,0.3)' }}>
-              <td style={{ padding:'6px 8px', fontWeight:900, color:'#fbbf24' }}>🏆 Rank</td>
+              <td className="ss-card-title" style={{ padding:'6px 8px', fontWeight:900, color:'#fbbf24' }}>🏆 Rank</td>
               {monthOrder.map(m => {
                 const hasScore = subjectsList.some(sub => subjectScores[sub][m] !== null);
-                if (!hasScore) return <td key={m} style={{ padding:'6px 8px', textAlign:'center', color:'rgba(255,255,255,0.3)' }}>—</td>;
+                if (!hasScore) return <td key={m} data-label={m} style={{ padding:'6px 8px', textAlign:'center', color:'rgba(255,255,255,0.3)' }}>—</td>;
                 const rank = monthRank[m];
                 if (rank && String(rank).includes('/')) {
-                  return <td key={m} style={{ padding:'6px 8px', textAlign:'center', fontWeight:900, color:'#fbbf24' }}>{rank}</td>;
+                  return <td key={m} data-label={m} style={{ padding:'6px 8px', textAlign:'center', fontWeight:900, color:'#fbbf24' }}>{rank}</td>;
                 }
                 const displayRank = (rank && rank !== '—') ? `${rank} / ${totalActive}` : `— / ${totalActive}`;
-                return <td key={m} style={{ padding:'6px 8px', textAlign:'center', fontWeight:900, color:'#fbbf24' }}>{displayRank}</td>;
+                return <td key={m} data-label={m} style={{ padding:'6px 8px', textAlign:'center', fontWeight:900, color:'#fbbf24' }}>{displayRank}</td>;
               })}
             </tr>
           </tbody>
@@ -733,7 +733,7 @@ export default function MgtPerformanceHub() {
                                   style={{ background:'rgba(255,255,255,0.07)', border:'none', color:'rgba(255,255,255,0.6)', borderRadius:'50%', width:'24px', height:'24px', lineHeight:'24px', padding:0, fontSize:'11px', cursor:'pointer', flexShrink:0 }}
                                 >✕</button>
                               </div>
-                              <table style={{ width:'100%', borderCollapse:'collapse', fontSize:'12px', color:'#fff', tableLayout:'fixed' }}>
+                              <table className="ss-readable-table" style={{ width:'100%', borderCollapse:'collapse', fontSize:'12px', color:'#fff', tableLayout:'fixed' }}>
                                 <thead>
                                   <tr style={{ borderBottom:'1px solid rgba(255,255,255,0.12)' }}>
                                     <th style={{ width:'28%', padding:'4px 4px', textAlign:'left', fontSize:'10px', color:'rgba(255,255,255,0.45)' }}>Subject</th>

@@ -1,19 +1,19 @@
 {
-  "version": "1.00.22",
+  "version": "1.00.23",
   "changesMy": [
-    "စာမေးပွဲ Countdown ကို Dashboard တိုင်း၏ အပေါ်ဆုံးသို့ ရွှေ့ထားပါသည် — ဖွင့်လိုက်သည်နှင့် တန်းမြင်ရပါမည်",
-    "ကျောင်းတွင်းစာမေးပွဲ (၃–၁၁ ဖေဖော်ဝါရီ ၂၀၂၇) Countdown အသစ် ထည့်ထားပါသည် — ကျန်ရက်၊ ယနေ့ဘာသာရပ်၊ တရုတ်နှစ်သစ်ကူး ပိတ်ရက်နှင့် အချိန်စာရင်း အပြည့်အစုံ ပြပါမည်",
-    "ကျောင်းတွင်းစာမေးပွဲနှင့် တက္ကသိုလ်ဝင်စာမေးပွဲ Countdown နှစ်ခုကို ကတ်တစ်ခုတည်းတွင် ကျစ်ကျစ်လျစ်လျစ် ပြထားပါသည်",
-    "ဖုန်းတွင် ကတ်များ နေရာတိုင်း ကြီးနေခြင်းကို ပြင်ထားပါသည် — Tools တစ်တန်း ၃ ခု၊ ကတ်အကွာအဝေးနှင့် အရွယ်အစားများ ကျစ်လျစ်ပြီး တစ်မျက်နှာတည်း ပိုမြင်ရပါမည်",
-    "ⓘ ခလုတ် ဘဲဥပုံ ရှည်နေခြင်း၊ ခေါင်းစဉ်တန်း ကြပ်နေခြင်းနှင့် ခလုတ် အပြင်ထွက်နေခြင်းများ ပြင်ထားပါသည်",
-    "ဇယားများ ဖုန်းမျက်နှာပြင်အတွင်း ဆန့်အောင် ပြင်ထားပါသည် — ဘေးတိုက် ရွှေ့ကြည့်စရာ မလိုတော့ပါ"
+    "ဖုန်းတွင် အချိန်စာရင်းကို နေ့ရွေး Dropdown ဖြင့် တစ်နေ့ချင်း ကြီးကြီးရှင်းရှင်း ကြည့်နိုင်ပါပြီ — တစ်ပတ်လုံး ကြပ်ညပ်မနေတော့ပါ၊ ကွန်ပျူတာနှင့် ပုံနှိပ်တွင် တစ်ပတ်လုံး အပြည့်ပဲ ဖြစ်ပါသည်",
+    "ကျောင်းလခ သွင်းရန်နှင့် စာမေးပွဲအမှတ် ထည့်ရန် ဖုန်းတွင် ကျောင်းသားတစ်ဦး ကတ်တစ်ခုစီ ဖြစ်သွားပါပြီ — ထည့်ရန်နေရာများ ကြီးပြီး နှိပ်ရလွယ်ပါသည်",
+    "စာမေးပွဲမှတ်တမ်းနှင့် စွမ်းဆောင်ရည် ဇယားများ ဖုန်းတွင် ဘာသာရပ်ကတ်များဖြင့် လအလိုက် အမှတ်၊ စုစုပေါင်းနှင့် အဆင့်ကို ရှင်းရှင်းလင်းလင်း ပြပါမည်",
+    "ကျောင်းသားအရေအတွက် အပိုင်းကို ဖုန်းတွင် အကျဉ်းချုပ်သာ အရင်ပြပြီး ဇယားနှင့် အတန်းလိုက် အသေးစိတ်ကို လိုမှသာ ဖွင့်ကြည့်နိုင်ပါမည်",
+    "အောက်ခြေ ခလုတ်တန်းမှ LEAVE HUB နှစ်တန်း ကျိုးနေခြင်းကို ပြင်ထားပါသည် — ခလုတ်အားလုံး တစ်တန်းတည်း ဖြစ်ပါမည်",
+    "ဘေးတိုက် ရွှေ့ကြည့်ရခြင်း မရှိဘဲ စာလုံးအရွယ်များလည်း သေးသေးလေး မဟုတ်တော့ပါ"
   ],
   "changesEn": [
-    "The exam countdown now sits at the very top of every dashboard, visible the moment it opens.",
-    "A new school internal-exam countdown (3-11 February 2027) shows days left, today's subject, the Chinese New Year holiday and the full timetable.",
-    "Both countdowns share one compact card.",
-    "Oversized phone cards are fixed everywhere: three tools per row, tighter padding and spacing, so more fits on one screen.",
-    "The stretched info button, crowded header and off-screen buttons are fixed.",
-    "Tables now fit the phone screen with no sideways scrolling."
+    "Timetables on a phone now show one day at a time through a day dropdown, large and clear; desktop and printing still show the full week.",
+    "Fee entry and exam mark entry on a phone are one card per student, with large easy-to-tap fields.",
+    "Exam records and performance tables on a phone are subject cards showing monthly marks, total and rank clearly.",
+    "The student population section on a phone shows the summary first; charts and the class breakdown open only when tapped.",
+    "LEAVE HUB in the bottom bar no longer wraps onto two lines.",
+    "No sideways scrolling, and no more tiny crammed text."
   ]
 }

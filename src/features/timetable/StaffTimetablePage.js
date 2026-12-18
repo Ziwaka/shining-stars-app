@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import PhoneDaySelect, { effectivePhoneDay, phoneDayClass } from '@/components/common/PhoneDaySelect';
 import { apiService } from '@/lib/api-service';
 import { norm, personMatchFields, universalRowFields } from '@/lib/personSearch';
 
@@ -63,6 +64,7 @@ export default function StaffTimetablePage() {
   const [cmpTeacher,  setCmpTeacher]  = useState('');
   const [cmpSearch,   setCmpSearch]   = useState('');
   const [showOverview,setShowOverview]= useState(false);
+  const [phoneDay, setPhoneDay] = useState(''); // v1.00.23
   
   // NEW: Date picker state
   const [selectedDate, setSelectedDate] = useState('');
@@ -399,12 +401,13 @@ export default function StaffTimetablePage() {
             </button>
             {showOverview&&(
               <div style={{overflowX:'auto',borderTop:'1px solid rgba(255,255,255,0.06)'}}>
-                <table style={{width:'100%',borderCollapse:'collapse',minWidth:420}}>
+                <PhoneDaySelect days={allDays} value={phoneDay} onChange={setPhoneDay} />
+                <table className="ss-day-table" style={{width:'100%',borderCollapse:'collapse',minWidth:420}}>
                   <thead>
                     <tr>
                       <th style={{padding:'10px 10px',fontSize:11,color:'rgba(255,255,255,0.3)',textAlign:'left',borderBottom:'1px solid rgba(255,255,255,0.06)',minWidth:75,fontWeight:700}}>Time</th>
                       {allDays.map(d=>(
-                        <th key={d} style={{padding:'10px 6px',fontSize:12,fontWeight:800,textAlign:'center',borderBottom:'1px solid rgba(255,255,255,0.06)',color:d===todayDay?'#fbbf24':WEEKEND_DAYS.has(d)?'rgba(255,255,255,0.25)':'rgba(255,255,255,0.6)'}}>
+                        <th key={d} className={phoneDayClass(d, effectivePhoneDay(allDays, phoneDay))} style={{padding:'10px 6px',fontSize:12,fontWeight:800,textAlign:'center',borderBottom:'1px solid rgba(255,255,255,0.06)',color:d===todayDay?'#fbbf24':WEEKEND_DAYS.has(d)?'rgba(255,255,255,0.25)':'rgba(255,255,255,0.6)'}}>
                           {DAYS_SHORT[VDAYS.indexOf(d)]||d.slice(0,3)}
                         </th>
                       ))}
@@ -431,7 +434,7 @@ export default function StaffTimetablePage() {
                             const both=myR&&cmpR;
                             const sc  =myR?getSC(subjects,myR.Subject):null;
                             return(
-                              <td key={day} style={{padding:4,borderBottom:'1px solid rgba(255,255,255,0.04)',verticalAlign:'top',textAlign:'center'}}>
+                              <td key={day} className={phoneDayClass(day, effectivePhoneDay(allDays, phoneDay))} style={{padding:4,borderBottom:'1px solid rgba(255,255,255,0.04)',verticalAlign:'top',textAlign:'center'}}>
                                 {myR&&(
                                   <div style={{background:sc?.bg||'#1e40af',borderRadius:7,padding:'5px 4px',marginBottom:cmpR?3:0}}>
                                     <div style={{fontSize:11,fontWeight:800,color:sc?.text||'#bfdbfe',lineHeight:1.2}}>{myR.Subject}</div>

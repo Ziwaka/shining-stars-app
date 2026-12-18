@@ -569,7 +569,7 @@ export default function StudentDetailPage() {
                 {/* Academic History Table — Rank for ALL months */}
                 <div className="bg-white p-6 md:p-8 rounded-[2rem] border-2 border-slate-100 shadow-sm flex flex-col lg:col-span-2">
                   <div className="overflow-x-auto rounded-2xl border border-slate-200">
-                    <table className="w-full min-w-[600px] text-left border-collapse">
+                    <table className="ss-card-table w-full min-w-[600px] text-left border-collapse">
                       <thead>
                         <tr className="bg-slate-100 text-[10px] font-black uppercase text-slate-500 tracking-wider">
                           <th className="p-3 border-b border-slate-200 sticky left-0 bg-slate-100 z-10">Subject</th>
@@ -622,13 +622,13 @@ export default function StudentDetailPage() {
                           const months = ['MAY','JUL','OCT','DEC','FEB'];
                           return (
                             <tr key={subject} className="hover:bg-indigo-50/30 transition-colors border-b border-slate-100">
-                              <td className="p-3 font-bold text-sm md:text-base text-slate-800 sticky left-0 bg-white z-10">
+                              <td className="ss-card-title p-3 font-bold text-sm md:text-base text-slate-800 sticky left-0 bg-white z-10">
                                 {subject}
                               </td>
                               {months.map(m => {
                                 const cell = monthMap[m];
                                 return (
-                                  <td key={m} className="p-3 text-center text-sm md:text-base font-bold">
+                                  <td key={m} data-label={m} className="p-3 text-center text-sm md:text-base font-bold">
                                     {cell ? (
                                       <span className={`italic inline-flex items-center gap-1 ${
                                         cell.fail ? 'text-rose-600' : 'text-slate-700'
@@ -651,7 +651,7 @@ export default function StudentDetailPage() {
 
                         {/* ★★★ Rank Row — App-computed for ALL months ★★★ */}
                         <tr className="border-t-2 border-indigo-200 bg-indigo-50/50">
-                          <td className="p-3 font-bold text-sm md:text-base text-indigo-700 sticky left-0 bg-indigo-50/50 z-10">
+                          <td className="ss-card-title p-3 font-bold text-sm md:text-base text-indigo-700 sticky left-0 bg-indigo-50/50 z-10">
                             🏆 Rank
                           </td>
                           {['MAY','JUL','OCT','DEC','FEB'].map(m => {
@@ -659,7 +659,7 @@ export default function StudentDetailPage() {
                             const official = storedRankForMonth(allData.scores, m, getMonthKey);
                             if (official !== null) {
                               return (
-                                <td key={m} className="p-3 text-center text-sm md:text-base font-black">
+                                <td key={m} data-label={m} className="p-3 text-center text-sm md:text-base font-black">
                                   <div className="text-indigo-700">{official}</div>
                                   {info && <div className="text-[10px] font-bold text-slate-400 mt-0.5">{info.total} pts{info.failCount > 0 ? ` · ${info.failCount}✗` : ' · ✓'}</div>}
                                 </td>
@@ -667,13 +667,13 @@ export default function StudentDetailPage() {
                             }
                             if (!info) {
                               return (
-                                <td key={m} className="p-3 text-center text-sm md:text-base font-black text-slate-300">
+                                <td key={m} data-label={m} className="p-3 text-center text-sm md:text-base font-black text-slate-300">
                                   —
                                 </td>
                               );
                             }
                             return (
-                              <td key={m} className="p-3 text-center text-sm md:text-base font-black">
+                              <td key={m} data-label={m} className="p-3 text-center text-sm md:text-base font-black">
                                 <div className="text-indigo-700">{info.rank} / {info.totalInGroup}</div>
                                 <div className="text-[10px] font-bold text-slate-400 mt-0.5">
                                   {info.total} pts{info.failCount > 0 ? ` · ${info.failCount}✗` : ' · ✓'}

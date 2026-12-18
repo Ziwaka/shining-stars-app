@@ -6,6 +6,7 @@ import { normalizeGradeKey } from '@/lib/gradeKey';
 import { WEB_APP_URL } from '@/lib/api';
 import { invalidateForWrite } from '@/lib/gasClient';
 import InfoTip from '@/components/common/InfoTip';
+import PhoneDaySelect, { effectivePhoneDay, phoneDayClass } from '@/components/common/PhoneDaySelect';
 
 const S = {
   page: { display:'flex', flexDirection:'column', height:'100%', overflow:'hidden', background:'#0f0a1e', color:'#fff', fontFamily:'system-ui,sans-serif' },
@@ -86,6 +87,7 @@ export default function CalendarTimetablePage() {
   const [editMode, setEditMode] = useState(false);
   const [ttCells, setTtCells]   = useState({});
   const [teacherView, setTeacherView] = useState('');
+  const [phoneDay, setPhoneDay] = useState(''); // v1.00.23 phone day dropdown (print keeps full week)
   const [teacherAllRows, setTeacherAllRows] = useState([]);
   const [teacherLoading, setTeacherLoading] = useState(false);
   const [staffList, setStaffList]     = useState([]);
@@ -830,12 +832,13 @@ export default function CalendarTimetablePage() {
 
                         return (
                           <div style={{overflowX:'auto'}}>
-                            <table style={{width:'100%',borderCollapse:'collapse',minWidth:'500px'}}>
+                            <PhoneDaySelect days={allDays} value={phoneDay} onChange={setPhoneDay} />
+                            <table className="ss-day-table" style={{width:'100%',borderCollapse:'collapse',minWidth:'500px'}}>
                               <thead>
                                 <tr>
                                   <th style={{padding:'6px 8px',fontSize:'10px',color:'rgba(255,255,255,0.3)',textAlign:'left',borderBottom:'1px solid rgba(255,255,255,0.08)',minWidth:'90px'}}>Time</th>
                                   {allDays.map(d=>(
-                                    <th key={d} style={{padding:'6px 8px',fontSize:'10px',color:WEEKEND_DAYS.has(d)?'rgba(251,191,36,0.6)':'rgba(255,255,255,0.5)',textAlign:'center',borderBottom:'1px solid rgba(255,255,255,0.08)',fontWeight:900,background:WEEKEND_DAYS.has(d)?'rgba(251,191,36,0.03)':'transparent'}}>
+                                    <th key={d} className={phoneDayClass(d, effectivePhoneDay(allDays, phoneDay))} style={{padding:'6px 8px',fontSize:'10px',color:WEEKEND_DAYS.has(d)?'rgba(251,191,36,0.6)':'rgba(255,255,255,0.5)',textAlign:'center',borderBottom:'1px solid rgba(255,255,255,0.08)',fontWeight:900,background:WEEKEND_DAYS.has(d)?'rgba(251,191,36,0.03)':'transparent'}}>
                                       {DAYS_SHORT[['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(d)]||d.slice(0,3)}
                                     </th>
                                   ))}
@@ -877,7 +880,7 @@ export default function CalendarTimetablePage() {
                                         const sc = row ? getSubjectColor(cfg.subjects||[], row.subject) : null;
                                         const isWeekend = WEEKEND_DAYS.has(day);
                                         return (
-                                          <td key={day} style={{padding:'4px',borderBottom:'1px solid rgba(255,255,255,0.04)',verticalAlign:'top',textAlign:'center',background:isWeekend?'rgba(251,191,36,0.015)':'transparent'}}>
+                                          <td key={day} className={phoneDayClass(day, effectivePhoneDay(allDays, phoneDay))} style={{padding:'4px',borderBottom:'1px solid rgba(255,255,255,0.04)',verticalAlign:'top',textAlign:'center',background:isWeekend?'rgba(251,191,36,0.015)':'transparent'}}>
                                             {row ? (
                                               <div style={{background:sc?sc.bg:'rgba(251,191,36,0.15)',border:sc?`1px solid ${sc.border}`:'1px solid rgba(251,191,36,0.3)',borderRadius:'8px',padding:'5px 6px'}}>
                                                 <div style={{fontSize:'10px',fontWeight:900,color:'rgba(0,0,0,0.85)',lineHeight:1.2}}>{row.subject}</div>
@@ -1060,12 +1063,13 @@ export default function CalendarTimetablePage() {
                       );
                     })()}
 
-                    <table id="tt-main-grid" style={{overflowX:'visible',width:'100%',borderCollapse:'collapse',minWidth:'600px'}}>
+                    <PhoneDaySelect days={cfg.days||[]} value={phoneDay} onChange={setPhoneDay} />
+                    <table id="tt-main-grid" className="ss-day-table" style={{overflowX:'visible',width:'100%',borderCollapse:'collapse',minWidth:'600px'}}>
                       <thead>
                         <tr>
                           <th style={{position:'sticky',left:0,background:'#0f0a1e',zIndex:2,padding:'8px',fontSize:'10px',color:'rgba(255,255,255,0.35)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:'left',minWidth:'80px',borderBottom:'1px solid rgba(255,255,255,0.08)'}}>Period</th>
                           {(cfg.days||[]).map(d=>(
-                            <th key={d} style={{padding:'8px',fontSize:'10px',color:WEEKEND_DAYS.has(d)?'rgba(251,191,36,0.5)':'rgba(255,255,255,0.5)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:'center',borderBottom:'1px solid rgba(255,255,255,0.08)',fontWeight:900,background:WEEKEND_DAYS.has(d)?'rgba(251,191,36,0.04)':'transparent'}}>
+                            <th key={d} className={phoneDayClass(d, effectivePhoneDay(cfg.days||[], phoneDay))} style={{padding:'8px',fontSize:'10px',color:WEEKEND_DAYS.has(d)?'rgba(251,191,36,0.5)':'rgba(255,255,255,0.5)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:'center',borderBottom:'1px solid rgba(255,255,255,0.08)',fontWeight:900,background:WEEKEND_DAYS.has(d)?'rgba(251,191,36,0.04)':'transparent'}}>
                               {DAYS_SHORT[['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(d)]||d.slice(0,3)}
                             </th>
                           ))}
@@ -1086,7 +1090,7 @@ export default function CalendarTimetablePage() {
                                 const highlight = teacherView && (cell.teacher===teacherView || cell.asst_teacher===teacherView);
                                 const isWeekend = WEEKEND_DAYS.has(day);
                                 if (p.isBreak) return (
-                                  <td key={day} style={{textAlign:'center',padding:'4px',borderBottom:'1px solid rgba(255,255,255,0.04)',background:isWeekend?'rgba(251,191,36,0.04)':'transparent'}}>
+                                  <td key={day} className={phoneDayClass(day, effectivePhoneDay(cfg.days||[], phoneDay))} style={{textAlign:'center',padding:'4px',borderBottom:'1px solid rgba(255,255,255,0.04)',background:isWeekend?'rgba(251,191,36,0.04)':'transparent'}}>
                                     {p.dutyPerson
                                       ? <div style={{fontSize:'10px',color:'rgba(251,191,36,0.7)',fontWeight:900,lineHeight:1.3}}>⚑<br/>{p.dutyPerson}</div>
                                       : <span style={{fontSize:'10px',color:'rgba(251,191,36,0.2)',fontStyle:'italic'}}>—</span>
@@ -1094,7 +1098,7 @@ export default function CalendarTimetablePage() {
                                   </td>
                                 );
                                 return (
-                                  <td key={day} style={{padding:'4px',borderBottom:'1px solid rgba(255,255,255,0.04)',verticalAlign:'top',background:isWeekend?'rgba(251,191,36,0.025)':'transparent'}}>
+                                  <td key={day} className={phoneDayClass(day, effectivePhoneDay(cfg.days||[], phoneDay))} style={{padding:'4px',borderBottom:'1px solid rgba(255,255,255,0.04)',verticalAlign:'top',background:isWeekend?'rgba(251,191,36,0.025)':'transparent'}}>
                                     {editMode ? (
                                       <div style={{display:'flex',flexDirection:'column',gap:'3px'}}>
                                         <select value={cell.subject||''} onChange={e=>handleCellChange(day,pKey,'subject',e.target.value)}

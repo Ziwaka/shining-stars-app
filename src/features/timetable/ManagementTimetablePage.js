@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 // Canonical grade key (bare token) — same rule as GAS.
 import { normalizeGradeKey } from '@/lib/gradeKey';
 import { WEB_APP_URL } from '@/lib/api';
+import PhoneDaySelect, { effectivePhoneDay, phoneDayClass } from '@/components/common/PhoneDaySelect';
 import { invalidateForWrite } from '@/lib/gasClient';
 
 const S = {
@@ -49,6 +50,7 @@ export default function CalendarTimetablePage() {
   const [editMode, setEditMode] = useState(false);
   const [ttCells, setTtCells]   = useState({}); // {day_period: {subject,teacher,room}}
   const [teacherView, setTeacherView] = useState('');
+  const [phoneDay, setPhoneDay] = useState(''); // v1.00.23 phone day dropdown
 
   // Config state
   const [cfgTab, setCfgTab]     = useState('periods');
@@ -334,12 +336,13 @@ export default function CalendarTimetablePage() {
 
                 {/* Timetable grid */}
                 <div style={{overflowX:'auto'}}>
-                  <table style={{width:'100%',borderCollapse:'collapse',minWidth:'600px'}}>
+                  <PhoneDaySelect days={cfg.days||[]} value={phoneDay} onChange={setPhoneDay} />
+                  <table className="ss-day-table" style={{width:'100%',borderCollapse:'collapse',minWidth:'600px'}}>
                     <thead>
                       <tr>
                         <th style={{padding:'8px',fontSize:'10px',color:'rgba(255,255,255,0.35)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:'left',minWidth:'80px',borderBottom:'1px solid rgba(255,255,255,0.08)'}}>Period</th>
                         {(cfg.days||[]).map(d=>(
-                          <th key={d} style={{padding:'8px',fontSize:'10px',color:'rgba(255,255,255,0.5)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:'center',borderBottom:'1px solid rgba(255,255,255,0.08)',fontWeight:900}}>
+                          <th key={d} className={phoneDayClass(d, effectivePhoneDay(cfg.days||[], phoneDay))} style={{padding:'8px',fontSize:'10px',color:'rgba(255,255,255,0.5)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:'center',borderBottom:'1px solid rgba(255,255,255,0.08)',fontWeight:900}}>
                             {DAYS_SHORT[['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(d)]||d.slice(0,3)}
                           </th>
                         ))}
@@ -357,12 +360,12 @@ export default function CalendarTimetablePage() {
                             const cell = ttCells[key] || {};
                             const highlight = teacherView && cell.teacher===teacherView;
                             if (p.isBreak) return (
-                              <td key={day} style={{textAlign:'center',padding:'6px',borderBottom:'1px solid rgba(255,255,255,0.04)'}}>
+                              <td key={day} className={phoneDayClass(day, effectivePhoneDay(cfg.days||[], phoneDay))} style={{textAlign:'center',padding:'6px',borderBottom:'1px solid rgba(255,255,255,0.04)'}}>
                                 <span style={{fontSize:'10px',color:'rgba(255,255,255,0.15)',fontStyle:'italic'}}>{p.label}</span>
                               </td>
                             );
                             return (
-                              <td key={day} style={{padding:'4px',borderBottom:'1px solid rgba(255,255,255,0.04)',verticalAlign:'top'}}>
+                              <td key={day} className={phoneDayClass(day, effectivePhoneDay(cfg.days||[], phoneDay))} style={{padding:'4px',borderBottom:'1px solid rgba(255,255,255,0.04)',verticalAlign:'top'}}>
                                 {editMode ? (
                                   <div style={{display:'flex',flexDirection:'column',gap:'3px'}}>
                                     <select value={cell.subject||''} onChange={e=>handleCellChange(day,p.no,'subject',e.target.value)}

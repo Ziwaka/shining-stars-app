@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 // Canonical grade key (bare token) — same rule as GAS.
 import { normalizeGradeKey } from '@/lib/gradeKey';
 import { WEB_APP_URL } from '@/lib/api';
+import PhoneDaySelect, { effectivePhoneDay, phoneDayClass } from '@/components/common/PhoneDaySelect';
 
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const DAYS_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -22,6 +23,7 @@ export default function StudentTimetablePage() {
   const [noTimetable, setNoTimetable] = useState(false);
   const [selDay, setSelDay]   = useState('');
   const [loading, setLoading] = useState(true);
+  const [phoneDay, setPhoneDay] = useState(''); // v1.00.23
 
   useEffect(() => {
     const saved = localStorage.getItem('user') || sessionStorage.getItem('user');
@@ -242,12 +244,13 @@ export default function StudentTimetablePage() {
             <div style={S.card}>
               <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.25)', textTransform:'uppercase', letterSpacing:'0.15em', fontWeight:900, margin:'0 0 12px' }}>Weekly Overview</p>
               <div style={{ overflowX:'auto' }}>
-                <table style={{ width:'100%', borderCollapse:'collapse', minWidth:'420px' }}>
+                <PhoneDaySelect days={activeDays} value={phoneDay} onChange={setPhoneDay} />
+                <table className="ss-day-table" style={{ width:'100%', borderCollapse:'collapse', minWidth:'420px' }}>
                   <thead>
                     <tr>
                       <th style={{ padding:'4px 6px', fontSize:'10px', color:'rgba(255,255,255,0.25)', textAlign:'left', fontWeight:900, letterSpacing:'0.1em', textTransform:'uppercase' }}>Period</th>
                       {activeDays.map(d => (
-                        <th key={d} style={{ padding:'4px 6px', fontSize:'10px', color: d===todayDay?'#fbbf24':'rgba(255,255,255,0.25)', textAlign:'center', fontWeight:900, textTransform:'uppercase' }}>
+                        <th key={d} className={phoneDayClass(d, effectivePhoneDay(activeDays, phoneDay))} style={{ padding:'4px 6px', fontSize:'10px', color: d===todayDay?'#fbbf24':'rgba(255,255,255,0.25)', textAlign:'center', fontWeight:900, textTransform:'uppercase' }}>
                           {DAYS_SHORT[DAYS.indexOf(d)] || d.slice(0,3)}
                         </th>
                       ))}
@@ -261,7 +264,7 @@ export default function StudentTimetablePage() {
                           const c = cells[`${day}_${String(p.no)}`];
                           const isNow = day===todayDay && currentPeriod===p.no;
                           return (
-                            <td key={day} style={{ padding:'4px 6px', textAlign:'center' }}>
+                            <td key={day} className={phoneDayClass(day, effectivePhoneDay(activeDays, phoneDay))} style={{ padding:'4px 6px', textAlign:'center' }}>
                               <div style={{ fontSize:'10px', fontWeight:900, color: isNow ? '#fbbf24' : c ? '#60a5fa' : 'rgba(255,255,255,0.1)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', maxWidth:'60px' }}>
                                 {c?.Subject?.split(' ')[0] || '—'}
                               </div>

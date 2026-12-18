@@ -323,7 +323,7 @@ export default function ExamRecordsPage() {
 
                     {/* Bulk table */}
                     <div style={{overflowX:'auto',marginBottom:'12px'}}>
-                      <table style={{width:'100%',borderCollapse:'collapse',fontSize:'11px'}}>
+                      <table className="ss-card-table" style={{width:'100%',borderCollapse:'collapse',fontSize:'11px'}}>
                         <thead>
                           <tr style={{background:'rgba(255,255,255,0.04)'}}>
                             <th style={{padding:'8px 10px',textAlign:'left',color:'rgba(255,255,255,0.4)',fontWeight:900,fontSize:'10px',textTransform:'uppercase',whiteSpace:'nowrap',borderBottom:'1px solid rgba(255,255,255,0.08)',position:'sticky',left:0,background:'rgba(10,15,30,0.98)',zIndex:5}}>Name</th>
@@ -353,7 +353,7 @@ export default function ExamRecordsPage() {
                             const lg = pctToGrade(totPct, config);
                             return (
                               <tr key={sid} style={{borderBottom:'1px solid rgba(255,255,255,0.04)',background:i%2===0?'transparent':'rgba(255,255,255,0.015)'}}>
-                                <td style={{padding:'6px 10px',position:'sticky',left:0,background:i%2===0?'#0a0f1e':'rgba(255,255,255,0.015)',zIndex:4}}>
+                                <td className="ss-card-title" style={{padding:'6px 10px',position:'sticky',left:0,background:i%2===0?'#0a0f1e':'rgba(255,255,255,0.015)',zIndex:4}}>
                                   <p style={{fontWeight:700,fontSize:'11px',color:'#fff',margin:0,whiteSpace:'nowrap'}}>{name}</p>
                                   <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:0}}>{sid}</p>
                                 </td>
@@ -363,7 +363,7 @@ export default function ExamRecordsPage() {
                                   const pct = val!==''&&!isNaN(Number(val)) ? Math.round((Number(val)/mx)*100) : null;
                                   const isFail = pct!==null && pct<(config?.passMark||40);
                                   return (
-                                    <td key={sub} style={{padding:'4px 4px',textAlign:'center'}}>
+                                    <td key={sub} data-label={sub} style={{padding:'4px 4px',textAlign:'center'}}>
                                       <input type="number" value={val}
                                         onChange={e=>handleBulkChange(sid,sub,e.target.value)}
                                         min="0" max={maxScores[sub]||100}
@@ -371,7 +371,7 @@ export default function ExamRecordsPage() {
                                     </td>
                                   );
                                 })}
-                                <td style={{padding:'6px 8px',textAlign:'center'}}>
+                                <td data-label="Total" style={{padding:'6px 8px',textAlign:'center'}}>
                                   {totScore>0 && (
                                     <div>
                                       <span style={{fontWeight:900,fontSize:'12px',color:GRADE_COLOR[lg]||'#fff'}}>{lg}</span>

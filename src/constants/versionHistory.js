@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.22';
+export const CURRENT_APP_VERSION = '1.00.23';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,25 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.23',
+    date: '2026-12-19',
+    changes: [
+      "ဖုန်းတွင် အချိန်စာရင်းကို နေ့ရွေး Dropdown ဖြင့် တစ်နေ့ချင်း ကြီးကြီးရှင်းရှင်း ကြည့်နိုင်ပါပြီ — တစ်ပတ်လုံး ကြပ်ညပ်မနေတော့ပါ၊ ကွန်ပျူတာနှင့် ပုံနှိပ်တွင် တစ်ပတ်လုံး အပြည့်ပဲ ဖြစ်ပါသည်",
+      "ကျောင်းလခ သွင်းရန်နှင့် စာမေးပွဲအမှတ် ထည့်ရန် ဖုန်းတွင် ကျောင်းသားတစ်ဦး ကတ်တစ်ခုစီ ဖြစ်သွားပါပြီ — ထည့်ရန်နေရာများ ကြီးပြီး နှိပ်ရလွယ်ပါသည်",
+      "စာမေးပွဲမှတ်တမ်းနှင့် စွမ်းဆောင်ရည် ဇယားများ ဖုန်းတွင် ဘာသာရပ်ကတ်များဖြင့် လအလိုက် အမှတ်၊ စုစုပေါင်းနှင့် အဆင့်ကို ရှင်းရှင်းလင်းလင်း ပြပါမည်",
+      "ကျောင်းသားအရေအတွက် အပိုင်းကို ဖုန်းတွင် အကျဉ်းချုပ်သာ အရင်ပြပြီး ဇယားနှင့် အတန်းလိုက် အသေးစိတ်ကို လိုမှသာ ဖွင့်ကြည့်နိုင်ပါမည်",
+      "အောက်ခြေ ခလုတ်တန်းမှ LEAVE HUB နှစ်တန်း ကျိုးနေခြင်းကို ပြင်ထားပါသည် — ခလုတ်အားလုံး တစ်တန်းတည်း ဖြစ်ပါမည်",
+      "ဘေးတိုက် ရွှေ့ကြည့်ရခြင်း မရှိဘဲ စာလုံးအရွယ်များလည်း သေးသေးလေး မဟုတ်တော့ပါ",
+      "Timetables on a phone now show one day at a time through a day dropdown, large and clear; desktop and printing still show the full week.",
+      "Fee entry and exam mark entry on a phone are one card per student, with large easy-to-tap fields.",
+      "Exam records and performance tables on a phone are subject cards showing monthly marks, total and rank clearly.",
+      "The student population section on a phone shows the summary first; charts and the class breakdown open only when tapped.",
+      "LEAVE HUB in the bottom bar no longer wraps onto two lines.",
+      "No sideways scrolling, and no more tiny crammed text.",
+    ],
+    commits: [],
   },
   {
     version: '1.00.22',

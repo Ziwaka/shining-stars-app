@@ -446,7 +446,7 @@ export default function ManagementDashboard() {
     );
 
     return (
-      <table style={{ width:'100%', borderCollapse:'collapse', fontSize:10 }}>
+      <table className="ss-readable-table" style={{ width:'100%', borderCollapse:'collapse', fontSize:10 }}>
         <thead>
           <tr style={{ borderBottom:'1px solid #E2E8F0', color:'#64748B' }}>
             <th style={{ textAlign:'left', padding:'6px 8px', fontWeight:700 }}>Grade</th>

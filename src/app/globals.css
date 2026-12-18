@@ -882,3 +882,108 @@ body { overflow-x: clip; max-width: 100%; }
     padding: 20px 0 !important;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   DENSE TABLES, PROPER PHONE DESIGN (v1.00.23)
+   v1.00.22 only made wide tables FIT (wrapped 11px cells). Now:
+   (a) .ss-card-table — each row becomes one readable card on a
+       phone: title row first, then labelled values (data-label)
+       at 14px, inputs full-width with real tap height. The DOM is
+       the same table, so every input/action/search/sort is the
+       original one — no duplicate markup to drift. >=768px keeps
+       the real table.
+   (b) .ss-day-table + PhoneDaySelect — timetable week grids show
+       Period + the one picked day on a phone (day dropdown);
+       desktop and print keep the full week (screen-only rules).
+   (c) .ss-readable-table — small numeric tables that genuinely fit
+       (roster counts, compare months) stay tables, at 13px.
+   No horizontal scroll anywhere (user permanent rule).
+   ══════════════════════════════════════════════════════════════════ */
+.ss-phone-only { display: none; }
+@media screen and (max-width: 767px) {
+  .ss-phone-only { display: flex; }
+  .ss-day-select {
+    align-items: center; gap: 8px; margin: 0 0 8px;
+    font-size: 13px; font-weight: 800;
+  }
+  .ss-day-select > span { flex: none; }
+  .ss-day-select select {
+    flex: 1; min-width: 0; min-height: 44px; padding: 8px 12px;
+    font-size: 14px; font-weight: 800; border-radius: 12px;
+    border: 1px solid rgba(140,140,180,0.45);
+    background: rgba(140,140,180,0.14); color: inherit;
+  }
+  /* Timetable: only the picked day column, readable type */
+  body table.ss-day-table th.ss-day-off,
+  body table.ss-day-table td.ss-day-off { display: none !important; }
+  body table.ss-day-table th, body table.ss-day-table td {
+    font-size: 13px !important; padding: 7px 6px !important;
+  }
+  body table.ss-day-table td div, body table.ss-day-table td span {
+    font-size: 13px !important; max-width: none !important;
+    white-space: normal !important;
+  }
+  body table.ss-day-table td input, body table.ss-day-table td select {
+    width: 100% !important; min-height: 40px; font-size: 14px !important;
+    padding: 7px 9px !important; box-sizing: border-box;
+  }
+  body table.ss-day-table td:first-child { width: 34%; }
+
+  /* Card tables */
+  body table.ss-card-table { display: block !important; }
+  body table.ss-card-table thead { display: none !important; }
+  body table.ss-card-table tbody { display: block; }
+  body table.ss-card-table tbody tr {
+    display: flex; flex-wrap: wrap; gap: 8px 10px;
+    padding: 11px 12px; margin: 0 0 9px;
+    border: 1px solid rgba(140,140,180,0.38); border-radius: 16px;
+  }
+  body table.ss-card-table tbody td {
+    display: block; flex: 1 1 27%; min-width: 0 !important;
+    padding: 0 !important; border: none !important;
+    font-size: 14px !important; text-align: left !important;
+    position: static !important; background: transparent !important;
+  }
+  body table.ss-card-table td.ss-card-title { flex: 1 1 100%; order: -1; font-weight: 900; }
+  body table.ss-card-table td.ss-card-title p { white-space: normal !important; }
+  body table.ss-card-table td.ss-card-title p:first-child { font-size: 14px !important; }
+  body table.ss-card-table td.ss-card-wide { flex: 1 1 44%; }
+  body table.ss-card-table td[data-label]::before {
+    content: attr(data-label); display: block; margin-bottom: 3px;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.02em;
+    opacity: 0.62; text-transform: uppercase;
+  }
+  body table.ss-card-table td input, body table.ss-card-table td select {
+    width: 100% !important; min-height: 42px; font-size: 14px !important;
+    box-sizing: border-box;
+  }
+  body table.ss-card-table td button { min-height: 42px; min-width: 42px; }
+  /* Empty-state row (single colSpan cell) reads as one line */
+  body table.ss-card-table td[colspan] { flex: 1 1 100%; text-align: center !important; }
+
+  /* Small numeric tables that fit: keep the table, readable type */
+  body table.ss-readable-table th { font-size: 11px !important; padding: 6px 4px !important; }
+  body table.ss-readable-table td { font-size: 13px !important; padding: 7px 4px !important; }
+
+  /* Staff-hub population: summary always visible, charts +
+     breakdown collapse behind one phone toggle (desktop open) */
+  .ss-pop-details { display: none; }
+  .ss-pop-details.ss-open { display: block; }
+  .ss-pop-toggle {
+    width: 100%; min-height: 44px; align-items: center; justify-content: center;
+    gap: 8px; font-size: 13px; font-weight: 900; border-radius: 14px;
+    border: 1px solid rgba(140,140,180,0.45); background: rgba(140,140,180,0.14);
+    color: inherit; cursor: pointer;
+  }
+
+  /* Bottom bar: every label on ONE line (LEAVE HUB wrapped to two
+     lines at 390px). Equal slots, no letter-spacing squeeze. */
+  .ss-shell > .ss-nav { gap: 2px; }
+  .ss-shell > .ss-nav .ss-nav-link {
+    flex: 1 1 0; min-width: 0; padding: 6px 1px !important;
+  }
+  .ss-shell > .ss-nav .ss-nav-link span {
+    white-space: nowrap; letter-spacing: 0 !important;
+  }
+  .ss-shell > .ss-nav .ss-nav-link > span:last-of-type { font-size: 10px !important; }
+}

@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import PhoneDaySelect, { effectivePhoneDay, phoneDayClass } from '@/components/common/PhoneDaySelect';
 import { normalizeGradeKey } from '@/lib/gradeKey';
 import { apiService } from '@/lib/api-service';
 
@@ -69,6 +70,7 @@ export default function StudentTimetablePage() {
   const [section, setSection] = useState('');
   const [selDay,  setSelDay]  = useState('');
   const [loading, setLoading] = useState(true);
+  const [phoneDay, setPhoneDay] = useState(''); // v1.00.23
   
   // NEW: Date picker state
   const [selectedDate, setSelectedDate] = useState('');
@@ -444,7 +446,8 @@ export default function StudentTimetablePage() {
                   Weekly Overview
                 </p>
                 <div style={{ overflowX:'auto' }}>
-                  <table style={{ width:'100%', borderCollapse:'separate',
+                  <PhoneDaySelect days={activeDays} value={phoneDay} onChange={setPhoneDay} />
+                  <table className="ss-day-table" style={{ width:'100%', borderCollapse:'separate',
                                   borderSpacing:'3px', minWidth:'360px' }}>
                     <thead>
                       <tr>
@@ -454,7 +457,7 @@ export default function StudentTimetablePage() {
                           Time
                         </th>
                         {activeDays.map(d => (
-                          <th key={d}
+                          <th key={d} className={phoneDayClass(d, effectivePhoneDay(activeDays, phoneDay))}
                             style={{ padding:'4px 6px', fontSize:'10px',
                                      color: d===todayDay ? C.bgDark : C.textSoft,
                                      textAlign:'center', fontWeight:800,
@@ -496,7 +499,7 @@ export default function StudentTimetablePage() {
                               const isNw = day===todayDay && isNowRow;
                               const bg   = c ? subjectColor(c.Subject) : null;
                               return (
-                                <td key={day} style={{ padding:'3px', textAlign:'center' }}>
+                                <td key={day} className={phoneDayClass(day, effectivePhoneDay(activeDays, phoneDay))} style={{ padding:'3px', textAlign:'center' }}>
                                   {c ? (
                                     <div style={{ background:bg, borderRadius:'8px',
                                                   padding:'4px 3px', fontSize:'10px',

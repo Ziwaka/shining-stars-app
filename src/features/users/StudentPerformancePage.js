@@ -508,7 +508,7 @@ export default function MyPerformanceRegistry() {
                 }
 
                 return (
-                  <table className="w-full text-left border-collapse">
+                  <table className="ss-card-table w-full text-left border-collapse">
                     <thead>
                       <tr className="bg-white/5 text-[10px] font-black uppercase tracking-wider text-slate-400">
                         <th className="p-3 border-b border-white/10 sticky left-0 bg-slate-950 z-10">SUBJECT</th>
@@ -522,7 +522,7 @@ export default function MyPerformanceRegistry() {
                         const scores = subjectScores[sub];
                         return (
                           <tr key={sub} className="border-b border-white/5 hover:bg-white/5 transition-colors">
-                            <td className="p-3 font-bold text-sm md:text-base text-white sticky left-0 bg-slate-950 z-10">{sub}</td>
+                            <td className="ss-card-title p-3 font-bold text-sm md:text-base text-white sticky left-0 bg-slate-950 z-10">{sub}</td>
                             {monthOrder.map(m => {
                               const score = scores[m];
                               let display = '—';
@@ -538,7 +538,7 @@ export default function MyPerformanceRegistry() {
                                 isFailScore = score < PASS_MARK;
                               }
                               return (
-                                <td key={m} className="p-3 text-center text-sm md:text-base font-black">
+                                <td key={m} data-label={m} className="p-3 text-center text-sm md:text-base font-black">
                                   {score !== null ? (
                                     <span className={`${isFailScore ? 'text-rose-400' : isDist ? 'text-amber-400' : 'text-slate-200'}`}>
                                       {display}
@@ -556,11 +556,11 @@ export default function MyPerformanceRegistry() {
 
                       {/* RANK ROW */}
                       <tr className="border-t-2 border-amber-500/30 bg-amber-500/5">
-                        <td className="p-3 font-black text-sm md:text-base text-amber-400 sticky left-0 bg-slate-950 z-10">🏆 Rank</td>
+                        <td className="ss-card-title p-3 font-black text-sm md:text-base text-amber-400 sticky left-0 bg-slate-950 z-10">🏆 Rank</td>
                         {monthOrder.map(m => {
                           const hasScore = subjects.some(sub => subjectScores[sub][m] !== null);
                           if (!hasScore) {
-                            return <td key={m} className="p-3 text-center text-slate-600">—</td>;
+                            return <td key={m} data-label={m} className="p-3 text-center text-slate-600">—</td>;
                           }
 
                           // ★ ကျောင်းတရားဝင် Rank (ဖိုင်မှ သိမ်းထား) ကို အရင်ယူ —
@@ -570,7 +570,7 @@ export default function MyPerformanceRegistry() {
                           const officialRank = storedRankForMonth(data.scores, m, getMonthKey);
                           if (officialRank !== null) {
                             return (
-                              <td key={m} className="p-3 text-center text-sm md:text-base font-black text-amber-400">
+                              <td key={m} data-label={m} className="p-3 text-center text-sm md:text-base font-black text-amber-400">
                                 <div>{officialRank}</div>
                                 {computed && (
                                   <div className="text-[10px] font-bold text-slate-500 mt-0.5">
@@ -582,7 +582,7 @@ export default function MyPerformanceRegistry() {
                           }
                           if (computed) {
                             return (
-                              <td key={m} className="p-3 text-center text-sm md:text-base font-black text-amber-400">
+                              <td key={m} data-label={m} className="p-3 text-center text-sm md:text-base font-black text-amber-400">
                                 <div>{computed.rank} / {computed.totalInGroup}</div>
                                 <div className="text-[10px] font-bold text-slate-500 mt-0.5">
                                   {computed.total} pts{computed.failCount > 0 ? ` · ${computed.failCount}✗` : ' · ✓'}
@@ -598,10 +598,10 @@ export default function MyPerformanceRegistry() {
                           )?.Rank;
 
                           if (sheetRank && String(sheetRank).includes('/')) {
-                            return <td key={m} className="p-3 text-center text-sm md:text-base font-black text-amber-400">{sheetRank}</td>;
+                            return <td key={m} data-label={m} className="p-3 text-center text-sm md:text-base font-black text-amber-400">{sheetRank}</td>;
                           }
                           return (
-                            <td key={m} className="p-3 text-center text-sm md:text-base font-black text-slate-600">
+                            <td key={m} data-label={m} className="p-3 text-center text-sm md:text-base font-black text-slate-600">
                               {sheetRank ? `${sheetRank}` : '—'}
                             </td>
                           );

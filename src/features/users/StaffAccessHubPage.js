@@ -354,7 +354,7 @@ function StudentListModal({ title, students, onClose }) {
         <div className="p-4 md:p-6 overflow-auto max-h-[65vh]">
           {students?.length ? (
             <div className="overflow-x-auto">
-              <table className="min-w-full text-left border-separate border-spacing-y-2">
+              <table className="ss-card-table min-w-full text-left border-separate border-spacing-y-2">
                 <thead>
                   <tr className="text-[10px] uppercase text-slate-500 tracking-widest">
                     <th className="px-3 py-2">ID</th>
@@ -368,22 +368,22 @@ function StudentListModal({ title, students, onClose }) {
                 <tbody>
                   {students.map((student, index) => (
                     <tr key={`${student.id || index}-${index}`} className="bg-slate-50 rounded-xl">
-                      <td className="px-3 py-3 text-xs font-black rounded-l-xl">
+                      <td data-label="ID" className="px-3 py-3 text-xs font-black rounded-l-xl">
                         {student.id || '—'}
                       </td>
-                      <td className="px-3 py-3 text-xs font-black">
+                      <td className="ss-card-title px-3 py-3 text-xs font-black">
                         {student.name || '—'}
                       </td>
-                      <td className="px-3 py-3 text-xs">
+                      <td data-label="အတန်း" className="px-3 py-3 text-xs">
                         {student.grade || '—'}
                       </td>
-                      <td className="px-3 py-3 text-xs">
+                      <td data-label="အခန်း" className="px-3 py-3 text-xs">
                         {student.section || '—'}
                       </td>
-                      <td className="px-3 py-3 text-xs">
+                      <td data-label="ကျား/မ" className="px-3 py-3 text-xs">
                         {student.sex === 'male' ? 'ကျား' : student.sex === 'female' ? 'မ' : '—'}
                       </td>
-                      <td className="px-3 py-3 text-xs rounded-r-xl">
+                      <td data-label="အဆောင်" className="px-3 py-3 text-xs rounded-r-xl">
                         {student.hostel ? 'အဆောင်နေ' : 'Day'}
                       </td>
                     </tr>
@@ -436,6 +436,7 @@ function MiniStatCard({ label, value, tone = 'white', sub }) {
 }
 
 function StudentPopulationDashboard({ loading, overview, onOpenGroup }) {
+  const [popOpen, setPopOpen] = useState(false); // phone: charts+breakdown collapsed (v1.00.23); desktop always open via CSS
   const overall = overview?.overall || {};
   const rows = overview?.rows || [];
   const chartData = overview?.chartData || [];
@@ -483,6 +484,11 @@ function StudentPopulationDashboard({ loading, overview, onOpenGroup }) {
         />
       </div>
 
+      <button type="button" data-testid="pop-toggle" aria-expanded={popOpen}
+        onClick={() => setPopOpen(v => !v)} className="ss-phone-only ss-pop-toggle">
+        {popOpen ? '▴ အသေးစိတ် ပိတ်ရန်' : '▾ ဇယားနှင့် အတန်းလိုက် အသေးစိတ်'}
+      </button>
+      <div className={`ss-pop-details space-y-6${popOpen ? ' ss-open' : ''}`}>
       {/* CHARTS */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2 bg-white rounded-[2rem] p-5 md:p-6 shadow-xl border border-slate-100">
@@ -609,7 +615,7 @@ function StudentPopulationDashboard({ loading, overview, onOpenGroup }) {
           </div>
         ) : rows.length ? (
           <div className="overflow-x-auto">
-            <table className="min-w-full text-left border-separate border-spacing-y-2">
+            <table className="ss-card-table min-w-full text-left border-separate border-spacing-y-2">
               <thead>
                 <tr className="text-[10px] md:text-[10px] uppercase text-slate-400 tracking-widest">
                   <th className="px-3 py-2">အတန်း</th>
@@ -634,28 +640,28 @@ function StudentPopulationDashboard({ loading, overview, onOpenGroup }) {
                     }
                     className="bg-slate-50 hover:bg-[#fbbf24]/10 cursor-pointer transition-all"
                   >
-                    <td className="px-3 py-3 text-xs md:text-sm font-black rounded-l-xl">
+                    <td data-label="အတန်း" className="ss-card-wide px-3 py-3 text-xs md:text-sm font-black rounded-l-xl">
                       {row.grade}
                     </td>
-                    <td className="px-3 py-3 text-xs md:text-sm font-black">
+                    <td data-label="အခန်း" className="ss-card-wide px-3 py-3 text-xs md:text-sm font-black">
                       {row.section}
                     </td>
-                    <td className="px-3 py-3 text-xs md:text-sm font-black text-slate-950">
+                    <td data-label="စုစုပေါင်း" className="px-3 py-3 text-xs md:text-sm font-black text-slate-950">
                       {row.total}
                     </td>
-                    <td className="px-3 py-3 text-xs md:text-sm font-black text-blue-600">
+                    <td data-label="ကျား" className="px-3 py-3 text-xs md:text-sm font-black text-blue-600">
                       {row.male}
                     </td>
-                    <td className="px-3 py-3 text-xs md:text-sm font-black text-pink-600">
+                    <td data-label="မ" className="px-3 py-3 text-xs md:text-sm font-black text-pink-600">
                       {row.female}
                     </td>
-                    <td className="px-3 py-3 text-xs md:text-sm font-black text-slate-950">
+                    <td data-label="အဆောင် စုစုပေါင်း" className="px-3 py-3 text-xs md:text-sm font-black text-slate-950">
                       {row.hostelTotal}
                     </td>
-                    <td className="px-3 py-3 text-xs md:text-sm font-black text-blue-500">
+                    <td data-label="အဆောင် ကျား" className="px-3 py-3 text-xs md:text-sm font-black text-blue-500">
                       {row.hostelMale}
                     </td>
-                    <td className="px-3 py-3 text-xs md:text-sm font-black text-pink-500 rounded-r-xl">
+                    <td data-label="အဆောင် မ" className="px-3 py-3 text-xs md:text-sm font-black text-pink-500 rounded-r-xl">
                       {row.hostelFemale}
                     </td>
                   </tr>
@@ -668,6 +674,7 @@ function StudentPopulationDashboard({ loading, overview, onOpenGroup }) {
             Student_Directory data မရသေးပါ
           </div>
         )}
+      </div>
       </div>
     </div>
   );
