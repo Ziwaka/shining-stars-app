@@ -20,12 +20,12 @@ async function loadExamImport() {
   const gradeKey = strip(readFileSync(path.join(HERE, "gradeKey.js"), "utf8"));
   const body = strip(readFileSync(path.join(HERE, "examImport.js"), "utf8"))
     .replace(/^import \{[^}]*\} from '\.\/gradeKey';$/m, "");
-  const names = ["EXAM_IMPORT_EXAMS", "subjectGradeLetter", "overallGradeLetter", "parseExamWorkbooks", "matchExamRecords", "buildImportPayload", "buildImportChunks", "buildDryRunChunks"];
+  const names = ["EXAM_IMPORT_EXAMS", "subjectGradeLetter", "overallGradeLetter", "parseExamWorkbooks", "matchExamRecords", "buildImportPayload", "buildImportChunks", "buildDryRunChunks", "importDirectory", "manualResolveKey", "resolveUnmatchedRecords"];
   const url = "data:text/javascript," + encodeURIComponent(gradeKey + "\n" + body + "\nexport { " + names.join(", ") + " };");
   return import(url);
 }
 
-const { EXAM_IMPORT_EXAMS, subjectGradeLetter, overallGradeLetter, parseExamWorkbooks, matchExamRecords, buildImportPayload, buildImportChunks, buildDryRunChunks } = await loadExamImport();
+const { EXAM_IMPORT_EXAMS, subjectGradeLetter, overallGradeLetter, parseExamWorkbooks, matchExamRecords, buildImportPayload, buildImportChunks, buildDryRunChunks, importDirectory, manualResolveKey, resolveUnmatchedRecords } = await loadExamImport();
 
 // ------------------------------------------------------------- fixtures
 
@@ -456,4 +456,35 @@ test("replaceScope: EVERY chunk, server-derived scope, no client name list", () 
     ["10|May YKH Summer Classes Test", "10|July Chapter End Test", "12|October Midterm Test"]);
   assert.ok(d.every((x) => x.dryRun === true && x.replaceScope === true && x.importId === "imp-r" && x.records.length > 0 && x.records.length <= 400));
   assert.deepEqual(buildDryRunChunks([]), []);
+});
+
+test("manual resolve: one choice fixes all exams, inactive choosable, duplicate blocked", () => {
+  const dir = importDirectory([
+    { "အမည်": "Synthetic Alpha", "Enrollment No.": "26/G12/001", Grade: "Grade 12", Section: "A", Status: true },
+    { "အမည်": "Synthetic Beta", "Enrollment No.": "26/G12/002", Grade: "12", Section: "C", Status: false },
+    { "အမည်": "Synthetic Gamma", "Enrollment No.": "26/G10/003", Grade: "10", Section: "B", Status: "TRUE" },
+  ]);
+  assert.equal(dir.length, 3);
+  assert.equal(dir.find((x) => x.studentId === "26/G12/002").inactive, true);
+  const rec = (exam, name, status="unmatched", id=null) => ({ key: exam+name, grade: "12", examName: exam, name,
+    subjects: { Myan: { score: 50, max: 100 } }, flags: [],
+    match: { status, studentId: id, studentName: id ? "Synthetic Alpha" : null, candidates: [] } });
+  const records = [
+    rec("July Chapter End Test", "Synthetic Alph"),   // spelling variant
+    rec("October Midterm Test", "Synthetic Alph"),
+    rec("July Chapter End Test", "Synthetic Bet"),
+    rec("October Midterm Test", "Synthetic Alpha", "matched", "26/G12/001"),
+  ];
+  // October Alpha already matched automatically -> manual October variant blocked
+  const choices = { [manualResolveKey(records[0])]: "26/G12/001", [manualResolveKey(records[2])]: "26/G12/002" };
+  const out = resolveUnmatchedRecords(records, choices, dir);
+  assert.equal(out[0].match.status, "matched"); assert.equal(out[0].match.manual, true);
+  assert.equal(out[1].match.status, "unmatched"); assert.equal(out[1].manualDuplicate, true);
+  assert.equal(out[2].match.status, "matched"); assert.equal(out[2].match.studentId, "26/G12/002");
+  // unchoose restores unmatched; wrong-grade choice ignored
+  assert.equal(resolveUnmatchedRecords(records, {}, dir)[0].match.status, "unmatched");
+  assert.equal(resolveUnmatchedRecords(records, { [manualResolveKey(records[0])]: "26/G10/003" }, dir)[0].match.status, "unmatched");
+  // clean case: one choice, two exams, payload counts move
+  const clean = resolveUnmatchedRecords(records.slice(0,2), { [manualResolveKey(records[0])]: "26/G12/001" }, dir);
+  assert.deepEqual(clean.map((r)=>r.match.status), ["matched","matched"]);
 });

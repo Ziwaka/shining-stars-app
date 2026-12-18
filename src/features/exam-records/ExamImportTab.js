@@ -20,6 +20,8 @@ import {
   EXAM_IMPORT_EXAMS,
   subjectGradeLetter,
   overallGradeLetter,
+  importDirectory,
+  resolveUnmatchedRecords,
 } from '@/lib/examImport';
 import { canonicalExamName, normalizeExamSubject } from '@/lib/examDisplay';
 
@@ -83,6 +85,7 @@ export default function ExamImportTab({ students }) { // actor comes from the GA
   const [existingKeys, setExistingKeys] = useState(null); // null = unknown (read failed / not read)
   const [existingNote, setExistingNote] = useState('');
   const [resolutions, setResolutions] = useState({}); // record.key -> studentId | 'skip'
+  const [manualChoices, setManualChoices] = useState({}); // grade|normalised name -> studentId
   const [fGrade, setFGrade] = useState('');
   const [fExam, setFExam] = useState('');
   const [fStatus, setFStatus] = useState('');
@@ -133,7 +136,7 @@ export default function ExamImportTab({ students }) { // actor comes from the GA
     e.target.value = '';
     if (!files.length) return;
     if (!students?.length) { setError('ကျောင်းသားစာရင်း မရရှိသေးပါ — စာမျက်နှာကို ပြန်ဖွင့်ပြီးမှ ထပ်ကြိုးစားပါ။'); return; }
-    setBusy(true); setError(''); setConfirming(false); setChunkResults(null); chunksRef.current = null; setImportId(''); setDryRun(null); setBackupSheet(''); setResolutions({}); setShown(PAGE);
+    setBusy(true); setError(''); setConfirming(false); setChunkResults(null); chunksRef.current = null; setImportId(''); setDryRun(null); setBackupSheet(''); setResolutions({}); setManualChoices({}); setShown(PAGE);
     try {
       const workbooks = [];
       for (const f of files) {
@@ -159,13 +162,14 @@ export default function ExamImportTab({ students }) { // actor comes from the GA
 
   // A person-resolved ambiguous record becomes matched to the chosen
   // student; unresolved or skipped ones stay ambiguous and are not sent.
-  const effective = useMemo(() => (records || []).map((r) => {
+  const directory = useMemo(() => importDirectory(students), [students]);
+  const effective = useMemo(() => resolveUnmatchedRecords((records || []).map((r) => {
     const choice = resolutions[r.key];
     if (r.match?.status !== 'ambiguous' || !choice || choice === 'skip') return r;
     const cand = (r.match.candidates || []).find((c) => candId(c) === choice);
     if (!cand) return r;
     return { ...r, match: { ...r.match, status: 'matched', studentId: choice, studentName: candName(cand), resolvedByPerson: true } };
-  }), [records, resolutions]);
+  }), manualChoices, directory), [records, resolutions, manualChoices, directory]);
 
   const payload = useMemo(() => {
     if (!records) return null;
@@ -409,6 +413,22 @@ export default function ExamImportTab({ students }) { // actor comes from the GA
                       ))}
                       <option value="skip" style={{ background: '#0a0f1e' }}>ချန်ထားမည်</option>
                     </select>
+                  </div>
+                )}
+                {(status === 'unmatched' || r.match?.manual) && r.manualKey && (
+                  <div style={{ marginTop: '8px' }}>
+                    <label style={S.label}>အမည်စာလုံးပေါင်း ကွဲနေပါက ကျောင်းသားစာရင်းမှ ရွေးပါ (အမည်တူ မှတ်တမ်းအားလုံးသို့ သက်ရောက်မည်)</label>
+                    <select value={manualChoices[r.manualKey] || ''} style={S.select}
+                      onChange={(e) => { setManualChoices((p) => ({ ...p, [r.manualKey]: e.target.value })); setConfirming(false); setDryRun(null); chunksRef.current = null; setImportId(''); }}>
+                      <option value="" style={{ background: '#0a0f1e' }}>— မရွေးရသေး (ချန်ထားမည်) —</option>
+                      {directory.filter((x) => String(x.grade) === String(r.grade)).map((x) => (
+                        <option key={x.studentId} value={x.studentId} style={{ background: '#0a0f1e' }}>
+                          {x.name} · {x.studentId}{x.section ? ` · ${x.section}` : ''}{x.inactive ? ' · Inactive' : ''}
+                        </option>
+                      ))}
+                    </select>
+                    {r.manualDuplicate && <p style={{ ...S.muted, color: '#f87171', fontWeight: 900, marginTop: '5px' }}>⚠ ရွေးထားသူ ({r.manualChoiceName}) သည် ဤစာမေးပွဲတွင် ကိုက်ညီပြီး ဖြစ်သောကြောင့် ဤမှတ်တမ်းကို မသွင်းပါ — နှစ်ခါ မသွင်းမိစေရန် ပိတ်ထားသည်။</p>}
+                    {r.match?.manual && <p style={{ ...S.muted, color: '#34d399', marginTop: '5px' }}>ကိုယ်တိုင် ချိတ်ထားသည် — အမည်တူ မှတ်တမ်းအားလုံး ကိုက်ညီသွားပါပြီ။ ပြန်ဖြုတ်လိုပါက အပေါ်ဆုံး ရွေးချယ်မှုကို ရွေးပါ။</p>}
                   </div>
                 )}
                 {sourceText(r) && <p style={{ ...S.muted, marginTop: '5px', fontSize: '10px' }}>{sourceText(r)}</p>}

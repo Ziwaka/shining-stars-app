@@ -1,17 +1,15 @@
 {
-  "version": "1.00.18",
+  "version": "1.00.19",
   "changesMy": [
-    "စာမေးပွဲအမှတ်များကို မေလ နွေရာသီစာမေးပွဲ အပါအဝင် လအလိုက် ဘာသာရပ်တိုင်း ကြည့်နိုင်ပါမည်",
-    "ကျောင်းက တရားဝင်ထုတ်ပြန်ထားသော အဆင့်ကို ရှိသည့်လတိုင်းတွင် ထိုအဆင့်အတိုင်း ပြသပါမည်",
-    "မဖြေဆိုသော ဘာသာရပ်ကို ၀ အမှတ်ဟု မပြဘဲ “မဖြေ” ဟု ရှင်းလင်းစွာ ပြသပါမည်",
-    "အမှတ် Grade ကို ကျောင်းစည်းမျဉ်းအတိုင်း A (၈၀ နှင့်အထက်)၊ B (၆၀ နှင့်အထက်)၊ C (၄၀ နှင့်အထက်)၊ D (၄၀ အောက်) ဟု ပြသပါမည်",
-    "အဆင့်စဉ်ရာတွင် ကျဘာသာ နည်းသူကို အရင်ထားပြီး စုစုပေါင်းအမှတ်ဖြင့် ဆက်လက်စဉ်ပါမည်"
+    "စာမေးပွဲဖိုင်ထဲက အမည်စာလုံးပေါင်း အနည်းငယ် ကွဲနေပါက ကျောင်းသားစာရင်းထဲက လူမှန်ကို ကိုယ်တိုင် ရွေးချိတ်နိုင်ပါမည်",
+    "တစ်ခါ ရွေးလိုက်ရုံဖြင့် ထိုကျောင်းသား၏ လတိုင်း မှတ်တမ်းများ အကုန် ကိုက်ညီသွားပါမည်",
+    "ကျောင်းထွက်သွားပြီးသူ၏ ဖြေခဲ့သော စာမေးပွဲ အမှတ်များကိုလည်း ချိတ်သွင်းနိုင်ပါမည်",
+    "လူတစ်ယောက်တည်းကို စာမေးပွဲတစ်ခုတွင် နှစ်ခါ မသွင်းမိစေရန် အလိုအလျောက် ကာကွယ်ထားပါသည်"
   ],
   "changesEn": [
-    "Exam marks can now be seen month by month for every subject, including the May summer classes test.",
-    "Where the school has published an official rank for a month, that official rank is the one shown.",
-    "A subject a student did not sit is shown clearly as မဖြေ, not as a mark of 0.",
-    "Mark grades follow the school rule: A (80 and above), B (60 and above), C (40 and above), D (below 40).",
-    "Ranking puts fewer failed subjects first, then the higher total."
+    "If a name is spelled slightly differently in an exam file, the right student can now be chosen by hand from the student list.",
+    "One choice matches that student's records for every month at once.",
+    "Marks for an exam a student sat before leaving can still be matched and kept.",
+    "The same student can never be entered twice for one exam."
   ]
 }

@@ -719,6 +719,7 @@ export function matchExamRecords(records, students) {
         previousSchool: firstText(row, ['Transferred from', 'Previous School', 'Previous_School']),
         _schoolHostel: firstText(row, ['School/Hostel', 'School_Hostel', 'S/H']),
         _stream: streamKey(firstText(row, ['Steam', 'Stream', 'ဘာသာတွဲ'])),
+        inactive: !(row.Status === true || String(row.Status || '').toUpperCase() === 'TRUE'),
         _nameKeys: new Set(NAME_FIELDS.map((f) => textKey(row[f])).filter(Boolean)),
       };
     })
@@ -775,6 +776,61 @@ export function matchExamRecords(records, students) {
       }
     }
     return { ...record, match };
+  });
+}
+
+// Manual resolve for unmatched records (name spelling differs between
+// the exam file and the directory). The directory payload is the whole
+// Student_Directory sheet (ManagementExamRecordsPage getData, no Status
+// filter), so inactive students ARE present and stay choosable — a
+// student who left after the exam still sat it — marked inactive.
+export function importDirectory(students) {
+  return (Array.isArray(students) ? students : [])
+    .filter((row) => row && typeof row === 'object')
+    .map((row) => {
+      const { grade, section } = directoryGradeSection(row);
+      return {
+        studentId: firstText(row, ID_FIELDS),
+        name: firstText(row, NAME_FIELDS),
+        grade, section,
+        inactive: !(row.Status === true || String(row.Status || '').toUpperCase() === 'TRUE'),
+      };
+    })
+    .filter((x) => x.studentId && x.name && x.grade)
+    .sort((a, b) => String(a.section || '').localeCompare(String(b.section || ''))
+      || String(a.studentId).localeCompare(String(b.studentId)));
+}
+
+export const manualResolveKey = (r) => `${r.grade}|${textKey(r.name)}`;
+
+// choices: manualResolveKey -> studentId. One choice fixes every record
+// with the same normalised name+grade (all exams). Duplicate guard: a
+// chosen student already matched in the same exam+grade (automatically
+// or by another manual choice) blocks that record — it stays unmatched
+// with manualDuplicate, never double-imported.
+export function resolveUnmatchedRecords(records, choices, directory) {
+  const list = Array.isArray(records) ? records : [];
+  const byId = new Map((directory || []).map((x) => [String(x.studentId), x]));
+  const claimed = new Set();
+  const claimKey = (r, id) => `${r.grade}|${r.examName}|${id}`;
+  list.forEach((r) => {
+    if (r.match?.status === 'matched' && r.match.studentId) claimed.add(claimKey(r, r.match.studentId));
+  });
+  return list.map((r) => {
+    if (r.match?.status !== 'unmatched') return r;
+    const key = manualResolveKey(r);
+    const choice = choices ? choices[key] : '';
+    if (!choice) return { ...r, manualKey: key };
+    const stu = byId.get(String(choice));
+    if (!stu || String(stu.grade) !== String(r.grade)) return { ...r, manualKey: key };
+    if (claimed.has(claimKey(r, choice))) {
+      return { ...r, manualKey: key, manualDuplicate: true, manualChoiceName: stu.name };
+    }
+    claimed.add(claimKey(r, choice));
+    return { ...r, manualKey: key,
+      match: { ...r.match, status: 'matched', studentId: String(choice),
+        studentName: stu.name, resolvedByPerson: true, manual: true,
+        candidates: [{ studentId: stu.studentId, name: stu.name, grade: stu.grade, section: stu.section }] } };
   });
 }
 

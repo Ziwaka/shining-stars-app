@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.18';
+export const CURRENT_APP_VERSION = '1.00.19';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,21 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.19',
+    date: '2026-12-18',
+    changes: [
+      "စာမေးပွဲဖိုင်ထဲက အမည်စာလုံးပေါင်း အနည်းငယ် ကွဲနေပါက ကျောင်းသားစာရင်းထဲက လူမှန်ကို ကိုယ်တိုင် ရွေးချိတ်နိုင်ပါမည်",
+      "တစ်ခါ ရွေးလိုက်ရုံဖြင့် ထိုကျောင်းသား၏ လတိုင်း မှတ်တမ်းများ အကုန် ကိုက်ညီသွားပါမည်",
+      "ကျောင်းထွက်သွားပြီးသူ၏ ဖြေခဲ့သော စာမေးပွဲ အမှတ်များကိုလည်း ချိတ်သွင်းနိုင်ပါမည်",
+      "လူတစ်ယောက်တည်းကို စာမေးပွဲတစ်ခုတွင် နှစ်ခါ မသွင်းမိစေရန် အလိုအလျောက် ကာကွယ်ထားပါသည်",
+      "If a name is spelled slightly differently in an exam file, the right student can now be chosen by hand from the student list.",
+      "One choice matches that student's records for every month at once.",
+      "Marks for an exam a student sat before leaving can still be matched and kept.",
+      "The same student can never be entered twice for one exam.",
+    ],
+    commits: [],
   },
   {
     version: '1.00.18',
