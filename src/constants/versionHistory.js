@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.20';
+export const CURRENT_APP_VERSION = '1.00.21';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,25 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.21',
+    date: '2026-12-18',
+    changes: [
+      "Performance Hub ၏ Compare တွင် ကျောင်းသားအားလုံး အမည်များ အပြည့်ပြထားခြင်းကို ဖယ်ပြီး ရှာဖွေ၍ ရွေးသည့်ပုံစံ ပြောင်းထားပါသည် — အမည်၊ မိဘ၊ ဖုန်း၊ ID တစ်မျိုးမျိုး ရိုက်ရှာနိုင်ပါသည်",
+      "အခန်းအလိုက် ရွေးရှာနိုင်ပြီး ရှာတွေ့သူကို တစ်ချက်နှိပ်ရုံ ထည့်နိုင်ပါသည်",
+      "ရွေးထားသူများကို အမည်ကတ်လေးများဖြင့် ပြပြီး ✕ နှိပ်၍ ဖယ်နိုင်သည်၊ အများဆုံး ၁၀ ဦးအထိ နှိုင်းနိုင်ပါသည်",
+      "“ထိပ်ဆုံး 5” ခလုတ်ဖြင့် နောက်ဆုံးစာမေးပွဲ အမှတ်အများဆုံး ၅ ဦးကို ချက်ချင်း ရွေးနိုင်ပြီး “ရှင်းမည်” ဖြင့် အားလုံး ဖယ်နိုင်ပါသည်",
+      "ကျောင်းသားတိုင်းကို ကတ်တစ်ခုစီဖြင့် ဘာသာရပ်၊ လအလိုက် အမှတ်၊ စုစုပေါင်းနှင့် အဆင့် ပြထားပြီး ဖုန်းတွင်လည်း ဘေးတိုက် မရွှေ့ရဘဲ အကုန်မြင်ရပါမည်",
+      "၂၀၂၇ တက္ကသိုလ်ဝင်စာမေးပွဲ Countdown ကို Dashboard တိုင်းတွင် ထည့်ထားပါသည် — ကျန်ရက်၊ နာရီ၊ မိနစ်၊ စက္ကန့်နှင့် နောက်ဘာသာရပ်ကို ပြပြီး “အချိန်စာရင်း” နှိပ်လျှင် တရားဝင်အချိန်စာရင်း အပြည့်အစုံ မြင်ရပါမည်",
+      "Compare in the Performance Hub no longer lists every student's name — type a name, parent, phone or ID to find and choose students instead.",
+      "The search can be narrowed by section, and a found student is added with one tap.",
+      "Chosen students show as name chips that can be removed with ✕, up to 10 students at a time.",
+      "The Top 5 button picks the five highest totals of the latest exam at once, and Clear removes everyone.",
+      "Each student is one compact card with subjects, monthly marks, total and rank, fitting a phone with no sideways scrolling.",
+      "A 2027 matriculation exam countdown is now on every dashboard — days, hours, minutes and seconds left with the next subject, and the full official timetable behind one tap.",
+    ],
+    commits: [],
   },
   {
     version: '1.00.20',

@@ -1,6 +1,7 @@
 "use client";
 import { DashboardSkeleton } from '@/components/common/SkeletonLoader';
 import InfoTip from '@/components/common/InfoTip';
+import ExamCountdownCard from '@/components/common/ExamCountdownCard';
 import useLeaveData from '@/hooks/useLeaveData';
 import UserDetailModal from '@/features/leave/components/UserDetailModal';
 import { useEffect, useState, useCallback, useMemo } from 'react';
@@ -774,6 +775,11 @@ export default function ManagementDashboard() {
                   {dateStr}
                 </p>
               </div>
+            </div>
+
+            {/* Matriculation countdown, directly under the hero */}
+            <div className="ss-wide-inner" style={{ maxWidth:500, margin:'0 auto', padding:'16px 16px 0' }}>
+              <ExamCountdownCard />
             </div>
 
             {/* Dashboard tab lower content (Attendance, Leaves, Roster) */}

@@ -1,10 +1,14 @@
 "use client";
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { gasRead } from '@/lib/gasClient';
 import { personMatchFields, directoryPersonFields, findDirectoryPerson } from '@/lib/personSearch';
 import { isAbsentExamValue, ABSENT_LABEL, normalizeExamSubject } from '@/lib/examDisplay';
 import { normalizeGradeKey } from '@/lib/gradeKey';
+import {
+  MAX_COMPARE_STUDENTS, topCompareIds, compareSectionsPresent,
+  searchCompareCandidates, addCompareId, removeCompareId, validCompareIds,
+} from '@/lib/comparePicker';
 // Exam rows store bare grade ('10'); the directory may say 'Grade 10'.
 // Compare by canonical key, never raw string, or a whole grade vanishes.
 const examGrade = (v) => normalizeGradeKey(v) || String(v ?? '').trim();
@@ -62,6 +66,11 @@ export default function MgtPerformanceHub() {
   const [perfFilter, setPerfFilter] = useState('All');
   const [selectedSubject, setSelectedSubject] = useState('');
   const [selectedCompareIds, setSelectedCompareIds] = useState([]);
+  const [compareQuery, setCompareQuery] = useState('');
+  const [compareSection, setCompareSection] = useState('All');
+  // Grade whose Compare selection was already initialised once, so a
+  // data reload or tab switch never overrides the user's own choices.
+  const compareInitGradeRef = useRef(null);
   const [expandedStudentId, setExpandedStudentId] = useState(null);
 
   // ── UPDATED AUTH CHECK: Allow staff with permission ──
@@ -203,6 +212,7 @@ export default function MgtPerformanceHub() {
     if (selectedGrade === 'All' || availableMonths.length === 0 || !data.scoresData.length) return {};
     const gradeScores = data.scoresData.filter(sc => examGrade(sc.Grade) === selectedGrade);
     const result = {};
+    const sectionMonthIdx = {}; // studentId -> MONTH_ORDER index the section came from
 
     gradeScores.forEach(sc => {
       const monthKey = getMonthKey(sc.Exam_Name || sc.Term);
@@ -215,7 +225,14 @@ export default function MgtPerformanceHub() {
       if (isNaN(score)) return;
 
       if (!result[studentId]) {
-        result[studentId] = { name: sc.Name, months: {} };
+        result[studentId] = { name: sc.Name, section: '', months: {} };
+      }
+      // Latest non-empty section, for the picker dropdown and cards:
+      // a student who moved section is found where they are now.
+      const section = String(sc.Section || '').trim();
+      if (section && MONTH_ORDER.indexOf(monthKey) >= (sectionMonthIdx[studentId] ?? -1)) {
+        result[studentId].section = section;
+        sectionMonthIdx[studentId] = MONTH_ORDER.indexOf(monthKey);
       }
       if (!result[studentId].months[monthKey]) {
         result[studentId].months[monthKey] = { subs: {}, total: 0 };
@@ -250,17 +267,37 @@ export default function MgtPerformanceHub() {
 
   const latestMonth = availableMonths.length > 0 ? availableMonths[availableMonths.length - 1] : null;
 
+  // Open Compare with the Top 5 ONCE per grade. The old effect re-ran
+  // on every compareData identity change and silently undid a Clear
+  // or the user's own picks; the ref makes the user's choices stick.
   useEffect(() => {
-    if (tab === 'compare' && latestMonth && Object.keys(compareData).length > 0) {
-      const studentIds = Object.keys(compareData);
-      const top10Ids = studentIds
-        .map(id => ({ id, total: compareData[id].months[latestMonth]?.total || 0 }))
-        .sort((a, b) => b.total - a.total)
-        .slice(0, 10)
-        .map(x => x.id);
-      setSelectedCompareIds(top10Ids);
-    }
-  }, [tab, latestMonth, compareData]);
+    if (tab !== 'compare' || selectedGrade === 'All') return;
+    if (compareInitGradeRef.current === selectedGrade) return;
+    if (!latestMonth || Object.keys(compareData).length === 0) return;
+    compareInitGradeRef.current = selectedGrade;
+    setSelectedCompareIds(topCompareIds(compareData, latestMonth));
+  }, [tab, selectedGrade, latestMonth, compareData]);
+
+  const compareIds = useMemo(
+    () => validCompareIds(compareData, selectedCompareIds),
+    [compareData, selectedCompareIds]
+  );
+  const compareSections = useMemo(() => compareSectionsPresent(compareData), [compareData]);
+  // Universal search fields per student, joined from the directory
+  // exactly like the Rankings tab: father/mother, phone, previous
+  // school, registration no., town, ... all find the student.
+  const compareFieldsById = useMemo(() => {
+    const out = {};
+    Object.entries(compareData).forEach(([id, stu]) => {
+      out[id] = directoryPersonFields(findDirectoryPerson(data.students || [], [], id, stu.name));
+    });
+    return out;
+  }, [compareData, data.students]);
+  const compareSearch = useMemo(() => searchCompareCandidates(compareData, {
+    query: compareQuery, section: compareSection, selectedIds: compareIds,
+    fieldsById: compareFieldsById, latestMonth,
+  }), [compareData, compareQuery, compareSection, compareIds, compareFieldsById, latestMonth]);
+  const compareFull = compareIds.length >= MAX_COMPARE_STUDENTS;
 
   const getEnrollment = (student) => (student['Enrollment No.'] || student['Enrollment Number'] || student['Enrollment no.'] || '').toString().trim();
 
@@ -428,7 +465,7 @@ export default function MgtPerformanceHub() {
       
       {/* Global filter row */}
       <div style={{ padding:'0 16px 12px', display:'flex', gap:'8px', alignItems:'center', flexWrap:'wrap' }}>
-        <select value={selectedGrade} onChange={e => { setSelectedGrade(e.target.value); setExpandedStudentId(null); setSelectedCompareIds([]); setSelectedSubject(''); }} style={S.select}>
+        <select value={selectedGrade} onChange={e => { setSelectedGrade(e.target.value); setExpandedStudentId(null); setSelectedCompareIds([]); setCompareQuery(''); setCompareSection('All'); setSelectedSubject(''); }} style={S.select}>
           <option value="All" style={{ background:'#1a1030', color:'#fff' }}>All Grades</option>
           {grades.map(g => <option key={g} value={g} style={{ background:'#1a1030', color:'#fff' }}>Grade {g}</option>)}
         </select>
@@ -577,116 +614,183 @@ export default function MgtPerformanceHub() {
                   <div style={{ textAlign:'center', padding:'50px 0', color:'rgba(255,255,255,0.2)' }}>No exam data for this grade yet</div>
                 ) : (
                   <>
-                    <div style={{ marginBottom:'12px' }}>
-                      <p style={{ fontSize:'12px', color:'rgba(255,255,255,0.4)', margin:'0 0 8px' }}>
-                        Comparing across <b style={{color:'#fbbf24'}}>{availableMonths.join(', ')}</b> (auto‑detected, max 10 students)
+                    {/* Search-first picker: the full class list is never
+                        rendered (the old tab showed one checkbox per
+                        student and pushed the comparison off screen). */}
+                    <div data-testid="compare-picker" style={{ marginBottom:'10px' }}>
+                      <p data-testid="compare-count" style={{ fontSize:'12px', color:'rgba(255,255,255,0.45)', margin:'0 0 6px' }}>
+                        <b style={{color:'#fbbf24'}}>{availableMonths.join(', ')}</b>
+                        {' '}· ကျောင်းသား {Object.keys(compareData).length} ဦး · ရွေးထားသည် <b style={{color:'#fff'}}>{compareIds.length}/{MAX_COMPARE_STUDENTS}</b>
                       </p>
-                      <div style={{ display:'flex', flexWrap:'wrap', gap:'6px' }}>
-                        {Object.entries(compareData).map(([id, stu]) => (
-                          <label key={id} style={{ display:'flex', alignItems:'center', gap:'4px', background: selectedCompareIds.includes(id) ? 'rgba(251,191,36,0.15)' : 'rgba(255,255,255,0.05)', padding:'4px 10px', borderRadius:'20px', fontSize:'11px', cursor:'pointer' }}>
-                            <input
-                              type="checkbox"
-                              checked={selectedCompareIds.includes(id)}
-                              onChange={() => {
-                                setSelectedCompareIds(prev =>
-                                  prev.includes(id)
-                                    ? prev.filter(x => x !== id)
-                                    : prev.length < 10 ? [...prev, id] : prev
-                                );
-                              }}
-                              style={{ accentColor:'#fbbf24' }}
-                            />
-                            {stu.name}
-                          </label>
-                        ))}
+                      <div style={{ display:'flex', gap:'8px', alignItems:'center', flexWrap:'wrap' }}>
+                        <input
+                          data-testid="compare-search"
+                          type="text"
+                          placeholder="ကျောင်းသား ရှာရန် — အမည်၊ မိဘ၊ ဖုန်း၊ ID…"
+                          value={compareQuery}
+                          onChange={e => setCompareQuery(e.target.value)}
+                          style={{ ...S.input, flex:'1 1 200px', minWidth:0, maxWidth:'440px' }}
+                        />
+                        <select data-testid="compare-section" value={compareSection} onChange={e => setCompareSection(e.target.value)} style={S.select}>
+                          <option value="All" style={{ background:'#1a1030', color:'#fff' }}>အခန်းအားလုံး</option>
+                          {compareSections.map(sec => <option key={sec} value={sec} style={{ background:'#1a1030', color:'#fff' }}>အခန်း {sec}</option>)}
+                        </select>
+                      </div>
+
+                      {compareQuery.trim() && (
+                        <div data-testid="compare-results" style={{ marginTop:'8px', display:'flex', flexDirection:'column', gap:'4px' }}>
+                          {compareSearch.results.length === 0 ? (
+                            <p data-testid="compare-no-match" style={{ fontSize:'12px', color:'rgba(255,255,255,0.4)', margin:'4px 0' }}>
+                              မတွေ့ပါ — အမည်၊ မိဘ၊ ဖုန်း သို့မဟုတ် ID ဖြင့် ထပ်ရှာကြည့်ပါ
+                            </p>
+                          ) : compareSearch.results.map(r => (
+                            <button
+                              key={r.id}
+                              data-testid="compare-result"
+                              data-student-id={r.id}
+                              disabled={r.selected || compareFull}
+                              onClick={() => setSelectedCompareIds(prev => addCompareId(validCompareIds(compareData, prev), r.id).ids)}
+                              style={{ display:'flex', alignItems:'center', gap:'10px', width:'100%', textAlign:'left', background: r.selected ? 'rgba(251,191,36,0.1)' : 'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.08)', borderRadius:'12px', padding:'8px 12px', color:'#fff', cursor: (r.selected || compareFull) ? 'default' : 'pointer', opacity: (!r.selected && compareFull) ? 0.45 : 1 }}
+                            >
+                              <span style={{ flex:1, minWidth:0 }}>
+                                <span style={{ display:'block', fontWeight:900, fontSize:'13px', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{r.name}</span>
+                                <span style={{ display:'block', fontSize:'10px', color:'rgba(255,255,255,0.4)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
+                                  {r.id}{r.section ? ` · အခန်း ${r.section}` : ''}{r.latestTotal !== null ? ` · ${latestMonth} ${r.latestTotal}` : ''}{r.latestRank ? ` · အဆင့် ${r.latestRank}` : ''}
+                                </span>
+                              </span>
+                              <span style={{ flexShrink:0, fontSize:'11px', fontWeight:900, color: r.selected ? '#fbbf24' : '#34d399' }}>
+                                {r.selected ? '✓ ရွေးပြီး' : '+ ထည့်မည်'}
+                              </span>
+                            </button>
+                          ))}
+                          {compareSearch.moreCount > 0 && (
+                            <p data-testid="compare-more" style={{ fontSize:'11px', color:'rgba(255,255,255,0.4)', margin:'4px 0 0' }}>
+                              +{compareSearch.moreCount} ဦး ကျန်ပါသေးသည် — ဆက်ရိုက်ပြီး ကျဉ်းအောင် ရှာပါ
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      {compareFull && (
+                        <p data-testid="compare-full-note" style={{ fontSize:'11px', color:'#fbbf24', margin:'8px 0 0' }}>
+                          အများဆုံး {MAX_COMPARE_STUDENTS} ဦးသာ နှိုင်းနိုင်ပါသည် — ထပ်ထည့်လိုပါက တစ်ဦး အရင် ဖယ်ပါ
+                        </p>
+                      )}
+
+                      {/* Quick picks and selected chips share one wrapping
+                          row — no row is spent on buttons alone. */}
+                      <div style={{ display:'flex', flexWrap:'wrap', alignItems:'center', gap:'6px', marginTop:'8px' }}>
+                        <button
+                          data-testid="compare-top5"
+                          onClick={() => setSelectedCompareIds(topCompareIds(compareData, latestMonth))}
+                          style={{ background:'rgba(251,191,36,0.15)', color:'#fbbf24', border:'1px solid rgba(251,191,36,0.35)', borderRadius:'12px', padding:'7px 12px', fontSize:'12px', fontWeight:900, cursor:'pointer', whiteSpace:'nowrap' }}
+                        >🏆 ထိပ်ဆုံး 5</button>
+                        <button
+                          data-testid="compare-clear"
+                          onClick={() => setSelectedCompareIds([])}
+                          disabled={compareIds.length === 0}
+                          style={{ background:'rgba(255,255,255,0.06)', color: compareIds.length ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.25)', border:'1px solid rgba(255,255,255,0.12)', borderRadius:'12px', padding:'7px 12px', fontSize:'12px', fontWeight:900, cursor: compareIds.length ? 'pointer' : 'default', whiteSpace:'nowrap' }}
+                        >ရှင်းမည်</button>
+                          {compareIds.map(id => (
+                            <span key={id} data-testid="compare-chip" data-student-id={id} style={{ display:'inline-flex', alignItems:'center', gap:'6px', background:'rgba(251,191,36,0.15)', border:'1px solid rgba(251,191,36,0.3)', padding:'2px 4px 2px 10px', borderRadius:'20px', fontSize:'11px', fontWeight:700, lineHeight:1.5 }}>
+                              {compareData[id].name}
+                              <button
+                                data-testid="compare-chip-remove"
+                                aria-label={`${compareData[id].name} ကို ဖယ်မည်`}
+                                onClick={() => setSelectedCompareIds(prev => removeCompareId(prev, id))}
+                                style={{ background:'rgba(255,255,255,0.1)', border:'none', color:'rgba(255,255,255,0.8)', borderRadius:'50%', width:'18px', height:'18px', lineHeight:'18px', padding:0, fontSize:'11px', cursor:'pointer', flexShrink:0 }}
+                              >✕</button>
+                            </span>
+                          ))}
                       </div>
                     </div>
 
-                    {/* Multi‑month table */}
-                    <div style={{ overflowX:'auto' }}>
-                      <table style={{ width:'100%', borderCollapse:'collapse', fontSize:'12px', color:'#fff' }}>
-                        <thead>
-                          <tr style={{ borderBottom:'2px solid rgba(255,255,255,0.1)' }}>
-                            <th style={{ padding:'8px 10px', textAlign:'left', color:'rgba(255,255,255,0.5)' }}>Subject</th>
-                            {selectedCompareIds.map(id => {
-                              const stu = compareData[id];
-                              if (!stu) return null;
-                              return (
-                                <th key={id} colSpan={availableMonths.length} style={{ padding:'8px 10px', textAlign:'center', color:'#fbbf24', borderBottom:'1px solid rgba(255,255,255,0.1)' }}>
-                                  {stu.name}
-                                </th>
-                              );
-                            })}
-                          </tr>
-                          <tr style={{ borderBottom:'1px solid rgba(255,255,255,0.1)' }}>
-                            <th style={{ padding:'4px 10px' }}></th>
-                            {selectedCompareIds.map(id => (
-                              availableMonths.map(m => (
-                                <th key={`${id}-${m}`} style={{ padding:'4px 6px', textAlign:'center', fontSize:'10px', color:'rgba(255,255,255,0.4)' }}>{m}</th>
-                              ))
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {['Myan', 'Eng', 'Maths', 'Chem', 'Phys', 'Bio/Eco', 'SS'].map(sub => (
-                            <tr key={sub} style={{ borderBottom:'1px solid rgba(255,255,255,0.05)' }}>
-                              <td style={{ padding:'8px 10px', fontWeight:500 }}>{sub}</td>
-                              {selectedCompareIds.map(id => {
-                                const stu = compareData[id];
-                                if (!stu) return null;
-                                return availableMonths.map(m => {
-                                  const monthData = stu.months[m];
-                                  const score = monthData?.subs[sub];
-                                  if (score === undefined || score === null) {
-                                    return <td key={`${id}-${m}`} style={{ padding:'6px 8px', textAlign:'center', color:'rgba(255,255,255,0.3)' }}>—</td>;
-                                  }
-                                  const dist = isDistinction(sub === 'Bio/Eco' ? 'Bio' : sub === 'SS' ? 'Social' : sub, score);
-                                  const fail = isFail(score);
-                                  return (
-                                    <td key={`${id}-${m}`} style={{ padding:'6px 8px', textAlign:'center', fontWeight:900, color: fail ? '#f87171' : dist ? '#fbbf24' : '#e2e8f0' }}>
-                                      {score}
-                                      {dist && <span style={{ color:'#fbbf24', marginLeft:'2px' }}>⭐</span>}
-                                    </td>
-                                  );
-                                });
-                              })}
-                            </tr>
-                          ))}
-                          {/* Total row */}
-                          <tr style={{ borderTop:'2px solid rgba(255,255,255,0.1)' }}>
-                            <td style={{ padding:'8px 10px', fontWeight:900, color:'#60a5fa' }}>Total</td>
-                            {selectedCompareIds.map(id => {
-                              const stu = compareData[id];
-                              if (!stu) return null;
-                              return availableMonths.map(m => {
-                                const total = stu.months[m]?.total ?? null;
-                                return (
-                                  <td key={`${id}-${m}`} style={{ padding:'8px 10px', textAlign:'center', fontWeight:900, color: total !== null ? '#60a5fa' : 'rgba(255,255,255,0.3)' }}>
-                                    {total !== null ? total : '—'}
-                                  </td>
-                                );
-                              });
-                            })}
-                          </tr>
-                          {/* Rank row */}
-                          <tr style={{ borderTop:'1px solid rgba(251,191,36,0.3)' }}>
-                            <td style={{ padding:'8px 10px', fontWeight:900, color:'#fbbf24' }}>🏆 Rank</td>
-                            {selectedCompareIds.map(id => {
-                              const stu = compareData[id];
-                              if (!stu) return null;
-                              return availableMonths.map(m => {
-                                const rank = stu.months[m]?.rank;
-                                return (
-                                  <td key={`${id}-${m}`} style={{ padding:'8px 10px', textAlign:'center', fontWeight:900, color: rank ? '#fbbf24' : 'rgba(255,255,255,0.3)' }}>
-                                    {rank ? rank : '—'}
-                                  </td>
-                                );
-                              });
-                            })}
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
+                    {/* One compact card per student: Subject × months fits
+                        a phone, so nothing ever scrolls sideways. The old
+                        table put up to 10 students × every month in one
+                        overflowX row. */}
+                    {compareIds.length === 0 ? (
+                      <div data-testid="compare-empty" style={{ textAlign:'center', padding:'36px 12px', color:'rgba(255,255,255,0.35)', fontSize:'12px', lineHeight:1.8 }}>
+                        နှိုင်းကြည့်ရန် ကျောင်းသား ရှာပြီး ရွေးပါ<br />သို့မဟုတ် “ထိပ်ဆုံး 5” ကို နှိပ်ပါ
+                      </div>
+                    ) : (
+                      <div data-testid="compare-cards" style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(min(300px, 100%), 1fr))', gap:'10px', alignItems:'start' }}>
+                        {compareIds.map(id => {
+                          const stu = compareData[id];
+                          return (
+                            <div key={id} data-testid="compare-card" data-student-id={id} style={{ ...S.card, padding:'12px 14px', minWidth:0 }}>
+                              <div style={{ display:'flex', alignItems:'flex-start', gap:'8px', marginBottom:'6px' }}>
+                                <div style={{ flex:1, minWidth:0 }}>
+                                  <p style={{ fontWeight:900, fontSize:'13px', color:'#fbbf24', margin:0, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{stu.name}</p>
+                                  <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.4)', margin:'2px 0 0', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
+                                    {id}{stu.section ? ` · အခန်း ${stu.section}` : ''}
+                                  </p>
+                                </div>
+                                <button
+                                  data-testid="compare-card-remove"
+                                  aria-label={`${stu.name} ကို ဖယ်မည်`}
+                                  onClick={() => setSelectedCompareIds(prev => removeCompareId(prev, id))}
+                                  style={{ background:'rgba(255,255,255,0.07)', border:'none', color:'rgba(255,255,255,0.6)', borderRadius:'50%', width:'24px', height:'24px', lineHeight:'24px', padding:0, fontSize:'11px', cursor:'pointer', flexShrink:0 }}
+                                >✕</button>
+                              </div>
+                              <table style={{ width:'100%', borderCollapse:'collapse', fontSize:'12px', color:'#fff', tableLayout:'fixed' }}>
+                                <thead>
+                                  <tr style={{ borderBottom:'1px solid rgba(255,255,255,0.12)' }}>
+                                    <th style={{ width:'28%', padding:'4px 4px', textAlign:'left', fontSize:'10px', color:'rgba(255,255,255,0.45)' }}>Subject</th>
+                                    {availableMonths.map(m => (
+                                      <th key={m} style={{ padding:'4px 4px', textAlign:'center', fontSize:'10px', color:'rgba(255,255,255,0.45)' }}>{m}</th>
+                                    ))}
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {['Myan', 'Eng', 'Maths', 'Chem', 'Phys', 'Bio/Eco', 'SS'].map(sub => (
+                                    <tr key={sub} style={{ borderBottom:'1px solid rgba(255,255,255,0.05)' }}>
+                                      <td style={{ padding:'5px 4px', fontWeight:700, whiteSpace:'nowrap' }}>{sub}</td>
+                                      {availableMonths.map(m => {
+                                        const score = stu.months[m]?.subs[sub];
+                                        if (score === undefined || score === null) {
+                                          return <td key={m} style={{ padding:'5px 4px', textAlign:'center', color:'rgba(255,255,255,0.3)' }}>—</td>;
+                                        }
+                                        const dist = isDistinction(sub === 'Bio/Eco' ? 'Bio' : sub === 'SS' ? 'Social' : sub, score);
+                                        const fail = isFail(score);
+                                        return (
+                                          <td key={m} style={{ padding:'5px 4px', textAlign:'center', fontWeight:900, whiteSpace:'nowrap', color: fail ? '#f87171' : dist ? '#fbbf24' : '#e2e8f0' }}>
+                                            {score}
+                                            {dist && <span style={{ fontSize:'10px', marginLeft:'1px' }}>⭐</span>}
+                                          </td>
+                                        );
+                                      })}
+                                    </tr>
+                                  ))}
+                                  <tr style={{ borderTop:'2px solid rgba(255,255,255,0.12)' }}>
+                                    <td style={{ padding:'6px 4px', fontWeight:900, color:'#60a5fa' }}>Total</td>
+                                    {availableMonths.map(m => {
+                                      const total = stu.months[m]?.total ?? null;
+                                      return (
+                                        <td key={m} style={{ padding:'6px 4px', textAlign:'center', fontWeight:900, whiteSpace:'nowrap', color: total !== null ? '#60a5fa' : 'rgba(255,255,255,0.3)' }}>
+                                          {total !== null ? total : '—'}
+                                        </td>
+                                      );
+                                    })}
+                                  </tr>
+                                  <tr style={{ borderTop:'1px solid rgba(251,191,36,0.3)' }}>
+                                    <td style={{ padding:'6px 4px', fontWeight:900, color:'#fbbf24', whiteSpace:'nowrap' }}>🏆 Rank</td>
+                                    {availableMonths.map(m => {
+                                      const rank = stu.months[m]?.rank;
+                                      return (
+                                        <td key={m} style={{ padding:'6px 4px', textAlign:'center', fontWeight:900, whiteSpace:'nowrap', color: rank ? '#fbbf24' : 'rgba(255,255,255,0.3)' }}>
+                                          {rank ? rank : '—'}
+                                        </td>
+                                      );
+                                    })}
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </>
                 )}
               </div>

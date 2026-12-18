@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 // Session-profile fallbacks (never a generic placeholder).
 import { PROFILE_NOT_FOUND_MY, HOUSE_NOT_ASSIGNED_MY } from '@/lib/sessionProfile';
 import { WEB_APP_URL } from '@/lib/api';
+import ExamCountdownCard from '@/components/common/ExamCountdownCard';
 
 // ── Lavender palette (matches layout.js) ─────────────────────────────────────
 const C = {
@@ -187,6 +188,9 @@ export default function StudentHome() {
             <p style={{ fontSize:'11px', color:C.mid, margin:0 }}>{urgentAnn[0].Message}</p>
           </div>
         )}
+
+        {/* ── Matriculation countdown (school-wide; hides itself after the exam) ── */}
+        <ExamCountdownCard />
 
         {/* ── Quick status cards ── */}
         {!loading && (

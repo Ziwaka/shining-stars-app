@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import ExamCountdownCard from '@/components/common/ExamCountdownCard';
 import { hasPerm } from '@/lib/permissions';
 import { logoutEverywhere, readStoredUser } from '@/features/users/auth';
 import {
@@ -949,6 +950,9 @@ export default function StaffAccessHub() {
         {/* ===================== DASHBOARD PAGE ===================== */}
         {mainTab === 'dashboard' && (
           <div className="space-y-8">
+
+            {/* Matriculation countdown */}
+            <ExamCountdownCard />
 
             {/* Student Population Overview */}
             <StudentPopulationDashboard
