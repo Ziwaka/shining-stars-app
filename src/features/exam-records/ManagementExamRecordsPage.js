@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
 import InfoTip from '@/components/common/InfoTip';
 import * as XLSX from 'xlsx';
+import ExamImportTab from './ExamImportTab';
+import { examLetterFromPct, isAbsentExamValue, ABSENT_LABEL, EXAM_CANONICAL_NAMES, normalizeExamSubject, normalizeExamSubjects, normalizeExamResultSubjects } from '@/lib/examDisplay';
 
 const S = {
   page: { display:'flex', flexDirection:'column', height:'100dvh', overflow:'hidden', background:'#0f0a1e', color:'#fff', fontFamily:'system-ui,sans-serif' },
@@ -29,40 +31,19 @@ const getDistinction = (subject, pct) => {
   return pct >= threshold;
 };
 
-const pctToGrade = (pct, cfg) => {
-  if (pct >= (cfg?.gradeA||80)) return 'A';
-  if (pct >= (cfg?.gradeB||65)) return 'B';
-  if (pct >= (cfg?.gradeC||50)) return 'C';
-  if (pct >= (cfg?.gradeD||40)) return 'D';
-  return 'F';
-};
+// School rule A80/B60/C40/D (no F). Config thresholds are deliberately
+// not consulted — GAS still returns stale 65/50; see src/lib/examDisplay.js.
+const pctToGrade = (pct) => examLetterFromPct(pct);
 
 const RANK_ICONS = ['🥇','🥈','🥉'];
 const GRADES = ['KG','1','2','3','4','5','6','7','8','9','10','11','12'];
 const SECTIONS = ['A','B','C','D','E','F'];
-const EXAM_TYPES = ['July Chapter End Test', 'October Midterm Test', 'December Chapter End Test', 'February Year End Test', 'Other (Custom)'];
+const EXAM_TYPES = [...EXAM_CANONICAL_NAMES, 'Other (Custom)'];
 
-const NORMALIZE_SUBJECT_MAP = {
-  'မြန်မာ': 'Myan', 'myan': 'Myan', 'myanmar': 'Myan',
-  'အင်္ဂလိပ်': 'Eng', 'eng': 'Eng', 'english': 'Eng',
-  'သင်္ချာ': 'Maths', 'maths': 'Maths', 'math': 'Maths', 'mathematics': 'Maths',
-  'ဓာတု': 'Chem', 'chem': 'Chem', 'chemistry': 'Chem',
-  'ရူပ': 'Phys', 'phys': 'Phys', 'physics': 'Phys',
-  'ဇီဝ': 'Bio', 'bio': 'Bio', 'biology': 'Bio',
-  'စီးပွားရေး': 'Eco', 'ဘောဂ': 'Eco', 'eco': 'Eco', 'economics': 'Eco',
-  'လူမှုရေး': 'Social', 'social': 'Social',
-  'history': 'History', 'History': 'History'
-};
-
-const normalizeSubject = (name) => {
-  if (!name) return name;
-  const trimmed = name.toString().trim();
-  const lower = trimmed.toLowerCase();
-  for (const [key, value] of Object.entries(NORMALIZE_SUBJECT_MAP)) {
-    if (lower === key.toLowerCase() || trimmed === key) return value;
-  }
-  return trimmed;
-};
+// One canonical subject set (src/lib/examDisplay.js): long/Burmese/
+// Social Studies spellings fold to Myan/Eng/.../Social, the ကျဘာသာ
+// pseudo-subject drops, unknown subjects (History) are preserved.
+const normalizeSubject = normalizeExamSubject;
 
 export default function ExamRecordsPage() {
   const router = useRouter();
@@ -131,7 +112,7 @@ export default function ExamRecordsPage() {
   const showMsg = (text, type='success') => { setMsg({text,type}); setTimeout(()=>setMsg(null),4000); };
 
   const gradeKey = selGrade === 'KG' ? 'KG' : `Grade ${selGrade}`;
-  const configSubjects = useMemo(() => ((config?.subjectsByGrade?.[gradeKey]) || []).map(sub => normalizeSubject(sub)), [config?.subjectsByGrade, gradeKey]);
+  const configSubjects = useMemo(() => normalizeExamSubjects((config?.subjectsByGrade?.[gradeKey]) || []), [config?.subjectsByGrade, gradeKey]);
 
   const classStudents = useMemo(() => {
     return students.filter(s => {
@@ -213,6 +194,7 @@ export default function ExamRecordsPage() {
       let total = 0;
       let failCount = 0;
       Object.entries(scores).forEach(([subject, score]) => {
+        if (score === '' || score === null || score === undefined) return;
         const num = Number(score);
         if (!isNaN(num)) {
           total += num;
@@ -229,9 +211,12 @@ export default function ExamRecordsPage() {
       Object.keys(studentStats).forEach(otherSid => {
         if (otherSid === sid) return;
         const other = studentStats[otherSid];
-        if (other.total > current.total) {
+        // School rule: fewer failed subjects first, then higher total.
+        // (Was: total first, and on a tie the student with MORE fails
+        // ranked above — APP-MODEL §1.2 bug.)
+        if (other.failCount < current.failCount) {
           rank++;
-        } else if (other.total === current.total && other.failCount > current.failCount) {
+        } else if (other.failCount === current.failCount && other.total > current.total) {
           rank++;
         }
       });
@@ -313,6 +298,7 @@ export default function ExamRecordsPage() {
           }
           // Otherwise treat as subject column
           const normalized = normalizeSubject(str);
+          if (!normalized) return; // ကျဘာသာ count column, never a subject
           console.log(`  Column ${idx}: "${str}" → SUBJECT (normalized: "${normalized}")`);
           subjectCols.push({ header: str, normalized, index: idx });
           colMap[normalized] = idx;
@@ -591,7 +577,7 @@ export default function ExamRecordsPage() {
         Section: selSection,
       }) });
       const r = await res.json();
-      if (r.success) setRankList(r.rankList || []);
+      if (r.success) setRankList(normalizeExamResultSubjects(r.rankList || []));
     } catch { }
     setResultsLoading(false);
   }, [selYear, selGrade, selSection, examType, customExamName]);
@@ -660,7 +646,7 @@ export default function ExamRecordsPage() {
         {msg && <div style={{ position: 'fixed', top: '64px', left: '50%', transform: 'translateX(-50%)', zIndex: 50, padding: '8px 20px', borderRadius: '999px', fontSize: '12px', fontWeight: 900, color: '#fff', background: msg.type === 'error' ? '#ef4444' : '#10b981', boxShadow: '0 4px 20px rgba(0,0,0,0.4)', whiteSpace: 'nowrap' }}>{msg.text}</div>}
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', padding: '12px 16px 0' }}>
-          {[{ id: 'entry', label: '📝 Bulk Entry' }, { id: 'single', label: '➕ Single Entry' }, { id: 'results', label: '📊 Results' }, { id: 'ranking', label: '🏆 Ranking' }, ...(canEdit ? [{ id: 'edit', label: '✏️ Edit' }] : [])].map(t => <button key={t.id} onClick={() => setTab(t.id)} style={tab === t.id ? S.tabOn : S.tabOff}>{t.label}</button>)}
+          {[{ id: 'entry', label: '📝 Bulk Entry' }, { id: 'single', label: '➕ Single Entry' }, { id: 'results', label: '📊 Results' }, { id: 'ranking', label: '🏆 Ranking' }, ...(canEdit ? [{ id: 'edit', label: '✏️ Edit' }, { id: 'import', label: '📥 Excel သွင်းရန်' }] : [])].map(t => <button key={t.id} onClick={() => setTab(t.id)} style={tab === t.id ? S.tabOn : S.tabOff}>{t.label}</button>)}
         </div>
 
         <div style={{ padding: '0 16px' }}>
@@ -811,11 +797,13 @@ export default function ExamRecordsPage() {
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(90px,1fr))', gap: '5px' }}>
                           {Object.entries(stu.subjects || {}).map(([sub, v]) => {
-                            const isDist = getDistinction(sub, v.pct);
+                            const absent = isAbsentExamValue(v);
+                            const isDist = !absent && getDistinction(sub, v.pct);
+                            const letter = absent ? '' : (examLetterFromPct(v.pct) || v.grade);
                             return (<div key={sub} style={{ background: 'rgba(255,255,255,0.03)', border: `1px solid ${v.result === 'Fail' ? 'rgba(239,68,68,0.2)' : isDist ? 'rgba(251,191,36,0.3)' : 'rgba(255,255,255,0.06)'}`, borderRadius: '8px', padding: '6px 8px', textAlign: 'center' }}>
                               <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.35)', margin: '0 0 2px', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>{sub}</p>
-                              <p style={{ fontWeight: 900, fontSize: '14px', color: GRADE_COLOR[v.grade] || '#fff', margin: 0 }}>{v.grade} {isDist && '⭐'}</p>
-                              <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>{v.score}/{v.max}</p>
+                              <p style={{ fontWeight: 900, fontSize: '14px', color: absent ? '#f87171' : GRADE_COLOR[letter] || '#fff', margin: 0 }}>{absent ? ABSENT_LABEL : letter} {isDist && '⭐'}</p>
+                              {!absent && <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>{v.score}/{v.max}</p>}
                             </div>);
                           })}
                         </div>
@@ -847,6 +835,9 @@ export default function ExamRecordsPage() {
                 </div>
               )}
 
+              {/* ── EXCEL IMPORT (preview-confirm; directory reused from this page) ── */}
+              {tab === 'import' && canEdit && <ExamImportTab user={user} students={students} />}
+
               {/* ── EDIT ── */}
               {tab === 'edit' && canEdit && (
                 <div style={{ marginTop: '8px' }}>
@@ -856,7 +847,7 @@ export default function ExamRecordsPage() {
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' }}><div><label style={S.label}>Score</label><input type="number" value={editRow.Score} onChange={e => setEditRow(p => ({ ...p, Score: e.target.value }))} style={{ ...S.input, textAlign: 'left', padding: '10px 14px' }} /></div><div><label style={S.label}>Max Score</label><input type="number" value={editRow.Max_Score} onChange={e => setEditRow(p => ({ ...p, Max_Score: e.target.value }))} style={{ ...S.input, textAlign: 'left', padding: '10px 14px' }} /></div></div>
                     <div style={{ marginBottom: '10px' }}><label style={S.label}>Remark</label><input value={editRow.Remark || ''} onChange={e => setEditRow(p => ({ ...p, Remark: e.target.value }))} style={{ ...S.input, textAlign: 'left', padding: '10px 14px' }} /></div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}><button onClick={() => setEditRow(null)} style={{ background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.5)', border: 'none', borderRadius: '12px', padding: '10px', fontWeight: 900, cursor: 'pointer' }}>Cancel</button><button onClick={handleUpdateEdit} disabled={saving} style={{ background: '#fbbf24', color: '#0a0f1e', border: 'none', borderRadius: '12px', padding: '10px', fontWeight: 900, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.5 : 1 }}>{saving ? 'Saving...' : '💾 Update'}</button></div></div>)}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>{rankList.flatMap(stu => Object.entries(stu.subjects || {}).map(([sub, v]) => ({ ...v, Student_ID: stu.Student_ID, Name: stu.Name, Section: stu.Section, Subject: sub }))).map((row, i) => <button key={i} onClick={() => setEditRow({ ...row, Remark: '' })} style={{ ...S.card, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', textAlign: 'left', border: `1px solid ${row.result === 'Fail' ? 'rgba(239,68,68,0.2)' : 'rgba(255,255,255,0.07)'}` }}><div><p style={{ fontWeight: 900, fontSize: '12px', color: '#fff', margin: 0 }}>{row.Name}</p><p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.35)', margin: '2px 0 0' }}>{row.Subject}</p></div><div style={{ textAlign: 'right' }}><span style={{ fontWeight: 900, fontSize: '16px', color: GRADE_COLOR[row.grade] || '#fff' }}>{row.grade}</span><p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>{row.score}/{row.max} · {row.pct}%</p></div></button>)}</div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>{rankList.flatMap(stu => Object.entries(stu.subjects || {}).map(([sub, v]) => ({ ...v, Student_ID: stu.Student_ID, Name: stu.Name, Section: stu.Section, Subject: sub }))).map((row, i) => <button key={i} onClick={() => setEditRow({ ...row, Remark: '' })} style={{ ...S.card, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', textAlign: 'left', border: `1px solid ${row.result === 'Fail' ? 'rgba(239,68,68,0.2)' : 'rgba(255,255,255,0.07)'}` }}><div><p style={{ fontWeight: 900, fontSize: '12px', color: '#fff', margin: 0 }}>{row.Name}</p><p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.35)', margin: '2px 0 0' }}>{row.Subject}</p></div><div style={{ textAlign: 'right' }}><span style={{ fontWeight: 900, fontSize: '16px', color: isAbsentExamValue(row) ? '#f87171' : GRADE_COLOR[examLetterFromPct(row.pct) || row.grade] || '#fff' }}>{isAbsentExamValue(row) ? ABSENT_LABEL : (examLetterFromPct(row.pct) || row.grade)}</span>{!isAbsentExamValue(row) && <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>{row.score}/{row.max} · {row.pct}%</p>}</div></button>)}</div>
                 </div>
               )}
             </>

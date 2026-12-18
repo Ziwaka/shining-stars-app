@@ -1,19 +1,17 @@
 {
-  "version": "1.00.17",
+  "version": "1.00.18",
   "changesMy": [
-    "ကျောင်းသားရှာရာတွင် အမည်၊ ID သာမက အဖေအမည်၊ အမေအမည်၊ အုပ်ထိန်းသူ၊ ပြောင်းလာသည့်ကျောင်း၊ ဖုန်း၊ လိပ်စာ၊ မြို့၊ ကျောင်းဝင်အမှတ် စသည့် ဘာအချက်အလက်ရိုက်ရိုက် ချက်ချင်းပေါ်လာပါမည်",
-    "ဝန်ထမ်းရှာရာတွင်လည်း အမည်၊ ရာထူး၊ ဌာန၊ ဖုန်း၊ လိပ်စာ စသည့် ဘာအချက်အလက်ရိုက်ရိုက် ရှာနိုင်ပါမည်",
-    "ဖုန်းနံပါတ်ကို အကွာအဝေးနှင့် မျဉ်းတို မပါဘဲ တစ်စိတ်တစ်ပိုင်း ရိုက်ရုံဖြင့်လည်း ရှာနိုင်ပါမည် (မြန်မာဂဏန်းဖြင့်လည်း ရပါသည်)",
-    "ခွင့်၊ အမှတ်၊ အဆောင်စသည့် စာမျက်နှာအားလုံးရှိ လူရှာခြင်းများတွင် ဤရှာဖွေမှု အလုပ်လုပ်ပါမည်",
-    "ရှာရန်အကွက်များတွင် ဘာရိုက်ရိုက်ရှာနိုင်ကြောင်း ညွှန်ပြစာသား ပြင်ထားပါသည်",
-    "ရွေးချယ်ရန် ခလုတ်တန်းများကို ဘေးတိုက်ဆွဲစရာမလိုဘဲ နောက်တစ်တန်းသို့ အလိုအလျောက် ဆင်းပြသပါမည်"
+    "စာမေးပွဲအမှတ်များကို မေလ နွေရာသီစာမေးပွဲ အပါအဝင် လအလိုက် ဘာသာရပ်တိုင်း ကြည့်နိုင်ပါမည်",
+    "ကျောင်းက တရားဝင်ထုတ်ပြန်ထားသော အဆင့်ကို ရှိသည့်လတိုင်းတွင် ထိုအဆင့်အတိုင်း ပြသပါမည်",
+    "မဖြေဆိုသော ဘာသာရပ်ကို ၀ အမှတ်ဟု မပြဘဲ “မဖြေ” ဟု ရှင်းလင်းစွာ ပြသပါမည်",
+    "အမှတ် Grade ကို ကျောင်းစည်းမျဉ်းအတိုင်း A (၈၀ နှင့်အထက်)၊ B (၆၀ နှင့်အထက်)၊ C (၄၀ နှင့်အထက်)၊ D (၄၀ အောက်) ဟု ပြသပါမည်",
+    "အဆင့်စဉ်ရာတွင် ကျဘာသာ နည်းသူကို အရင်ထားပြီး စုစုပေါင်းအမှတ်ဖြင့် ဆက်လက်စဉ်ပါမည်"
   ],
   "changesEn": [
-    "Student search now matches anything you type — father or mother name, guardian, previous school, phone, address, town, Registration No. — not only name and ID, and results appear as you type.",
-    "Staff search works the same way: name, position, department, phone, address or any other detail finds the person.",
-    "Phone numbers match by partial digits in any format, including Myanmar digits, with or without spaces and dashes.",
-    "The same any-information search now works on every page that searches people, including leave, points and hostel pages.",
-    "Search boxes now say that anything can be typed to search.",
-    "Choice button rows now wrap to the next line instead of needing a sideways swipe."
+    "Exam marks can now be seen month by month for every subject, including the May summer classes test.",
+    "Where the school has published an official rank for a month, that official rank is the one shown.",
+    "A subject a student did not sit is shown clearly as မဖြေ, not as a mark of 0.",
+    "Mark grades follow the school rule: A (80 and above), B (60 and above), C (40 and above), D (below 40).",
+    "Ranking puts fewer failed subjects first, then the higher total."
   ]
 }

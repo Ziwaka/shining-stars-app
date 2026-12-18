@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import { examLetterFromPct, isAbsentExamValue, ABSENT_LABEL, canonicalExamName, examDropdownOptions, normalizeExamSubjects, normalizeExamResultSubjects } from '@/lib/examDisplay';
 
 const S = {
   page: { display:'flex', flexDirection:'column', height:'100dvh', overflow:'hidden', background:'#0f0a1e', color:'#fff', fontFamily:'system-ui,sans-serif' },
@@ -15,13 +16,9 @@ const S = {
 };
 
 const GRADE_COLOR = { A:'#34d399', B:'#60a5fa', C:'#fbbf24', D:'#fb923c', F:'#f87171' };
-const pctToGrade = (pct, cfg) => {
-  if (pct >= (cfg?.gradeA||80)) return 'A';
-  if (pct >= (cfg?.gradeB||65)) return 'B';
-  if (pct >= (cfg?.gradeC||50)) return 'C';
-  if (pct >= (cfg?.gradeD||40)) return 'D';
-  return 'F';
-};
+// School rule A80/B60/C40/D (no F). Config thresholds are deliberately
+// not consulted — GAS still returns stale 65/50; see src/lib/examDisplay.js.
+const pctToGrade = (pct) => examLetterFromPct(pct);
 const pctToResult = (pct, cfg) => pct >= (cfg?.passMark||40) ? 'Pass' : 'Fail';
 const RANK_ICONS = ['🥇','🥈','🥉'];
 
@@ -94,7 +91,7 @@ export default function ExamRecordsPage() {
       if (cfg.success) {
         setConfig(cfg.config);
         setSelYear(cfg.config.academicYear || '');
-        if (cfg.config.terms?.length) setSelTerm(cfg.config.terms[0]);
+        if (cfg.config.terms?.length) setSelTerm(canonicalExamName(cfg.config.terms[0]));
       }
       if (stu.success) setStudents(stu.data || []);
     } catch {}
@@ -105,9 +102,14 @@ export default function ExamRecordsPage() {
 
   // Get subjects for selected grade
   const gradeKey = selGrade === 'KG' ? 'KG' : `Grade ${selGrade}`;
-  const subjects = useMemo(() => (config?.subjectsByGrade?.[gradeKey]) || [], [config?.subjectsByGrade, gradeKey]);
+  // Config may still spell subjects long (Myanmar/Biology/လူမှု);
+  // entry must write the canonical set the month tables match exactly.
+  const subjects = useMemo(() => normalizeExamSubjects((config?.subjectsByGrade?.[gradeKey]) || []), [config?.subjectsByGrade, gradeKey]);
   // Use grade-specific terms if available, else fallback to default
-  const termOptions = (config?.termsByGrade?.[gradeKey]) || (config?.terms) || [];
+  // Canonical exams first: a stale System_Config term list (or the old
+  // 'May Chapter End Test' spelling) must not hide May/October behind
+  // an exact-name query that returns nothing.
+  const termOptions = examDropdownOptions((config?.termsByGrade?.[gradeKey]) || (config?.terms) || []);
 
   // Students filtered by grade+section
   const classStudents = useMemo(() => students.filter(s => {
@@ -123,7 +125,7 @@ export default function ExamRecordsPage() {
     if (!selGrade) return;
     const gradeK = selGrade === 'KG' ? 'KG' : `Grade ${selGrade}`;
     const gradeTerms = (config?.termsByGrade?.[gradeK]) || (config?.terms) || [];
-    setSelTerm(gradeTerms[0] || '');
+    setSelTerm(examDropdownOptions(gradeTerms)[0] || '');
     const init = {};
     classStudents.forEach(s => {
       const sid = s['Enrollment No.'] || s.Student_ID || '';
@@ -189,7 +191,7 @@ export default function ExamRecordsPage() {
         Grade: selGrade, Section: selSection,
       })});
       const r = await res.json();
-      if (r.success) setRankList(r.rankList || []);
+      if (r.success) setRankList(normalizeExamResultSubjects(r.rankList || []));
     } catch {}
     setResultsLoading(false);
   }, [selYear, selTerm, selGrade, selSection]);
@@ -431,8 +433,8 @@ export default function ExamRecordsPage() {
                         {Object.entries(stu.subjects||{}).map(([sub,v])=>(
                           <div key={sub} style={{background:'rgba(255,255,255,0.03)',border:`1px solid ${v.result==='Fail'?'rgba(239,68,68,0.2)':'rgba(255,255,255,0.06)'}`,borderRadius:'8px',padding:'6px 8px',textAlign:'center'}}>
                             <p style={{fontSize:'10px',color:'rgba(255,255,255,0.35)',margin:'0 0 2px',textOverflow:'ellipsis',overflow:'hidden',whiteSpace:'nowrap'}}>{sub}</p>
-                            <p style={{fontWeight:900,fontSize:'14px',color:GRADE_COLOR[v.grade]||'#fff',margin:0}}>{v.grade}</p>
-                            <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:0}}>{v.score}/{v.max}</p>
+                            <p style={{fontWeight:900,fontSize:'14px',color:isAbsentExamValue(v)?'#f87171':GRADE_COLOR[examLetterFromPct(v.pct)||v.grade]||'#fff',margin:0}}>{isAbsentExamValue(v)?ABSENT_LABEL:(examLetterFromPct(v.pct)||v.grade)}</p>
+                            {!isAbsentExamValue(v)&&<p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:0}}>{v.score}/{v.max}</p>}
                           </div>
                         ))}
                       </div>
@@ -538,8 +540,8 @@ export default function ExamRecordsPage() {
                         <p style={{fontSize:'10px',color:'rgba(255,255,255,0.35)',margin:'2px 0 0'}}>{row.Subject}</p>
                       </div>
                       <div style={{textAlign:'right'}}>
-                        <span style={{fontWeight:900,fontSize:'16px',color:GRADE_COLOR[row.Grade]||'#fff'}}>{row.Grade}</span>
-                        <p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:0}}>{row.Score}/{row.Max_Score} · {row.Pct}%</p>
+                        <span style={{fontWeight:900,fontSize:'16px',color:isAbsentExamValue({result:row.Result,grade:row.Grade})?'#f87171':GRADE_COLOR[examLetterFromPct(row.Pct)||row.Grade]||'#fff'}}>{isAbsentExamValue({result:row.Result,grade:row.Grade})?ABSENT_LABEL:(examLetterFromPct(row.Pct)||row.Grade)}</span>
+                        {!isAbsentExamValue({result:row.Result,grade:row.Grade})&&<p style={{fontSize:'10px',color:'rgba(255,255,255,0.3)',margin:0}}>{row.Score}/{row.Max_Score} · {row.Pct}%</p>}
                       </div>
                     </button>
                   ))}

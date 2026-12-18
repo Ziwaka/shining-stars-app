@@ -6,6 +6,8 @@ import { WEB_APP_URL } from '@/lib/api';
 import InfoTip from '@/components/common/InfoTip';
 import { PROFILE_NOT_FOUND_MY, HOUSE_NOT_ASSIGNED_MY } from '@/lib/sessionProfile';
 import { getPhotoUrl } from '@/lib/cloudinary';
+import { isAbsentExamValue, storedRankForMonth, ABSENT_LABEL, normalizeExamSubject } from '@/lib/examDisplay';
+import { normalizeGradeKey } from '@/lib/gradeKey';
 
 // ═══════════════════════════════════════════════════════════
 // HELPER FUNCTIONS
@@ -104,8 +106,8 @@ function computeRankMap(allScores) {
   const buckets = {};
   allScores.forEach(sc => {
     const studentId = String(sc.Student_ID || sc.User_ID || sc['Enrollment No.'] || sc['Student ID'] || '').trim();
-    const subject   = String(sc.Subject || '').trim();
-    const grade     = String(sc.Grade || '').trim();
+    const subject   = normalizeExamSubject(sc.Subject);
+    const grade     = normalizeGradeKey(sc.Grade) || String(sc.Grade || '').trim();
     const monthKey  = getMonthKey(sc.Exam_Name || sc.Term || '');
     const score     = Number(sc.Score);
     if (!studentId || !subject || !monthKey || isNaN(score)) return;
@@ -478,7 +480,7 @@ export default function MyPerformanceRegistry() {
                 });
 
                 data.scores.forEach(sc => {
-                  const subject = (sc.Subject || '').trim();
+                  const subject = normalizeExamSubject(sc.Subject);
                   const examName = sc.Exam_Name || sc.Term || '';
                   const monthKey = getMonthKey(examName);
                   if (!monthKey) return;
@@ -489,8 +491,11 @@ export default function MyPerformanceRegistry() {
                   else matchedSubject = subjects.find(s => s === subject);
 
                   if (matchedSubject && subjectScores[matchedSubject]) {
-                    const score = Number(sc.Score);
-                    if (!isNaN(score)) subjectScores[matchedSubject][monthKey] = score;
+                    if (isAbsentExamValue(sc)) subjectScores[matchedSubject][monthKey] = 'ABSENT';
+                    else {
+                      const score = Number(sc.Score);
+                      if (!isNaN(score)) subjectScores[matchedSubject][monthKey] = score;
+                    }
                   }
                 });
 
@@ -523,7 +528,10 @@ export default function MyPerformanceRegistry() {
                               let display = '—';
                               let isDist = false;
                               let isFailScore = false;
-                              if (score !== null && score !== undefined) {
+                              if (score === 'ABSENT') {
+                                display = ABSENT_LABEL;
+                                isFailScore = true;
+                              } else if (score !== null && score !== undefined) {
                                 display = String(score);
                                 const threshold = SUBJECT_DISTINCTION_MAP[sub === 'Bio/Eco' ? 'Bio' : sub === 'SS' ? 'Social' : sub];
                                 isDist = threshold ? score >= threshold : false;
@@ -555,8 +563,23 @@ export default function MyPerformanceRegistry() {
                             return <td key={m} className="p-3 text-center text-slate-600">—</td>;
                           }
 
-                          // ★ App-computed rank ကို အရင်ယူ
+                          // ★ ကျောင်းတရားဝင် Rank (ဖိုင်မှ သိမ်းထား) ကို အရင်ယူ —
+                          // app တွက်ချက်မှုက မကိုက်သူများ ချန်ထားခဲ့ရင် ကွာနိုင်သည်။
+                          // တရားဝင် Rank မရှိသော ပွဲတွင်သာ computed ကို သုံးသည်။
                           const computed = myComputedRanks[`${m}|${myID}`];
+                          const officialRank = storedRankForMonth(data.scores, m, getMonthKey);
+                          if (officialRank !== null) {
+                            return (
+                              <td key={m} className="p-3 text-center text-sm md:text-base font-black text-amber-400">
+                                <div>{officialRank}</div>
+                                {computed && (
+                                  <div className="text-[10px] font-bold text-slate-500 mt-0.5">
+                                    {computed.total} pts{computed.failCount > 0 ? ` · ${computed.failCount}✗` : ' · ✓'}
+                                  </div>
+                                )}
+                              </td>
+                            );
+                          }
                           if (computed) {
                             return (
                               <td key={m} className="p-3 text-center text-sm md:text-base font-black text-amber-400">

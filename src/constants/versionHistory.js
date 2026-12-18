@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.17';
+export const CURRENT_APP_VERSION = '1.00.18';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,23 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.18',
+    date: '2026-12-18',
+    changes: [
+      "စာမေးပွဲအမှတ်များကို မေလ နွေရာသီစာမေးပွဲ အပါအဝင် လအလိုက် ဘာသာရပ်တိုင်း ကြည့်နိုင်ပါမည်",
+      "ကျောင်းက တရားဝင်ထုတ်ပြန်ထားသော အဆင့်ကို ရှိသည့်လတိုင်းတွင် ထိုအဆင့်အတိုင်း ပြသပါမည်",
+      "မဖြေဆိုသော ဘာသာရပ်ကို ၀ အမှတ်ဟု မပြဘဲ “မဖြေ” ဟု ရှင်းလင်းစွာ ပြသပါမည်",
+      "အမှတ် Grade ကို ကျောင်းစည်းမျဉ်းအတိုင်း A (၈၀ နှင့်အထက်)၊ B (၆၀ နှင့်အထက်)၊ C (၄၀ နှင့်အထက်)၊ D (၄၀ အောက်) ဟု ပြသပါမည်",
+      "အဆင့်စဉ်ရာတွင် ကျဘာသာ နည်းသူကို အရင်ထားပြီး စုစုပေါင်းအမှတ်ဖြင့် ဆက်လက်စဉ်ပါမည်",
+      "Exam marks can now be seen month by month for every subject, including the May summer classes test.",
+      "Where the school has published an official rank for a month, that official rank is the one shown.",
+      "A subject a student did not sit is shown clearly as မဖြေ, not as a mark of 0.",
+      "Mark grades follow the school rule: A (80 and above), B (60 and above), C (40 and above), D (below 40).",
+      "Ranking puts fewer failed subjects first, then the higher total.",
+    ],
+    commits: [],
   },
   {
     version: '1.00.17',

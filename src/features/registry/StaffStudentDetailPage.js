@@ -7,6 +7,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { displayLeaveDays } from '@/lib/duration';
 import { WEB_APP_URL } from '@/lib/api';
 import { hasPerm } from '@/lib/permissions';
+import { isAbsentExamValue, storedRankForMonth, ABSENT_LABEL, normalizeExamSubject, canonicalExamName } from '@/lib/examDisplay';
 
 // ── MMT Date Converter ──
 function toMMTDateStr(val) {
@@ -47,13 +48,13 @@ const isFail = (percentage) => percentage < 40;
 // ── Map exam name to month key ──
 function getMonthFromExam(examName) {
   const map = {
-    'May Chapter End Test': 'MAY',
+    'May YKH Summer Classes Test': 'MAY',
     'July Chapter End Test': 'JUL',
     'October Midterm Test': 'OCT',
     'December Chapter End Test': 'DEC',
     'February Year End Test': 'FEB'
   };
-  return map[examName] || null;
+  return map[canonicalExamName(examName)] || null; // old May spelling folds in
 }
 
 // ★ NEW — Month key from any exam name (flexible)
@@ -125,7 +126,7 @@ function computeRankMap(allScores) {
   const buckets = {};
   allScores.forEach(sc => {
     const studentId = String(sc.Student_ID || sc.User_ID || sc['Enrollment No.'] || sc['Student ID'] || '').trim();
-    const subject   = String(sc.Subject || '').trim();
+    const subject   = normalizeExamSubject(sc.Subject);
     const gradeRaw  = String(sc.Grade || '').trim();
     const grade     = gradeRaw.replace(/^Grade\s*/i, '').trim();
     const monthKey  = getMonthKey(sc.Exam_Name || sc.Term || '');
@@ -339,7 +340,8 @@ export default function StudentDetailPage() {
     const months = ['FEB', 'DEC', 'OCT', 'JUL', 'MAY'];
     for (const m of months) {
       const info = allMonthRanks[`${m}|${studentId.trim()}`];
-      if (info) return { ...info, month: m };
+      const official = storedRankForMonth(allData.scores, m, getMonthKey);
+      if (info || official !== null) return { ...(info || {}), month: m, officialRank: official };
     }
     return null;
   })();
@@ -493,11 +495,11 @@ export default function StudentDetailPage() {
                   {latestRank ? (
                     <>
                       <p className="text-3xl md:text-5xl font-black font-serif-numbers italic tracking-tighter text-indigo-600 truncate">
-                        {latestRank.rank} / {latestRank.totalInGroup}
+                        {latestRank.officialRank !== null && latestRank.officialRank !== undefined ? latestRank.officialRank : `${latestRank.rank} / ${latestRank.totalInGroup}`}
                       </p>
                       <p className="text-[10px] md:text-[10px] font-bold uppercase text-slate-300 italic tracking-widest mt-2 truncate">
-                        {latestRank.month} • {latestRank.total} pts
-                        {latestRank.failCount > 0 ? ` • ${latestRank.failCount}✗` : ' • ✓'}
+                        {latestRank.month}{latestRank.total !== undefined ? ` • ${latestRank.total} pts` : ''}
+                        {latestRank.total !== undefined ? (latestRank.failCount > 0 ? ` • ${latestRank.failCount}✗` : ' • ✓') : ''}
                       </p>
                     </>
                   ) : (
@@ -595,7 +597,7 @@ export default function StudentDetailPage() {
                             const monthKey = getMonthKey(examName);
                             if (!monthKey) return;
 
-                            const scSubject = (sc.Subject || '').trim();
+                            const scSubject = normalizeExamSubject(sc.Subject);
                             const subjectMatched = subjectLookups.some(lookup =>
                               scSubject.toLowerCase() === lookup.toLowerCase()
                             );
@@ -608,6 +610,7 @@ export default function StudentDetailPage() {
                             const fail = isFail(pct);
 
                             monthMap[monthKey] = {
+                              absent: isAbsentExamValue(sc),
                               score: sc.Score,
                               maxScore: maxScore,
                               pct: pct,
@@ -630,9 +633,11 @@ export default function StudentDetailPage() {
                                       <span className={`italic inline-flex items-center gap-1 ${
                                         cell.fail ? 'text-rose-600' : 'text-slate-700'
                                       }`}>
-                                        {cell.score}
-                                        {cell.distinction && <span className="text-yellow-500 text-base" title="Distinction">⭐</span>}
-                                        {cell.fail && <span className="text-[10px] text-rose-500 font-black"> (F)</span>}
+                                        {cell.absent ? <span className="text-rose-600 font-black">{ABSENT_LABEL}</span> : <>
+                                          {cell.score}
+                                          {cell.distinction && <span className="text-yellow-500 text-base" title="Distinction">⭐</span>}
+                                          {cell.fail && <span className="text-[10px] text-rose-500 font-black"> (F)</span>}
+                                        </>}
                                       </span>
                                     ) : (
                                       <span className="text-slate-300">–</span>
@@ -651,6 +656,15 @@ export default function StudentDetailPage() {
                           </td>
                           {['MAY','JUL','OCT','DEC','FEB'].map(m => {
                             const info = allMonthRanks[`${m}|${studentId.trim()}`];
+                            const official = storedRankForMonth(allData.scores, m, getMonthKey);
+                            if (official !== null) {
+                              return (
+                                <td key={m} className="p-3 text-center text-sm md:text-base font-black">
+                                  <div className="text-indigo-700">{official}</div>
+                                  {info && <div className="text-[10px] font-bold text-slate-400 mt-0.5">{info.total} pts{info.failCount > 0 ? ` · ${info.failCount}✗` : ' · ✓'}</div>}
+                                </td>
+                              );
+                            }
                             if (!info) {
                               return (
                                 <td key={m} className="p-3 text-center text-sm md:text-base font-black text-slate-300">

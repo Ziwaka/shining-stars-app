@@ -3,6 +3,11 @@ import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { gasRead } from '@/lib/gasClient';
 import { personMatchFields, directoryPersonFields, findDirectoryPerson } from '@/lib/personSearch';
+import { isAbsentExamValue, ABSENT_LABEL, normalizeExamSubject } from '@/lib/examDisplay';
+import { normalizeGradeKey } from '@/lib/gradeKey';
+// Exam rows store bare grade ('10'); the directory may say 'Grade 10'.
+// Compare by canonical key, never raw string, or a whole grade vanishes.
+const examGrade = (v) => normalizeGradeKey(v) || String(v ?? '').trim();
 
 /* ==================== HELPER FUNCTIONS ==================== */
 const SUBJECT_DISTINCTION_MAP = {
@@ -97,20 +102,20 @@ export default function MgtPerformanceHub() {
       const scoresData = score.data || [];
       const points   = (pt.data || []).reverse();
 
-      const grades = [...new Set(students.map(s => s.Grade).filter(Boolean))].sort();
-      const subjects = [...new Set(scoresData.map(sc => sc.Subject || sc.Subject_Name).filter(Boolean))].sort();
+      const grades = [...new Set(students.map(s => examGrade(s.Grade)).filter(Boolean))].sort((a,b)=>(Number(a)||0)-(Number(b)||0) || String(a).localeCompare(String(b)));
+      const subjects = [...new Set(scoresData.map(sc => normalizeExamSubject(sc.Subject || sc.Subject_Name)).filter(Boolean))].sort();
 
       // Build rankings per grade
       const rankings = {};
       grades.forEach(g => {
-        const gradeScores = scoresData.filter(sc => String(sc.Grade) === String(g));
+        const gradeScores = scoresData.filter(sc => examGrade(sc.Grade) === String(g) && normalizeExamSubject(sc.Subject || sc.Subject_Name));
         const totals = {};
         gradeScores.forEach(sc => {
           const id = sc.Student_ID;
           if (!totals[id]) totals[id] = { id, name:sc.Name, total:0, count:0, subs:{} };
           totals[id].total += safeNum(sc['Percentage (%)'] || sc.Percentage);
           totals[id].count++;
-          const subj = sc.Subject || sc.Subject_Name || 'Unknown';
+          const subj = normalizeExamSubject(sc.Subject || sc.Subject_Name) || 'Unknown';
           totals[id].subs[subj] = safeNum(sc['Percentage (%)'] || sc.Percentage);
         });
         const list = Object.values(totals)
@@ -122,8 +127,8 @@ export default function MgtPerformanceHub() {
       // Calculate total active per grade+stream
       const totalActiveByGradeStream = {};
       scoresData.forEach(sc => {
-        const grade = sc.Grade ? String(sc.Grade).trim() : '';
-        const subject = sc.Subject ? String(sc.Subject).trim() : '';
+        const grade = examGrade(sc.Grade);
+        const subject = normalizeExamSubject(sc.Subject);
         if (!grade || (subject !== 'Bio' && subject !== 'Eco')) return;
         const key = `${grade}_${subject}`;
         if (!totalActiveByGradeStream[key]) totalActiveByGradeStream[key] = new Set();
@@ -186,7 +191,7 @@ export default function MgtPerformanceHub() {
     if (selectedGrade === 'All' || !data.scoresData.length) return [];
     const months = new Set();
     data.scoresData
-      .filter(sc => String(sc.Grade) === selectedGrade)
+      .filter(sc => examGrade(sc.Grade) === selectedGrade)
       .forEach(sc => {
         const m = getMonthKey(sc.Exam_Name || sc.Term);
         if (m) months.add(m);
@@ -196,7 +201,7 @@ export default function MgtPerformanceHub() {
 
   const compareData = useMemo(() => {
     if (selectedGrade === 'All' || availableMonths.length === 0 || !data.scoresData.length) return {};
-    const gradeScores = data.scoresData.filter(sc => String(sc.Grade) === selectedGrade);
+    const gradeScores = data.scoresData.filter(sc => examGrade(sc.Grade) === selectedGrade);
     const result = {};
 
     gradeScores.forEach(sc => {
@@ -204,7 +209,8 @@ export default function MgtPerformanceHub() {
       if (!monthKey || !availableMonths.includes(monthKey)) return;
       const studentId = sc.Student_ID?.toString().trim();
       if (!studentId) return;
-      const subject = sc.Subject?.trim();
+      const subject = normalizeExamSubject(sc.Subject);
+      if (!subject) return;
       const score = Number(sc.Score);
       if (isNaN(score)) return;
 
@@ -218,7 +224,9 @@ export default function MgtPerformanceHub() {
       if (subject === 'Bio' || subject === 'Eco') mappedSubject = 'Bio/Eco';
       else if (subject === 'Social') mappedSubject = 'SS';
       result[studentId].months[monthKey].subs[mappedSubject] = score;
-      result[studentId].months[monthKey].total += score;
+      // Recompute, never accumulate: a duplicate spelling of one
+      // subject overwrites its cell instead of double-counting.
+      result[studentId].months[monthKey].total = Object.values(result[studentId].months[monthKey].subs).reduce((a,v)=>a+v,0);
     });
 
     availableMonths.forEach(month => {
@@ -261,7 +269,7 @@ export default function MgtPerformanceHub() {
     if (pts === 0) return false;
     if (selectedGrade === 'All') return true;
     const s = data.students.find(st => getEnrollment(st) === p.Student_ID?.toString());
-    return s?.Grade?.toString() === selectedGrade;
+    return examGrade(s?.Grade) === selectedGrade;
   }), [data.points, selectedGrade, data.students]);
 
   const toggleExpand = (id) => {
@@ -286,7 +294,7 @@ export default function MgtPerformanceHub() {
     monthOrder.forEach(m => { monthRank[m] = null; });
 
     studentScores.forEach(sc => {
-      const subject = (sc.Subject || '').trim();
+      const subject = normalizeExamSubject(sc.Subject);
       const examName = sc.Exam_Name || sc.Term || '';
       const monthKey = getMonthKey(examName);
       if (!monthKey) return;
@@ -305,18 +313,19 @@ export default function MgtPerformanceHub() {
         matchedSubject = subjectsList.find(s => s === subject);
       }
       if (matchedSubject && subjectScores[matchedSubject]) {
-        const score = Number(sc.Score);
-        if (!isNaN(score)) {
-          subjectScores[matchedSubject][monthKey] = score;
+        if (isAbsentExamValue(sc)) subjectScores[matchedSubject][monthKey] = 'ABSENT';
+        else {
+          const score = Number(sc.Score);
+          if (!isNaN(score)) subjectScores[matchedSubject][monthKey] = score;
         }
       }
     });
 
     const student = data.students.find(st => getEnrollment(st) === studentId);
     const studentStream = student ? (student.Stream || (() => {
-      const bioScore = studentScores.find(s => s.Subject === 'Bio');
+      const bioScore = studentScores.find(s => normalizeExamSubject(s.Subject) === 'Bio');
       if (bioScore) return 'Bio';
-      const ecoScore = studentScores.find(s => s.Subject === 'Eco');
+      const ecoScore = studentScores.find(s => normalizeExamSubject(s.Subject) === 'Eco');
       if (ecoScore) return 'Eco';
       return 'General';
     })()) : 'General';
@@ -344,6 +353,7 @@ export default function MgtPerformanceHub() {
                 {monthOrder.map(m => {
                   const score = subjectScores[sub][m];
                   if (score === null) return <td key={m} style={{ padding:'6px 8px', textAlign:'center', color:'rgba(255,255,255,0.3)' }}>—</td>;
+                  if (score === 'ABSENT') return <td key={m} style={{ padding:'6px 8px', textAlign:'center', fontWeight:900, color:'#f87171' }}>{ABSENT_LABEL}</td>;
                   const dist = isDistinction(sub === 'Bio/Eco' ? 'Bio' : sub === 'SS' ? 'Social' : sub, score);
                   const fail = isFail(score);
                   return (
@@ -361,7 +371,7 @@ export default function MgtPerformanceHub() {
               {monthOrder.map(m => {
                 const total = subjectsList.reduce((sum, sub) => {
                   const v = subjectScores[sub][m];
-                  return v !== null ? sum + v : sum;
+                  return typeof v === 'number' ? sum + v : sum; // absent adds 0, never a string
                 }, 0);
                 const hasScore = subjectsList.some(sub => subjectScores[sub][m] !== null);
                 return (

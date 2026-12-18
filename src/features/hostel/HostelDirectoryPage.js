@@ -6,6 +6,7 @@ import { WEB_APP_URL, GIDS } from '@/lib/api';
 import { gasRead } from '@/lib/gasClient';
 import { canViewStudentPII } from '@/lib/pii';
 import { personMatchRow } from '@/lib/personSearch';
+import { examLetterFromPct, isAbsentExamValue, ABSENT_LABEL, normalizeExamSubject, canonicalExamName } from '@/lib/examDisplay';
 
 // Project a fetched Student_Directory row to the explicit detail fields
 // this page renders (list + detail modal). Whole-row state is dropped at
@@ -719,17 +720,17 @@ function StudentDetailModal({
                       examRecords.map((exam, idx) => (
                         <div key={idx} className="bg-white/5 rounded-xl p-4 border border-white/10">
                           <div className="flex justify-between items-center mb-2">
-                            <span className="text-white font-medium">{exam.Subject}</span>
+                            <span className="text-white font-medium">{normalizeExamSubject(exam.Subject) || exam.Subject}</span>
                             <span className={`px-2 py-1 rounded text-xs font-medium ${
                               exam.Result === 'Pass' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
                             }`}>
-                              {exam.Result}
+                              {isAbsentExamValue(exam) ? ABSENT_LABEL : exam.Result}
                             </span>
                           </div>
                           <div className="grid grid-cols-4 gap-2 text-sm">
                             <div>
                               <span className="text-white/40">Score:</span>
-                              <span className="text-white ml-2">{exam.Score}</span>
+                              <span className="text-white ml-2">{isAbsentExamValue(exam) ? ABSENT_LABEL : exam.Score}</span>
                             </div>
                             <div>
                               <span className="text-white/40">Max:</span>
@@ -741,11 +742,11 @@ function StudentDetailModal({
                             </div>
                             <div>
                               <span className="text-white/40">Grade:</span>
-                              <span className="text-white ml-2">{exam.Letter_Grade}</span>
+                              <span className="text-white ml-2">{isAbsentExamValue(exam) ? '—' : (examLetterFromPct(exam.Percentage) || exam.Letter_Grade)}</span>
                             </div>
                           </div>
                           <div className="text-xs text-white/30 mt-2">
-                            {exam.Term} · {exam.Academic_Year}
+                            {canonicalExamName(exam.Exam_Name || exam.Term)} · {exam.Academic_Year}
                           </div>
                         </div>
                       ))
