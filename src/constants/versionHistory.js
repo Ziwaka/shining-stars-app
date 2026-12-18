@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.23';
+export const CURRENT_APP_VERSION = '1.00.24';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,23 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.24',
+    date: '2026-12-19',
+    changes: [
+      "အမှတ်တူရင် အဆင့်တူ ဖြစ်ပါပြီ — စုစုပေါင်းနှင့် ကျဘာသာအရေအတွက် တူသူများ အဆင့်တစ်ခုတည်း ရပြီး နောက်အဆင့်ကို ကျော်ပါမည် (ဥပမာ ၁၊ ၂၊ ၂၊ ၄)",
+      "Rankings နှင့် Compare အဆင့်များ တူညီသွားပါပြီ — စာမေးပွဲတစ်ပွဲချင်း၊ ဇီဝဗေဒ/ဘောဂဗေဒ ခွဲ၍၊ ကျဘာသာ နည်းသူ အရင်၊ ပြီးမှ စုစုပေါင်း အများဆုံး အစဉ်ဖြင့် နေရာတိုင်း စည်းမျဉ်းတစ်ခုတည်း သုံးပါမည်",
+      "Rankings ရှိ % ကို ရှင်းအောင် ပြင်ထားပါသည် — ယခင်က စာမေးပွဲအားလုံး ရောတွက်ထားသော ပျမ်းမျှဖြစ်ပြီး ယခုအခါ ရွေးထားသော စာမေးပွဲ၏ ရမှတ် % ကို စုစုပေါင်း/အမှတ်ပြည့်နှင့်အတူ ပြပါမည်",
+      "Rankings တွင် စာမေးပွဲနှင့် ဘာသာတွဲ Dropdown ဖြင့် ရွေးကြည့်နိုင်ပြီး Compare ၏ ထိပ်ဆုံး 5 သည် Rankings ၏ ပထမ ၅ ဦးနှင့် အတိအကျ တူညီပါမည်",
+      "စာမေးပွဲတစ်ပွဲ မဖြေထားသူသည် ထိုပွဲအတွက် အဆင့် မရဘဲ — သာ ပြပါမည်၊ မဖြေသော ဘာသာကို မဖြေ ဟုသာ ပြပါမည်",
+      "Tied marks now share a rank: the same total and fail count get the same rank and the next rank is skipped (1, 2, 2, 4).",
+      "Rankings and Compare now agree everywhere: one exam at a time, Biology and Economics separate, fewer failed subjects first, then total.",
+      "The Rankings percentage is clear now: it was an average mixed across all exams; it now shows the selected exam's score percentage beside the total.",
+      "Rankings has exam and stream dropdowns, and Compare's Top 5 is exactly the first five rows of Rankings.",
+      "A student who did not sit an exam has no rank for it, and an absent subject shows as absent.",
+    ],
+    commits: [],
   },
   {
     version: '1.00.23',

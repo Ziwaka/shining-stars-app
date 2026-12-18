@@ -74,11 +74,13 @@ test('duplicate folded row and ကျဘာသာ pseudo-subject never double a 
   assert.equal(Object.keys(s.exams[JUL].subjects).length, 7);
 });
 
-test('official rank kept as stored; arrows from its number', () => {
+test('shared ranking rule wins over a stored rank (v1.00.24)', () => {
   const s = byId(cmp(), 'ENR-1');
-  assert.equal(s.exams[OCT].rankRaw, '6/30'); assert.equal(s.exams[OCT].rank, 6);
-  assert.equal(s.changes[JUL].rankDiff, 6);  // 10 -> 4, up 6
-  assert.equal(s.changes[OCT].rankDiff, -2); // 4 -> 6, down 2
+  // Stored said 6/30, but the Bio cohort here is ENR-2 (560) then
+  // ENR-1 (455): rank 2 on every surface, never the stored text.
+  assert.equal(s.exams[OCT].rank, 2); assert.equal(s.exams[OCT].rankRaw, '2');
+  assert.equal(s.changes[JUL].rankDiff, 0);  // Bio rank 1 -> 1
+  assert.equal(s.changes[OCT].rankDiff, -1); // 1 -> 2, down 1
   assert.equal(fmtRankDiff(6), '▲6'); assert.equal(fmtRankDiff(-2), '▼2'); assert.equal(fmtRankDiff(0), '—0');
   assert.equal(rankNumber(''), null); assert.equal(rankNumber('58/101'), 58);
 });
@@ -120,7 +122,7 @@ test('subject track: score, letter A80/B60/C40, marks change, absent gap', () =>
 
 test('sorts: rank latest, % up, % down, name, enrollment; no-change last', () => {
   const c = cmp();
-  // Oct ranks: ENR-2 =2, ENR-1=6, ENR-3 missing -> last
+  // Oct Bio ranks: ENR-2 =1, ENR-1=2, ENR-3 missing -> last
   assert.deepEqual(sortCompare(c.students, 'rank', c.exams).map((s) => s.id), ['ENR-2', 'ENR-1', 'ENR-3']);
   // Oct % change: ENR-2 up big (40->80), ENR-1 -5, ENR-3 none
   assert.deepEqual(sortCompare(c.students, 'up', c.exams).map((s) => s.id), ['ENR-2', 'ENR-1', 'ENR-3']);
@@ -147,8 +149,8 @@ test('export rows: Myanmar headers, — for missing, % change, subject view', ()
   assert.match(ex.title[2], /\/600/);
   assert.deepEqual(ex.header.slice(0, 5), ['စဉ်', 'အမည်', 'Enrollment', 'အခန်း', 'ဘာသာတွဲ']);
   assert.equal(ex.body[0][1], 'စမ်းတစ်');
-  assert.deepEqual(ex.body[0].slice(5, 12), [360, 600, 60, '10', 0, 0, 0]);
-  assert.ok(ex.body[0].includes('▲6'));
+  assert.deepEqual(ex.body[0].slice(5, 12), [360, 600, 60, '1', 0, 0, 0]); // shared-rule Bio rank, not stored 10
+  assert.ok(ex.body[0].includes('▼1')); // Oct 1 -> 2
   assert.equal(ex.body[1][5], '—'); // ENR-2 no May
   assert.equal(ex.aoa.length, 6 + 3);
   const subj = buildExportRows(sorted, c.exams, { year: '2026-2027', grade: '12', subject: 'Maths' });

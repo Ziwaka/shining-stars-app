@@ -34,13 +34,31 @@ function byLatestThenName(compareData, latestMonth) {
     String(a).localeCompare(String(b));
 }
 
-// Top N ids by latest-month total. Students without the latest month
-// sort last (total 0) but may still fill a small grade, so a class of
-// four opens with all four instead of an empty screen.
-export function topCompareIds(compareData, latestMonth, n = TOP_PICK_COUNT) {
+// Top N ids in the ONE ranking order (v1.00.24): the shared ranks
+// the page computed (this exam, stream separate, fewer fails first,
+// ties share a rank), so Compare's Top 5 is exactly Rankings' first
+// five rows. With a stream, only that stream's cohort counts and a
+// student missing the exam never fills in. Without ranks (legacy
+// data) it falls back to latest total, name, id.
+export function topCompareIds(compareData, latestMonth, n = TOP_PICK_COUNT, stream = null) {
   if (!compareData || typeof compareData !== 'object') return [];
   const cap = Math.max(0, Math.min(Number(n) || 0, MAX_COMPARE_STUDENTS));
-  return Object.keys(compareData).sort(byLatestThenName(compareData, latestMonth)).slice(0, cap);
+  let ids = Object.keys(compareData);
+  if (stream && latestMonth) {
+    ids = ids.filter((id) => compareData[id]?.months?.[latestMonth]?.stream === stream);
+  }
+  const monthOf = (id) => (latestMonth ? compareData[id]?.months?.[latestMonth] : null);
+  const ranked = ids.some((id) => monthOf(id)?.rank);
+  if (!ranked) return ids.sort(byLatestThenName(compareData, latestMonth)).slice(0, cap);
+  return ids.sort((a, b) => {
+    const ma = monthOf(a), mb = monthOf(b);
+    if (!ma?.rank && !mb?.rank) return String(a).localeCompare(String(b));
+    if (!ma?.rank) return 1;
+    if (!mb?.rank) return -1;
+    return ma.rank - mb.rank ||
+      String(compareData[a]?.name || '').localeCompare(String(compareData[b]?.name || '')) ||
+      String(a).localeCompare(String(b));
+  }).slice(0, cap);
 }
 
 // Sections actually present in this grade's exam data, for the

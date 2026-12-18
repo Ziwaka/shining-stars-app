@@ -14,8 +14,10 @@
 //  - မဖြေ (absent) is never a fail and never a fake score: the subject
 //    counts in the maximum (official total basis) but adds no marks,
 //    and is counted separately from ကျဘာသာ.
-//  - Rank is the school's stored official rank, shown as stored
-//    (58 or "58/101"); only its leading number is used for ▲▼.
+//  - Rank is the ONE shared rule (src/lib/examRanking.js, v1.00.24):
+//    this exam + grade + stream, fewer fails first (မဖြေ counts, as
+//    the school file's ကျဘာသာ does), total desc, ties share a rank
+//    (1,2,2,4). A stored rank that disagrees never wins.
 //  - A student missing an exam keeps that exam null ("—" in the UI)
 //    and the change against it is skipped, never zero-filled.
 //  - Letters follow the school rule A>=80 B>=60 C>=40 D<40
@@ -29,6 +31,7 @@ import {
   examLetterFromPct,
   ABSENT_LABEL,
 } from './examDisplay.js';
+import { rankByStream, streamFromSubjects } from './examRanking.js';
 
 export const COMPARE_SUBJECT_ORDER = ['Myan', 'Eng', 'Maths', 'Chem', 'Phys', 'Bio', 'Eco', 'Social'];
 
@@ -187,25 +190,46 @@ export function buildCompare(rows, opts = {}) {
       e.fails = cells.filter((c) => c.fail).length;
       e.absents = cells.filter((c) => c.absent).length;
       e.distinctions = cells.filter((c) => c.distinction).length;
-      e.rank = rankNumber(e.rankRaw);
+      e.rank = null; // shared rule below, whole cohort
     }
-    // Change vs the PREVIOUS SELECTED exam only. Either side missing
-    // -> null (skipped), never compared across a gap silently.
-    stu.changes = {};
-    exams.forEach((exam, i) => {
-      if (i === 0) { stu.changes[exam] = null; return; }
-      const cur = stu.exams[exam];
-      const prev = stu.exams[exams[i - 1]];
-      if (!cur || !prev || cur.pct === null || prev.pct === null) { stu.changes[exam] = null; return; }
-      stu.changes[exam] = {
-        prevExam: exams[i - 1],
-        pctDiff: round1(cur.pct - prev.pct), // percentage points — the only honest May/600 vs /700 change
-        // Positive = moved UP the list (rank 10 -> 4 is +6, ▲6).
-        rankDiff: cur.rank !== null && prev.rank !== null ? prev.rank - cur.rank : null,
-      };
-    });
     return stu;
   }).filter((s) => exams.some((e) => s.exams[e]));
+
+  // Shared ranks over the WHOLE grade cohort, before any section
+  // filter — a section view must still show grade ranks.
+  for (const exam of exams) {
+    const entries = students.filter((stu) => stu.exams[exam]).map((stu) => {
+      const e = stu.exams[exam];
+      const fromSubs = streamFromSubjects(e.subjects);
+      return {
+        id: stu.id, name: stu.name, total: e.total,
+        failCount: e.fails + e.absents,
+        stream: fromSubs !== 'General' ? fromSubs : (['Bio', 'Eco'].includes(stu.stream) ? stu.stream : 'General'),
+      };
+    });
+    const byId = new Map(students.map((stu) => [stu.id, stu]));
+    Object.values(rankByStream(entries)).forEach((list) => list.forEach((e) => {
+      const ex = byId.get(e.id).exams[exam];
+      ex.rank = e.rank; ex.cohortSize = list.length; ex.rankRaw = String(e.rank);
+    }));
+  }
+  students.forEach((stu) => {
+      // Change vs the PREVIOUS SELECTED exam only. Either side missing
+      // -> null (skipped), never compared across a gap silently.
+      stu.changes = {};
+      exams.forEach((exam, i) => {
+        if (i === 0) { stu.changes[exam] = null; return; }
+        const cur = stu.exams[exam];
+        const prev = stu.exams[exams[i - 1]];
+        if (!cur || !prev || cur.pct === null || prev.pct === null) { stu.changes[exam] = null; return; }
+        stu.changes[exam] = {
+          prevExam: exams[i - 1],
+          pctDiff: round1(cur.pct - prev.pct), // percentage points — the only honest May/600 vs /700 change
+          // Positive = moved UP the list (rank 10 -> 4 is +6, ▲6).
+          rankDiff: cur.rank !== null && prev.rank !== null ? prev.rank - cur.rank : null,
+        };
+      });
+  });
 
   if (section) students = students.filter((s) => s.section === section);
 

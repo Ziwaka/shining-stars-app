@@ -8,6 +8,7 @@ import { displayLeaveDays } from '@/lib/duration';
 import { WEB_APP_URL } from '@/lib/api';
 import { hasPerm } from '@/lib/permissions';
 import { isAbsentExamValue, storedRankForMonth, ABSENT_LABEL, normalizeExamSubject, canonicalExamName } from '@/lib/examDisplay';
+import { rankCohort } from '@/lib/examRanking';
 
 // ── MMT Date Converter ──
 function toMMTDateStr(val) {
@@ -166,20 +167,10 @@ function computeRankMap(allScores) {
       return { ...s, total, failCount };
     });
 
-    // ★ Sort: failCount ASC → total DESC
-    enriched.sort((a, b) => {
-      if (a.failCount !== b.failCount) return a.failCount - b.failCount;
-      return b.total - a.total;
-    });
-
-    // Competition ranking (တူတာတွေ rank တူ)
-    let lastFail = null, lastTotal = null, lastRank = 0;
-    enriched.forEach((s, i) => {
-      const tied = s.failCount === lastFail && s.total === lastTotal;
-      const rank = tied ? lastRank : i + 1;
-      lastFail = s.failCount;
-      lastTotal = s.total;
-      lastRank = rank;
+    // ONE shared rule (src/lib/examRanking.js): fewer fails first,
+    // total desc, ties share a rank, next rank skipped (1,2,2,4).
+    rankCohort(enriched.map(s => ({ ...s, id: s.studentId }))).forEach((s) => {
+      const rank = s.rank;
 
       rankMap[`${s.monthKey}|${s.studentId}`] = {
         rank,
@@ -341,7 +332,7 @@ export default function StudentDetailPage() {
     for (const m of months) {
       const info = allMonthRanks[`${m}|${studentId.trim()}`];
       const official = storedRankForMonth(allData.scores, m, getMonthKey);
-      if (info || official !== null) return { ...(info || {}), month: m, officialRank: official };
+      if (info || official !== null) return { ...(info || {}), month: m, officialRank: info ? null : official };
     }
     return null;
   })();
@@ -657,7 +648,7 @@ export default function StudentDetailPage() {
                           {['MAY','JUL','OCT','DEC','FEB'].map(m => {
                             const info = allMonthRanks[`${m}|${studentId.trim()}`];
                             const official = storedRankForMonth(allData.scores, m, getMonthKey);
-                            if (official !== null) {
+                            if (!info && official !== null) {
                               return (
                                 <td key={m} data-label={m} className="p-3 text-center text-sm md:text-base font-black">
                                   <div className="text-indigo-700">{official}</div>

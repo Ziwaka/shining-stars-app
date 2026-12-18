@@ -7,6 +7,7 @@ import InfoTip from '@/components/common/InfoTip';
 import { PROFILE_NOT_FOUND_MY, HOUSE_NOT_ASSIGNED_MY } from '@/lib/sessionProfile';
 import { getPhotoUrl } from '@/lib/cloudinary';
 import { isAbsentExamValue, storedRankForMonth, ABSENT_LABEL, normalizeExamSubject } from '@/lib/examDisplay';
+import { rankCohort } from '@/lib/examRanking';
 import { normalizeGradeKey } from '@/lib/gradeKey';
 
 // ═══════════════════════════════════════════════════════════
@@ -144,20 +145,10 @@ function computeRankMap(allScores) {
       return { ...s, total, failCount };
     });
 
-    // ★ Sort: failCount ASC → total DESC
-    enriched.sort((a, b) => {
-      if (a.failCount !== b.failCount) return a.failCount - b.failCount;
-      return b.total - a.total;
-    });
-
-    // Competition ranking (တူတာတွေ rank တူ)
-    let lastFail = null, lastTotal = null, lastRank = 0;
-    enriched.forEach((s, i) => {
-      const tied = s.failCount === lastFail && s.total === lastTotal;
-      const rank = tied ? lastRank : i + 1;
-      lastFail = s.failCount;
-      lastTotal = s.total;
-      lastRank = rank;
+    // ONE shared rule (src/lib/examRanking.js): fewer fails first,
+    // total desc, ties share a rank, next rank skipped (1,2,2,4).
+    rankCohort(enriched.map(s => ({ ...s, id: s.studentId }))).forEach((s) => {
+      const rank = s.rank;
 
       rankMap[`${s.monthKey}|${s.studentId}`] = {
         rank,
@@ -568,7 +559,7 @@ export default function MyPerformanceRegistry() {
                           // တရားဝင် Rank မရှိသော ပွဲတွင်သာ computed ကို သုံးသည်။
                           const computed = myComputedRanks[`${m}|${myID}`];
                           const officialRank = storedRankForMonth(data.scores, m, getMonthKey);
-                          if (officialRank !== null) {
+                          if (!computed && officialRank !== null) {
                             return (
                               <td key={m} data-label={m} className="p-3 text-center text-sm md:text-base font-black text-amber-400">
                                 <div>{officialRank}</div>
