@@ -152,7 +152,7 @@
 // line is PROVISIONAL pending the same one-to-one re-check
 // against Builder 2's final verified Leave redesign scope.
 
-export const CURRENT_APP_VERSION = '1.00.19';
+export const CURRENT_APP_VERSION = '1.00.20';
 
 export const VERSION_HISTORY = [
   {
@@ -394,6 +394,25 @@ export const VERSION_HISTORY = [
       'Add files via upload',
     ],
     commits: ['6185bf9', '999e499', '5aae571', 'bea14c4', '1ecc6af', 'bda7689', 'fec7373', 'ac2c582', '7049c07', '7926609', '0e127e7', 'add2973'],
+  },
+  {
+    version: '1.00.20',
+    date: '2026-12-18',
+    changes: [
+      "စာမေးပွဲမှတ်တမ်းတွင် “နှိုင်းယှဉ်” စာမျက်နှာ အသစ် ထည့်ထားပါသည် — အတန်းအလိုက် ကျောင်းသားအားလုံးကို မေ၊ ဇူလိုင်၊ အောက်တိုဘာ စာမေးပွဲများအကြား တစ်နေရာတည်းတွင် နှိုင်းကြည့်နိုင်ပါမည်",
+      "ကျောင်းသားတိုင်းအတွက် စုစုပေါင်း၊ ရာခိုင်နှုန်း၊ တရားဝင်အဆင့်၊ ကျဘာသာနှင့် မဖြေဘာသာ အရေအတွက်အပြင် ယခင်စာမေးပွဲထက် တက်/ကျကိုပါ ပြသပါမည်",
+      "မေလ အမှတ်ပြည့် ၆၀၀ နှင့် ကျန်လ ၇၀၀ မတူသောကြောင့် ပြောင်းလဲမှုကို ရာခိုင်နှုန်းဖြင့်သာ မှန်ကန်စွာ နှိုင်းထားပါသည်",
+      "ဘာသာရပ်တစ်ခုတည်းကိုလည်း လအလိုက် အမှတ်၊ Grade နှင့် အမှတ်ပြောင်းလဲမှုဖြင့် ခွဲကြည့်နိုင်ပါသည်",
+      "အခန်း၊ စာမေးပွဲ၊ စဉ်ပုံအလိုက် ရွေးနိုင်ပြီး အမည်အပါအဝင် အချက်အလက် တစ်မျိုးမျိုး ရိုက်ရှာနိုင်ပါသည်",
+      "ပြထားသည့်အတိုင်း Excel (.xlsx) ဖိုင် ထုတ်ယူနိုင်ပါမည်",
+      "A new Compare page in Exam Records shows every student of a class across the May, July and October exams in one place.",
+      "Each student shows total, percentage, official rank, failed and not-sat subjects, and the rise or fall since the previous exam.",
+      "Because May is out of 600 and the other months out of 700, changes are compared honestly in percentage only.",
+      "One subject can also be followed month by month with its mark, grade and marks change.",
+      "Section, exams and sort order can be chosen, and any student information can be typed to find them.",
+      "The shown compare can be exported as an Excel (.xlsx) file.",
+    ],
+    commits: [],
   },
   {
     version: '1.00.19',

@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { WEB_APP_URL } from '@/lib/api';
+import ExamCompareTab from './ExamCompareTab';
 import { examLetterFromPct, isAbsentExamValue, ABSENT_LABEL, canonicalExamName, examDropdownOptions, normalizeExamSubjects, normalizeExamResultSubjects } from '@/lib/examDisplay';
 
 const S = {
@@ -280,6 +281,7 @@ export default function ExamRecordsPage() {
           {id:'entry',   label:'📝 Bulk Entry'},
           {id:'results', label:'📊 Results'},
           {id:'ranking', label:'🏆 Ranking'},
+          {id:'compare', label:'📈 နှိုင်းယှဉ်'},
           ...(canEdit ? [{id:'edit', label:'✏️ Edit'}] : []),
         ].map(t=>(
           <button key={t.id} onClick={()=>setTab(t.id)} style={tab===t.id?S.tabOn:S.tabOff}>{t.label}</button>
@@ -492,6 +494,9 @@ export default function ExamRecordsPage() {
                 )}
               </div>
             )}
+
+            {/* ── COMPARE DATA (v1.00.20; this page already requires management or Can_Record_Exam and shows the same exam data — no permission widened) ── */}
+            {tab==='compare' && <ExamCompareTab students={students} />}
 
             {/* ── EDIT ── */}
             {tab==='edit' && canEdit && (

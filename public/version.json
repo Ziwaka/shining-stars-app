@@ -1,15 +1,19 @@
 {
-  "version": "1.00.19",
+  "version": "1.00.20",
   "changesMy": [
-    "စာမေးပွဲဖိုင်ထဲက အမည်စာလုံးပေါင်း အနည်းငယ် ကွဲနေပါက ကျောင်းသားစာရင်းထဲက လူမှန်ကို ကိုယ်တိုင် ရွေးချိတ်နိုင်ပါမည်",
-    "တစ်ခါ ရွေးလိုက်ရုံဖြင့် ထိုကျောင်းသား၏ လတိုင်း မှတ်တမ်းများ အကုန် ကိုက်ညီသွားပါမည်",
-    "ကျောင်းထွက်သွားပြီးသူ၏ ဖြေခဲ့သော စာမေးပွဲ အမှတ်များကိုလည်း ချိတ်သွင်းနိုင်ပါမည်",
-    "လူတစ်ယောက်တည်းကို စာမေးပွဲတစ်ခုတွင် နှစ်ခါ မသွင်းမိစေရန် အလိုအလျောက် ကာကွယ်ထားပါသည်"
+    "စာမေးပွဲမှတ်တမ်းတွင် “နှိုင်းယှဉ်” စာမျက်နှာ အသစ် ထည့်ထားပါသည် — အတန်းအလိုက် ကျောင်းသားအားလုံးကို မေ၊ ဇူလိုင်၊ အောက်တိုဘာ စာမေးပွဲများအကြား တစ်နေရာတည်းတွင် နှိုင်းကြည့်နိုင်ပါမည်",
+    "ကျောင်းသားတိုင်းအတွက် စုစုပေါင်း၊ ရာခိုင်နှုန်း၊ တရားဝင်အဆင့်၊ ကျဘာသာနှင့် မဖြေဘာသာ အရေအတွက်အပြင် ယခင်စာမေးပွဲထက် တက်/ကျကိုပါ ပြသပါမည်",
+    "မေလ အမှတ်ပြည့် ၆၀၀ နှင့် ကျန်လ ၇၀၀ မတူသောကြောင့် ပြောင်းလဲမှုကို ရာခိုင်နှုန်းဖြင့်သာ မှန်ကန်စွာ နှိုင်းထားပါသည်",
+    "ဘာသာရပ်တစ်ခုတည်းကိုလည်း လအလိုက် အမှတ်၊ Grade နှင့် အမှတ်ပြောင်းလဲမှုဖြင့် ခွဲကြည့်နိုင်ပါသည်",
+    "အခန်း၊ စာမေးပွဲ၊ စဉ်ပုံအလိုက် ရွေးနိုင်ပြီး အမည်အပါအဝင် အချက်အလက် တစ်မျိုးမျိုး ရိုက်ရှာနိုင်ပါသည်",
+    "ပြထားသည့်အတိုင်း Excel (.xlsx) ဖိုင် ထုတ်ယူနိုင်ပါမည်"
   ],
   "changesEn": [
-    "If a name is spelled slightly differently in an exam file, the right student can now be chosen by hand from the student list.",
-    "One choice matches that student's records for every month at once.",
-    "Marks for an exam a student sat before leaving can still be matched and kept.",
-    "The same student can never be entered twice for one exam."
+    "A new Compare page in Exam Records shows every student of a class across the May, July and October exams in one place.",
+    "Each student shows total, percentage, official rank, failed and not-sat subjects, and the rise or fall since the previous exam.",
+    "Because May is out of 600 and the other months out of 700, changes are compared honestly in percentage only.",
+    "One subject can also be followed month by month with its mark, grade and marks change.",
+    "Section, exams and sort order can be chosen, and any student information can be typed to find them.",
+    "The shown compare can be exported as an Excel (.xlsx) file."
   ]
 }

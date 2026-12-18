@@ -5,6 +5,7 @@ import { WEB_APP_URL } from '@/lib/api';
 import InfoTip from '@/components/common/InfoTip';
 import * as XLSX from 'xlsx';
 import ExamImportTab from './ExamImportTab';
+import ExamCompareTab from './ExamCompareTab';
 import { examLetterFromPct, isAbsentExamValue, ABSENT_LABEL, EXAM_CANONICAL_NAMES, normalizeExamSubject, normalizeExamSubjects, normalizeExamResultSubjects } from '@/lib/examDisplay';
 
 const S = {
@@ -646,7 +647,7 @@ export default function ExamRecordsPage() {
         {msg && <div style={{ position: 'fixed', top: '64px', left: '50%', transform: 'translateX(-50%)', zIndex: 50, padding: '8px 20px', borderRadius: '999px', fontSize: '12px', fontWeight: 900, color: '#fff', background: msg.type === 'error' ? '#ef4444' : '#10b981', boxShadow: '0 4px 20px rgba(0,0,0,0.4)', whiteSpace: 'nowrap' }}>{msg.text}</div>}
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', padding: '12px 16px 0' }}>
-          {[{ id: 'entry', label: '📝 Bulk Entry' }, { id: 'single', label: '➕ Single Entry' }, { id: 'results', label: '📊 Results' }, { id: 'ranking', label: '🏆 Ranking' }, ...(canEdit ? [{ id: 'edit', label: '✏️ Edit' }, { id: 'import', label: '📥 Excel သွင်းရန်' }] : [])].map(t => <button key={t.id} onClick={() => setTab(t.id)} style={tab === t.id ? S.tabOn : S.tabOff}>{t.label}</button>)}
+          {[{ id: 'entry', label: '📝 Bulk Entry' }, { id: 'single', label: '➕ Single Entry' }, { id: 'results', label: '📊 Results' }, { id: 'ranking', label: '🏆 Ranking' }, { id: 'compare', label: '📈 နှိုင်းယှဉ်' }, ...(canEdit ? [{ id: 'edit', label: '✏️ Edit' }, { id: 'import', label: '📥 Excel သွင်းရန်' }] : [])].map(t => <button key={t.id} onClick={() => setTab(t.id)} style={tab === t.id ? S.tabOn : S.tabOff}>{t.label}</button>)}
         </div>
 
         <div style={{ padding: '0 16px' }}>
@@ -837,6 +838,9 @@ export default function ExamRecordsPage() {
 
               {/* ── EXCEL IMPORT (preview-confirm; directory reused from this page) ── */}
               {tab === 'import' && canEdit && <ExamImportTab user={user} students={students} />}
+
+              {/* ── COMPARE DATA (v1.00.20; same page gate, same exam data) ── */}
+              {tab === 'compare' && <ExamCompareTab students={students} />}
 
               {/* ── EDIT ── */}
               {tab === 'edit' && canEdit && (
